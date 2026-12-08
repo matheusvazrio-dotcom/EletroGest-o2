@@ -37,7 +37,7 @@ tailwind.config = {
 <!-- Leaflet MarkerCluster CSS & JS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.js" crossorigin=""></script>
 
 <!-- SheetJS -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
@@ -73,6 +73,50 @@ tailwind.config = {
   border: 1px solid #e2e8f0 !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
   border-radius: 0.875rem !important;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.highlighted-order-pin {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.highlighted-order-ring {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 3px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.25);
+  animation: pulseRing 1.6s infinite;
+}
+
+.highlighted-order-core {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #f59e0b;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.95);
+  z-index: 2;
 }
 
 ::-webkit-scrollbar {
@@ -143,6 +187,7 @@ EletroGestão
 <span>🔑</span> <span id="userAuthBtnText">Entrar com Google</span>
 </button>
 </div>
+
 </div>
 
 </div>
@@ -175,6 +220,20 @@ Para visualizar o mapa interativo, gerir demandas, aceder ao dashboard e criar n
 
 <!-- TAB 1: MAPA INTERATIVO -->
 <div id="tab-map" class="tab-content hidden space-y-4">
+<div id="locationPermissionBanner" class="hidden bg-sky-500/10 border border-sky-500/30 text-sky-900 dark:text-sky-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+<div class="flex items-center gap-2.5">
+<span class="text-lg">📍</span>
+<div>
+<div class="font-black">Permissão de localização necessária para o mapa ao vivo</div>
+<div id="locationPermissionReason" class="text-[11px] opacity-85">Conceda acesso à sua localização para exibir sua posição em tempo real no mapa.</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button type="button" onclick="window.requestLocationPermission(true)" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-black text-xs shadow-sm">Conceder Localização</button>
+<button type="button" onclick="document.getElementById('locationPermissionBanner')?.classList.add('hidden')" class="px-2.5 py-1.5 rounded-xl bg-white/60 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Ocultar</button>
+</div>
+</div>
+
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3 transition-colors">
 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
 <label for="mapFilterCategory" class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mr-1">Filtros:</label>
@@ -194,8 +253,17 @@ Para visualizar o mapa interativo, gerir demandas, aceder ao dashboard e criar n
 <option value="PROGRAMADO">PROGRAMADO</option>
 <option value="PARCIAL">PARCIAL</option>
 </select>
+<button type="button" onclick="window.toggleLiveLocation()" id="liveLocationBtn" aria-pressed="false" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition-all flex items-center gap-1.5 justify-center" title="Ativar ou desativar localização ao vivo">
+<span>📍</span> <span id="liveLocationBtnText">Minha Localização</span>
+</button>
+<button type="button" onclick="window.recenterMap()" id="recenterMapBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5 justify-center" title="Recentrar na sua posição ao vivo ou nas ordens">
+<span>🎯</span> <span>Centralizar</span>
+</button>
 </div>
-<div class="flex items-center gap-3 text-xs">
+<div class="flex items-center gap-3 text-xs flex-wrap">
+<button type="button" onclick="window.clearHighlightedOrder()" id="clearHighlightBtn" class="hidden px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 rounded-xl font-bold transition-all">
+✨ Limpar Destaque
+</button>
 <span class="text-slate-500 dark:text-slate-400 font-medium">
 A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bold">0</span> pontos georreferenciados
 </span>
@@ -225,12 +293,12 @@ A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 
 <div class="relative w-full md:w-80">
 <label for="searchInput" class="sr-only">Buscar por OS</label>
-<input type="text" id="searchInput" oninput="window.onSearchInput()" placeholder="Pesquisar OS, Ponto..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs rounded-xl pl-9 pr-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
+<input type="text" id="searchInput" oninput="window.onSearchInput()" placeholder="Pesquisar OS, Ponto (inclui concluídas)..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs rounded-xl pl-9 pr-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
 <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
 </div>
 
 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-<select id="listFilterCategory" aria-label="Filtrar por Categoria" onchange="window.onFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
+<select id="listFilterCategory" aria-label="Filtrar por Categoria" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
 <option value="">Categorias</option>
 <option value="POSTE">POSTE</option>
 <option value="PODA">PODA</option>
@@ -241,11 +309,12 @@ A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <option value="OUTROS">OUTROS</option>
 </select>
 
-<select id="listFilterStatus" aria-label="Filtrar por Status" onchange="window.onFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<option value="">Status</option>
+<select id="listFilterStatus" aria-label="Filtrar por Status" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
+<option value="">Status (Ativas)</option>
 <option value="PENDENTE">PENDENTE</option>
 <option value="PROGRAMADO">PROGRAMADO</option>
 <option value="PARCIAL">PARCIAL</option>
+<option value="CONCLUÍDO">CONCLUÍDO</option>
 </select>
 
 <select id="listSortOrder" aria-label="Ordenar ordens" onchange="window.onFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
@@ -291,94 +360,185 @@ Traçar Rota (<span id="selectedCountBadge">0</span>)
 </div>
 </div>
 
-<!-- TAB 3: DASHBOARD EXECUTIVO -->
+<!-- TAB 3: DASHBOARD OPERACIONAL DE ACOMPANHAMENTO -->
 <div id="tab-dashboard" class="tab-content hidden space-y-6">
-<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-<div>
-<h2 class="text-base font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-<span>⚡</span> Painel Executivo & Indicadores (Clique num indicador para filtrar)
+
+<!-- Cabeçalho Moderno -->
+<div class="bg-gradient-to-r from-white via-white to-amber-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/20 border border-slate-200/80 dark:border-slate-800 p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="space-y-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+<span>📡</span> Acompanhamento em Tempo Real
+</div>
+<h2 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+Central de Acompanhamento de Ordens
 </h2>
-<p class="text-xs text-slate-500 dark:text-slate-400">Visão consolidada em tempo real da operação.</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">
+Monitore estágios de execução, urgência, idade das ordens, checklist de programação e pendências de campo.
+</p>
 </div>
-<div class="text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-500/20">
-Sincronizado Ao Vivo
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" onclick="window.clearDashboardFilters(); window.switchTab('list')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
+Ver Todas as Demandas
+</button>
+<button type="button" onclick="window.switchTab('new')" class="px-3.5 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm transition-all">
++ Nova Ordem
+</button>
 </div>
 </div>
 
-<!-- KPI Cards Row (Interactive) -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+<!-- 1. Faixa de KPIs Operacionais -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-<div onclick="window.filterByDashboard('total')" class="group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-500">
-<div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-700 dark:text-slate-300 mb-2 group-hover:scale-110 transition-transform shadow-inner">📊</div>
-<span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Total Ativas</span>
+<div onclick="window.filterByDashboard('total')" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-amber-500/60 p-5 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Ordens Ativas</span>
+<span class="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform">⚡</span>
+</div>
+<div class="flex items-baseline justify-between gap-2">
 <div id="dashTotal" class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">0</div>
+<span id="dashFiscalizadasBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0% vistoriadas</span>
+</div>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Clique para abrir a fila ativa completa</p>
 </div>
 
-<div onclick="window.filterByDashboard('pendentes')" class="group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-500">
-<div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-2 group-hover:scale-110 transition-transform shadow-inner border border-amber-500/20">⏳</div>
-<span class="text-[11px] font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest mb-1">Pendentes</span>
-<div id="dashPendentes" class="text-3xl font-black text-amber-600 dark:text-amber-400 tracking-tight">0</div>
+<div onclick="window.filterByDashboard('emergencias')" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-red-500/60 p-5 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-black uppercase tracking-wider text-red-500">Críticas & Emergências</span>
+<span class="w-9 h-9 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform">🚨</span>
 </div>
-
-<div onclick="window.filterByDashboard('concluidas')" class="group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-500">
-<div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-2 group-hover:scale-110 transition-transform shadow-inner border border-emerald-500/20">✅</div>
-<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest mb-1">Concluídas</span>
-<div id="dashConcluidas" class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">0</div>
-</div>
-
-<div onclick="window.filterByDashboard('fiscalizadas')" class="group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center border-t-4 border-t-emerald-500 cursor-pointer hover:border-emerald-600">
-<div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-2 group-hover:scale-110 transition-transform shadow-inner border border-emerald-500/20">🔍</div>
-<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest mb-1">Fiscalizadas</span>
-<div id="dashFiscalizadas" class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">0%</div>
-</div>
-
-<div onclick="window.filterByDashboard('emergencias')" class="group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center border-t-4 border-t-red-500 cursor-pointer hover:border-red-600">
-<div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center text-red-600 dark:text-red-400 mb-2 group-hover:scale-110 transition-transform shadow-inner border border-red-500/20">🚨</div>
-<span class="text-[11px] font-bold text-red-600 dark:text-red-500 uppercase tracking-widest mb-1">Emergências</span>
+<div class="flex items-baseline justify-between gap-2">
 <div id="dashEmergencias" class="text-3xl font-black text-red-600 dark:text-red-400 tracking-tight">0</div>
+<span id="dashAltaCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400">0 urgência Alta</span>
+</div>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Prioridade máxima na operação atual</p>
 </div>
 
-<div class="group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center sm:col-span-2 lg:col-span-1">
-<div class="w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-2 group-hover:scale-110 transition-transform shadow-inner border border-sky-500/20">⏱️</div>
-<span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Idade média (abertas)</span>
+<div onclick="window.filterByDashboard('oldest_risk')" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-sky-500/60 p-5 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">Idade Média (Abertas)</span>
+<span class="w-9 h-9 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform">⏱️</span>
+</div>
+<div class="flex items-baseline justify-between gap-2">
 <div id="dashMediaDias" class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">0d</div>
+<span id="dashMaxAgeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Máx: 0d</span>
+</div>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Clique para ordenar pelas mais antigas</p>
+</div>
+
+<div onclick="window.filterByDashboard('concluidas')" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/60 p-5 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Concluídas / Arquivo</span>
+<span class="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform">✅</span>
+</div>
+<div class="flex items-baseline justify-between gap-2">
+<div id="dashConcluidas" class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">0</div>
+<span id="dashConclusaoTaxaBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0% do total</span>
+</div>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Abrir arquivo de ordens encerradas</p>
 </div>
 
 </div>
 
-<!-- Analytics Charts Grid -->
+<!-- 2. Funil de Acompanhamento + Prontidão de Programação -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+<!-- Funil de Estágios (7 cols) -->
+<div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-5">
+<div class="flex items-center justify-between gap-2">
+<div>
+<h3 class="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+<span>🔄</span> Funil de Acompanhamento por Estágio
+</h3>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Toque em qualquer estágio para filtrar as ordens correspondentes.</p>
+</div>
+<span class="text-[10px] font-bold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Fluxo Operacional</span>
+</div>
+
+<div id="funnelStagesContainer" class="space-y-3.5"></div>
+</div>
+
+<!-- Prontidão de Programação & Checklist (5 cols) -->
+<div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm flex flex-col justify-between space-y-5">
+<div class="space-y-4">
+<div class="flex items-center justify-between gap-2">
+<div>
+<h3 class="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+<span>🗓️</span> Programação & Checklist
+</h3>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Acompanhamento de ordens programadas e documentação.</p>
+</div>
+<span id="progTotalBadge" class="text-xs font-black px-2.5 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">0 prog.</span>
+</div>
+
+<div id="programacaoSummaryCards" class="grid grid-cols-2 gap-3"></div>
+
+<div id="checklistProgressBars" class="space-y-3 pt-1"></div>
+</div>
+
+<button type="button" onclick="window.filterByDashboard('status', 'PROGRAMADO', 'Status: PROGRAMADO')" class="w-full py-2.5 px-4 rounded-2xl text-xs font-black bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 transition-all">
+Abrir Ordens Programadas →
+</button>
+</div>
+
+</div>
+
+<!-- 3. Gráficos de Acompanhamento (Urgência & Equipa / Categoria) -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all space-y-4">
+<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>🍩</span> Status das Demandas (Ativas)</h3>
-<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique na fatia</span>
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>🚨</span> Acompanhamento por Urgência</h3>
+<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique para filtrar</span>
 </div>
-<div class="h-64 relative flex items-center justify-center"><canvas id="statusChart"></canvas></div>
+<div class="h-60 relative flex items-center justify-center"><canvas id="urgenciaChart"></canvas></div>
 </div>
 
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all space-y-4">
+<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>📊</span> Nível de Urgência</h3>
-<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique na barra</span>
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>👷</span> Distribuição por Equipa Sugerida</h3>
+<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique para filtrar</span>
 </div>
-<div class="h-64 relative flex items-center justify-center"><canvas id="urgenciaChart"></canvas></div>
+<div class="h-60 relative flex items-center justify-center"><canvas id="equipeChart"></canvas></div>
 </div>
 
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all space-y-4">
+<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>⚡</span> Distribuição por Categoria</h3>
-<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique na área</span>
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>⚡</span> Demandas Ativas por Categoria</h3>
+<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique para filtrar</span>
 </div>
-<div class="h-64 relative flex items-center justify-center"><canvas id="categoryChart"></canvas></div>
+<div class="h-60 relative flex items-center justify-center"><canvas id="categoryChart"></canvas></div>
 </div>
 
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all space-y-4">
-<div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>👷</span> Equipas Sugeridas</h3>
-<span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique na barra</span>
+<!-- 4. Saúde dos Dados + Top Alimentadores -->
+<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm flex flex-col justify-between space-y-5">
+<div class="space-y-4">
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
+<span>🩺</span> Qualidade Operacional & Alimentadores
+</h3>
+<div id="dataHealthMetrics" class="grid grid-cols-2 gap-3"></div>
+<div class="space-y-2 pt-1">
+<div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Principais Alimentadores (Ativas)</div>
+<div id="topFeedersList" class="space-y-2"></div>
 </div>
-<div class="h-64 relative flex items-center justify-center"><canvas id="equipeChart"></canvas></div>
 </div>
+</div>
+</div>
+
+<!-- 5. Fila Acionável de Acompanhamento -->
+<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h3 class="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+<span>🎯</span> Fila Prioritária de Acompanhamento
+</h3>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">
+Ordens ativas com maior combinação de urgência e tempo em aberto para ação rápida.
+</p>
+</div>
+<button type="button" onclick="window.filterByDashboard('oldest_risk')" class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline self-start sm:self-auto">
+Ver todas por idade →
+</button>
+</div>
+<div id="priorityWatchlistContainer" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
 </div>
 
 </div>
@@ -527,6 +687,137 @@ Sincronizado Ao Vivo
 
 </main>
 
+<!-- MODAL: DETALHES COMPLETOS & HISTÓRICO DA ORDEM -->
+<div id="orderDetailModal" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950">
+<div class="min-w-0">
+<div class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Ficha Completa da Ordem</div>
+<h3 id="orderDetailTitle" class="text-base font-black text-slate-900 dark:text-white truncate">OS</h3>
+</div>
+<button type="button" onclick="window.closeOrderDetailModal()" aria-label="Fechar detalhes" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold px-2">✕</button>
+</div>
+
+<div id="orderDetailBody" class="p-5 space-y-5 overflow-y-auto flex-1"></div>
+
+<div class="p-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950">
+<div class="flex items-center gap-2 flex-wrap">
+<button type="button" onclick="window.closeOrderDetailModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Fechar</button>
+<button type="button" id="detailDeleteBtn" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+🗑️ Excluir Definitivamente
+</button>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<button type="button" id="detailEditBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+✏️ Editar Ordem
+</button>
+<button type="button" id="detailFiscalizarBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all flex items-center gap-1.5">
+🔍 Fiscalizar Ordem
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: EDITAR ORDEM -->
+<div id="editOrderModal" role="dialog" aria-modal="true" aria-labelledby="editOrderModalTitle" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950">
+<h3 id="editOrderModalTitle" class="text-sm font-black text-amber-600 dark:text-amber-500">✏️ Editar Ordem de Serviço</h3>
+<button type="button" onclick="window.closeEditOrderModal()" aria-label="Fechar edição" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">✕</button>
+</div>
+
+<form onsubmit="window.saveOrderEdit(event)" class="p-5 space-y-4 overflow-y-auto flex-1">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label for="editOsProject" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Nº OS / Projeto *</label>
+<input type="text" id="editOsProject" required class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+
+<div>
+<label for="editOrigem" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Origem</label>
+<select id="editOrigem" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="OSM">OSM (Ordem de Serviço)</option>
+<option value="CHAMADO">Chamado de Vistoria</option>
+<option value="EMERGÊNCIA">Emergência Operacional</option>
+<option value="INSPEÇÃO">Inspeção Periódica</option>
+</select>
+</div>
+
+<div>
+<label for="editCategory" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Categoria</label>
+<select id="editCategory" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="POSTE">POSTE</option>
+<option value="PODA">PODA</option>
+<option value="CABO">CABO</option>
+<option value="ESTRUTURA">ESTRUTURA</option>
+<option value="TRANSFORMADOR">TRANSFORMADOR</option>
+<option value="BYPASS">BYPASS</option>
+<option value="OUTROS">OUTROS</option>
+</select>
+</div>
+
+<div>
+<label for="editEquipeSugerida" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipa Sugerida</label>
+<select id="editEquipeSugerida" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="Não definida">Não definida</option>
+<option value="Linha Viva">Linha Viva</option>
+<option value="Linha Morta">Linha Morta</option>
+</select>
+</div>
+
+<div>
+<label for="editAlimentador" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Alimentador</label>
+<input type="text" id="editAlimentador" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+
+<div>
+<label for="editPontoEletrico" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Ponto Elétrico</label>
+<input type="text" id="editPontoEletrico" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+
+<div>
+<label for="editOrderDate" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Data da Ordem</label>
+<input type="date" id="editOrderDate" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+
+<div>
+<label for="editStatus" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Status</label>
+<select id="editStatus" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="PENDENTE">PENDENTE</option>
+<option value="PROGRAMADO">PROGRAMADO</option>
+<option value="PARCIAL">PARCIAL</option>
+<option value="CONCLUÍDO">CONCLUÍDO</option>
+</select>
+</div>
+
+<div>
+<label for="editLat" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Latitude</label>
+<input type="number" step="any" id="editLat" min="-90" max="90" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+
+<div>
+<label for="editLng" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Longitude</label>
+<input type="number" step="any" id="editLng" min="-180" max="180" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+</div>
+
+<div>
+<label for="editDescription" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Descrição Detalhada</label>
+<textarea id="editDescription" rows="3" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+</div>
+
+<div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
+<button type="button" onclick="window.requestPermanentDelete(state.editingOrderId)" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold">🗑️ Excluir Definitivamente</button>
+<div class="flex gap-2">
+<button type="button" onclick="window.closeEditOrderModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
+<button type="submit" id="saveEditOrderBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">💾 Guardar Alterações</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+
 <!-- MODAL: ARQUIVO DE CONCLUÍDAS -->
 <div id="archivedModal" role="dialog" aria-modal="true" aria-labelledby="archivedModalTitle" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
@@ -556,7 +847,7 @@ Sincronizado Ao Vivo
 </div>
 
 <!-- MODAL: FISCALIZAR -->
-<div id="fiscalizarModal" role="dialog" aria-modal="true" aria-labelledby="fiscalizarModalTitle" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+<div id="fiscalizarModal" role="dialog" aria-modal="true" aria-labelledby="fiscalizarModalTitle" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
 <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-950">
 <h3 id="fiscalizarModalTitle" class="text-sm font-black text-amber-600 dark:text-amber-500">Fiscalizar Ordem</h3>
@@ -613,7 +904,7 @@ Sincronizado Ao Vivo
 <label for="fiscalizarPhotoInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Foto da Vistoria (Opcional - Compactada &lt; 50KB)</label>
 <input type="file" id="fiscalizarPhotoInput" accept="image/*" onchange="window.processFiscalizarPhoto(event)" class="w-full text-slate-500 dark:text-slate-400 text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-600 dark:file:text-amber-400 cursor-pointer">
 <div id="photoCompressStatus" class="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-semibold hidden">⌛ A processar e otimizar imagem...</div>
-<img id="fiscalizarPhotoPreview" alt="Pré-visualização da foto da vistoria" class="hidden mt-2 w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-800">
+<img id="fiscalizarPhotoPreview" onclick="window.openPhotoLightbox(this.src, 'Vistoria')" alt="Pré-visualização da foto da vistoria" class="hidden mt-2 w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-800 cursor-zoom-in">
 </div>
 
 <div>
@@ -629,12 +920,59 @@ Sincronizado Ao Vivo
 </div>
 </div>
 
+<!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO DEFINITIVA -->
+<div id="confirmDeleteModal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+<div class="bg-white dark:bg-slate-900 border border-red-500/30 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-red-500/5">
+<h3 id="confirmDeleteTitle" class="text-sm font-black text-red-600 dark:text-red-400 flex items-center gap-2">
+<span>⚠️</span> Confirmar Exclusão Definitiva
+</h3>
+<button type="button" onclick="window.closeConfirmDeleteModal()" aria-label="Fechar confirmação" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">✕</button>
+</div>
+<div class="p-5 space-y-3 text-xs">
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+Tem certeza de que deseja excluir <b>definitivamente</b> a ordem <span id="deleteOrderLabel" class="font-black text-red-600 dark:text-red-400"></span>?
+</p>
+<p class="text-[11px] text-red-600 dark:text-red-400 font-semibold bg-red-500/10 border border-red-500/20 rounded-xl p-3">
+Esta ação remove o registo permanentemente da base de dados e não poderá ser desfeita.
+</p>
+</div>
+<div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-950">
+<button type="button" onclick="window.closeConfirmDeleteModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
+<button type="button" id="confirmPermanentDeleteBtn" onclick="window.confirmPermanentDelete()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-xs shadow-sm transition-all">🗑️ Sim, Excluir Definitivamente</button>
+</div>
+</div>
+</div>
+
+<!-- LIGHTBOX: FOTO EM TELA CHEIA + DOWNLOAD -->
+<div id="photoLightboxModal" role="dialog" aria-modal="true" aria-labelledby="photoLightboxTitle" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[70] flex flex-col justify-between p-4 hidden">
+<div class="flex items-center justify-between gap-3 max-w-5xl w-full mx-auto text-white">
+<div class="min-w-0">
+<div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Visualização em Tela Cheia</div>
+<h3 id="photoLightboxTitle" class="text-sm font-black truncate">Foto da Vistoria</h3>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" onclick="window.downloadLightboxPhoto()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-sm">
+<span>⬇️</span> <span>Baixar Foto</span>
+</button>
+<button type="button" onclick="window.closePhotoLightbox()" aria-label="Fechar foto em tela cheia" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">✕ Fechar</button>
+</div>
+</div>
+
+<div class="flex-1 flex items-center justify-center max-w-5xl w-full mx-auto my-3 overflow-hidden" onclick="if (event.target === this) window.closePhotoLightbox()">
+<img id="photoLightboxImg" src="" alt="Foto da vistoria em tela cheia" class="max-h-full max-w-full object-contain rounded-2xl shadow-2xl border border-slate-800">
+</div>
+
+<div class="text-center text-[11px] text-slate-400">
+Clique fora da imagem ou em Fechar para voltar.
+</div>
+</div>
+
 <!-- TOAST CONTAINER -->
-<div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+<div id="toastContainer" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
 <script>
 (() => {
-  // 1. CONFIGURAÇÃO DO FIREBASE (PROJETO ELETROGESTÃO)
   const firebaseConfig = {
     apiKey: "AIzaSyCkKkq9A74MMY6MrfWiLYjAyWkDkKR8a1M",
     authDomain: "eletrogestao-38596.firebaseapp.com",
@@ -666,7 +1004,6 @@ Sincronizado Ao Vivo
     console.error("Erro ao inicializar Firebase:", err);
   }
 
-  // 2. ESTADO GLOBAL DA APLICAÇÃO
   const state = {
     user: null,
     orders: [],
@@ -680,17 +1017,31 @@ Sincronizado Ao Vivo
     activeCollectionRef: null,
     map: null,
     clusterGroup: null,
+    hasFittedMapOnce: false,
+    lastMapBounds: [],
+    highlightedOrderId: null,
+    pendingDeleteOrderId: null,
+    lightboxPhotoSrc: null,
+    lightboxPhotoFilename: "vistoria.jpg",
+    liveLocation: {
+      active: false,
+      watchId: null,
+      marker: null,
+      accuracyCircle: null,
+      lastCoords: null,
+      promptedThisSession: false
+    },
     charts: {
-      status: null,
       urgencia: null,
       category: null,
       equipe: null
     },
+    detailOrderId: null,
     editingOrderId: null,
+    fiscalizingOrderId: null,
     fiscalizarPhotoBase64: null
   };
 
-  // 3. UTILITÁRIOS E FEEDBACK VISUAL
   function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
@@ -716,7 +1067,19 @@ Sincronizado Ao Vivo
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+      .replace(/'/g, "&#039;")
+      .replace(/`/g, "&#96;");
+  }
+
+  function jsString(str) {
+    return JSON.stringify(String(str ?? ""));
+  }
+
+  function nowFormattedBR() {
+    const now = new Date();
+    const datePart = now.toLocaleDateString("pt-PT");
+    const timePart = now.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    return `${datePart}, ${timePart}`;
   }
 
   function parseDateValue(val) {
@@ -736,10 +1099,25 @@ Sincronizado Ao Vivo
     return isNaN(parsed.getTime()) ? null : parsed;
   }
 
+  function toInputDateValue(val) {
+    const d = parseDateValue(val);
+    if (!d) return "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
   function formatDateBR(val) {
     const d = parseDateValue(val);
     if (!d) return "—";
     return d.toLocaleDateString("pt-PT");
+  }
+
+  function formatDateTimeBR(val) {
+    const d = parseDateValue(val);
+    if (!d) return "—";
+    return `${d.toLocaleDateString("pt-PT")} ${d.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}`;
   }
 
   function getAgeDays(order) {
@@ -763,6 +1141,42 @@ Sincronizado Ao Vivo
     );
   }
 
+  function normalizeHistory(rawHistory, d) {
+    const entries = [];
+    if (Array.isArray(rawHistory)) {
+      rawHistory.forEach((item) => {
+        if (typeof item === "string") {
+          entries.push({ date: "", message: item, author: "" });
+        } else if (item && typeof item === "object") {
+          entries.push({
+            date: item.date || item.timestamp || "",
+            message: item.message || item.text || item.action || JSON.stringify(item),
+            author: item.author || item.user || ""
+          });
+        }
+      });
+    }
+
+    if (!entries.length) {
+      if (d.createdAt || d.orderDate) {
+        entries.push({
+          date: d.createdAt ? formatDateTimeBR(d.createdAt) : formatDateBR(d.orderDate),
+          message: `Ordem registada (${d.origem || "OSM"}) com status ${String(d.status || "PENDENTE").toUpperCase()}`,
+          author: d.createdByEmail || ""
+        });
+      }
+      if (d.fiscalizadaAt) {
+        entries.push({
+          date: formatDateTimeBR(d.fiscalizadaAt),
+          message: `Fiscalizada — Status: ${String(d.status || "").toUpperCase()}, Urgência: ${d.urgencia || "Não Avaliada"}${d.fiscalizarObs ? ` (${d.fiscalizarObs})` : ""}`,
+          author: d.fiscalizadaBy || ""
+        });
+      }
+    }
+
+    return entries;
+  }
+
   function normalizeOrderDoc(doc, sourceUid = LEGACY_USER_DOC_ID) {
     const d = doc.data() || {};
     const latVal = d.lat ?? d.latitude ?? d.coordLat ?? null;
@@ -779,6 +1193,7 @@ Sincronizado Ao Vivo
       pontoEletrico: d.pontoEletrico ?? d.ponto ?? d.pt ?? "",
       orderDate: d.orderDate ?? d.data ?? d.dataOrdem ?? d.createdAt ?? "",
       scheduledDate: d.scheduledDate ?? d.dataProgramacao ?? "",
+      completionDate: d.completionDate ?? d.dataConclusao ?? null,
       status: String(d.status ?? "PENDENTE").toUpperCase(),
       urgencia: d.urgencia ?? d.urgência ?? d.prioridade ?? "Não Avaliada",
       lat: latVal !== "" && latVal !== null && latVal !== undefined ? Number(latVal) : null,
@@ -786,11 +1201,24 @@ Sincronizado Ao Vivo
       description: d.description ?? d.descricao ?? d.descrição ?? d.obs ?? "",
       fiscalizarObs: d.fiscalizarObs ?? d.observacaoFiscalizacao ?? "",
       fiscalizadaAt: d.fiscalizadaAt ?? null,
+      fiscalizadaBy: d.fiscalizadaBy ?? "",
       photoBase64: d.photoBase64 ?? d.foto ?? d.photo ?? null,
       checklist: d.checklist ?? null,
-      createdAt: d.createdAt ?? null
+      history: normalizeHistory(d.history, d),
+      createdAt: d.createdAt ?? null,
+      updatedAt: d.updatedAt ?? null
     };
   }
+
+  function renderOrderNumberButton(order, extraClasses = "") {
+    const label = order.osProject || order.id || "Sem OS";
+    return `<button type="button" onclick='event.stopPropagation(); window.openOrderWithEditOption(${jsString(order.id)})' class="text-left font-black text-amber-600 dark:text-amber-400 hover:underline decoration-amber-500/60 underline-offset-2 cursor-pointer transition-colors ${extraClasses}" title="Abrir ordem e editar">${escapeHtml(label)}</button>`;
+  }
+
+  window.openOrderWithEditOption = function (orderId) {
+    if (!orderId) return;
+    window.openOrderDetailModal(orderId);
+  };
 
   function getOrdersCollectionRefByUid(uid) {
     if (!db || !uid) return null;
@@ -827,7 +1255,6 @@ Sincronizado Ao Vivo
     }
   }
 
-  // 4. TEMA CLARO / ESCURO
   function applyTheme(isDark) {
     const html = document.documentElement;
     if (isDark) {
@@ -852,7 +1279,6 @@ Sincronizado Ao Vivo
     applyTheme(!isCurrentlyDark);
   };
 
-  // 5. AUTENTICAÇÃO GOOGLE (POPUP DIRETO) & FIRESTORE LEITURA DUPLA
   window.handleAuthAction = async function () {
     if (!firebaseReady || !auth) {
       showToast("Firebase não inicializado. Verifique a ligação ou o domínio.", "error");
@@ -865,6 +1291,7 @@ Sincronizado Ao Vivo
 
     try {
       if (state.user) {
+        stopLiveLocationTracking(false);
         await auth.signOut();
         showToast("Sessão encerrada.", "info");
         return;
@@ -964,6 +1391,9 @@ Sincronizado Ao Vivo
 
       updateSyncBadge("🟢 Ao Vivo", "online");
       refreshAllViews();
+      if (state.detailOrderId && !document.getElementById("orderDetailModal")?.classList.contains("hidden")) {
+        renderOrderDetailContent(state.detailOrderId);
+      }
     };
 
     const unsubLegacy = legacyRef.onSnapshot(
@@ -1004,9 +1434,11 @@ Sincronizado Ao Vivo
     };
   }
 
-  // 6. NAVEGAÇÃO ENTRE ABAS
   window.switchTab = function (tabName) {
     if (!state.user) return;
+    if (state.activeTab === "map" && tabName !== "map" && state.liveLocation.active) {
+      stopLiveLocationTracking(false);
+    }
     state.activeTab = tabName;
 
     const tabs = ["map", "list", "dashboard", "new"];
@@ -1039,9 +1471,15 @@ Sincronizado Ao Vivo
 
     if (tabName === "map") {
       initMapIfNeeded();
-      window.renderMap();
+      window.renderMap(false);
+      window.ensureMapLocationOnOpen();
       setTimeout(() => {
-        if (state.map) state.map.invalidateSize();
+        if (!state.map) return;
+        state.map.invalidateSize();
+        if (!state.highlightedOrderId && !state.hasFittedMapOnce && state.lastMapBounds.length > 0) {
+          state.map.fitBounds(state.lastMapBounds, { padding: [35, 35], maxZoom: 16 });
+          state.hasFittedMapOnce = true;
+        }
       }, 150);
     } else if (tabName === "list") {
       renderOrdersList();
@@ -1069,7 +1507,7 @@ Sincronizado Ao Vivo
     updateSelectedCountBadge();
 
     if (state.activeTab === "list") renderOrdersList();
-    if (state.activeTab === "map") window.renderMap();
+    if (state.activeTab === "map") window.renderMap(false);
     if (state.activeTab === "dashboard") renderDashboard();
   }
 
@@ -1078,7 +1516,380 @@ Sincronizado Ao Vivo
     if (badge) badge.textContent = String(state.selectedIds.size);
   }
 
-  // 7. MAPA INTERATIVO (LEAFLET + MARKERCLUSTER)
+  // LIGHTBOX: FOTO EM TELA CHEIA + DOWNLOAD
+  window.openPhotoLightbox = function (src, title = "Foto da Vistoria", filenameBase = "vistoria") {
+    if (!src) return;
+    state.lightboxPhotoSrc = src;
+    const cleanName = String(filenameBase || "vistoria")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "") || "vistoria";
+    const ext = src.startsWith("data:image/png") ? "png" : "jpg";
+    state.lightboxPhotoFilename = `${cleanName}.${ext}`;
+
+    const imgEl = document.getElementById("photoLightboxImg");
+    const titleEl = document.getElementById("photoLightboxTitle");
+    if (imgEl) imgEl.src = src;
+    if (titleEl) titleEl.textContent = title;
+
+    document.getElementById("photoLightboxModal")?.classList.remove("hidden");
+  };
+
+  window.closePhotoLightbox = function () {
+    state.lightboxPhotoSrc = null;
+    document.getElementById("photoLightboxModal")?.classList.add("hidden");
+  };
+
+  window.downloadLightboxPhoto = function () {
+    if (!state.lightboxPhotoSrc) return;
+    try {
+      const link = document.createElement("a");
+      link.href = state.lightboxPhotoSrc;
+      link.download = state.lightboxPhotoFilename || "vistoria.jpg";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Download da foto iniciado.", "success");
+    } catch (err) {
+      showToast("Não foi possível baixar a foto: " + err.message, "error");
+    }
+  };
+
+  // EXCLUSÃO DEFINITIVA COM MENSAGEM DE CONFIRMAÇÃO
+  window.requestPermanentDelete = function (orderId) {
+    if (!orderId) return;
+    const order = state.orders.find((o) => o.id === orderId);
+    state.pendingDeleteOrderId = orderId;
+    const labelEl = document.getElementById("deleteOrderLabel");
+    if (labelEl) {
+      labelEl.textContent = order ? `${order.osProject || order.id} (${order.category || "OUTROS"})` : orderId;
+    }
+    document.getElementById("confirmDeleteModal")?.classList.remove("hidden");
+  };
+
+  window.closeConfirmDeleteModal = function () {
+    state.pendingDeleteOrderId = null;
+    document.getElementById("confirmDeleteModal")?.classList.add("hidden");
+  };
+
+  window.confirmPermanentDelete = async function () {
+    const orderId = state.pendingDeleteOrderId;
+    if (!orderId) return;
+    const docRef = getDocRefForOrder(orderId);
+    if (!docRef) return;
+
+    const btn = document.getElementById("confirmPermanentDeleteBtn");
+    if (btn) btn.disabled = true;
+
+    try {
+      await docRef.delete();
+      state.selectedIds.delete(orderId);
+      if (state.highlightedOrderId === orderId) {
+        state.highlightedOrderId = null;
+      }
+      updateSelectedCountBadge();
+      window.closeConfirmDeleteModal();
+      if (state.detailOrderId === orderId) window.closeOrderDetailModal();
+      if (state.editingOrderId === orderId) window.closeEditOrderModal();
+      showToast("Ordem excluída definitivamente.", "success");
+    } catch (err) {
+      showToast("Erro ao excluir ordem: " + err.message, "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  // TELA DE DETALHES + HISTÓRICO + BOTÕES EDITAR, FISCALIZAR & EXCLUIR
+  function renderOrderDetailContent(orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    const titleEl = document.getElementById("orderDetailTitle");
+    const bodyEl = document.getElementById("orderDetailBody");
+    if (!order || !bodyEl) return;
+
+    if (titleEl) {
+      titleEl.textContent = `${order.osProject || order.id} — ${order.category || "OUTROS"}`;
+    }
+
+    const gpsOk = hasValidCoords(order);
+    const mapsUrl = gpsOk
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${Number(order.lat)},${Number(order.lng)}`)}`
+      : null;
+
+    const checklistItems = [];
+    if (order.checklist) {
+      if (order.checklist.croqui) checklistItems.push("Croqui realizado");
+      if (order.checklist.apr) checklistItems.push("Pré-APR emitida");
+      if (order.checklist.sgm) checklistItems.push("Anexo SGM anexado");
+    }
+
+    const historyHtml =
+      order.history && order.history.length
+        ? order.history
+            .slice()
+            .reverse()
+            .map(
+              (h) => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-400">
+              <span>${escapeHtml(h.date || "Registo do sistema")}</span>
+              ${h.author ? `<span class="truncate max-w-[180px]">${escapeHtml(h.author)}</span>` : ""}
+            </div>
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(h.message || "")}</div>
+          </div>`
+            )
+            .join("")
+        : `<p class="text-xs text-slate-500">Sem registos no histórico desta ordem.</p>`;
+
+    const photoTitle = `${order.osProject || order.id} — Foto da Vistoria`;
+    const photoFileBase = `OS_${order.osProject || order.id}_vistoria`;
+
+    bodyEl.innerHTML = `
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status || "PENDENTE")}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${getUrgencyBadgeClass(order.urgencia)}">${escapeHtml(order.urgencia || "Não Avaliada")}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">⏱️ Idade: ${getAgeDays(order)}d</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">ID: ${escapeHtml(order.id)}</span>
+      </div>
+
+      ${
+        order.photoBase64
+          ? `<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950/40">
+               <img src="${escapeHtml(order.photoBase64)}" onclick='window.openPhotoLightbox(${jsString(order.photoBase64)}, ${jsString(photoTitle)}, ${jsString(photoFileBase)})' alt="Foto da vistoria" class="w-full max-h-64 object-cover cursor-zoom-in">
+               <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                 <button type="button" onclick='window.openPhotoLightbox(${jsString(order.photoBase64)}, ${jsString(photoTitle)}, ${jsString(photoFileBase)})' class="font-bold text-amber-600 dark:text-amber-400 hover:underline">🔍 Ver em tela cheia</button>
+                 <button type="button" onclick='window.openPhotoLightbox(${jsString(order.photoBase64)}, ${jsString(photoTitle)}, ${jsString(photoFileBase)}); window.downloadLightboxPhoto();' class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-[11px]">⬇️ Baixar Foto</button>
+               </div>
+             </div>`
+          : ""
+      }
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Nº OS / Projeto</div>
+          <div class="font-black text-slate-900 dark:text-white mt-0.5">${escapeHtml(order.osProject || "—")}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Origem / Categoria</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.origem || "OSM")} • ${escapeHtml(order.category || "OUTROS")}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Ponto Elétrico</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.pontoEletrico || "—")}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Alimentador</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.alimentador || "—")}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Equipa Sugerida</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.equipeSugerida || "Não definida")}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Datas</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+            Ordem: ${formatDateBR(order.orderDate)}
+            ${order.scheduledDate ? ` • Prog.: ${formatDateBR(order.scheduledDate)}` : ""}
+            ${order.completionDate ? ` • Conc.: ${formatDateBR(order.completionDate)}` : ""}
+            ${order.fiscalizadaAt ? ` • Fisc.: ${formatDateBR(order.fiscalizadaAt)}` : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Coordenadas GPS</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200">
+            ${gpsOk ? `${Number(order.lat).toFixed(6)}, ${Number(order.lng).toFixed(6)}` : "Sem coordenadas GPS válidas"}
+          </span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          ${
+            gpsOk
+              ? `<button type="button" onclick='window.closeOrderDetailModal(); window.focusOrderOnMap(${jsString(order.id)})' class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs">📍 Ver no Mapa</button>
+                 <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">🗺️ Google Maps</a>`
+              : ""
+          }
+        </div>
+      </div>
+
+      ${
+        checklistItems.length
+          ? `<div class="p-3.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs space-y-1">
+               <div class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Checklist de Programação</div>
+               <div class="font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(checklistItems.join(" • "))}</div>
+             </div>`
+          : ""
+      }
+
+      <div class="space-y-2 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400 mb-1">Descrição Detalhada</div>
+          <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(order.description || "Sem descrição registada.")}</p>
+        </div>
+
+        ${
+          order.fiscalizarObs
+            ? `<div class="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                 <div class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 mb-1">Observações da Fiscalização</div>
+                 <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(order.fiscalizarObs)}</p>
+               </div>`
+            : ""
+        }
+      </div>
+
+      <div class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
+          <span>🕒</span> Histórico da Ordem
+        </h4>
+        <div class="space-y-2">${historyHtml}</div>
+      </div>
+    `;
+
+    const delBtn = document.getElementById("detailDeleteBtn");
+    if (delBtn) {
+      delBtn.onclick = () => window.requestPermanentDelete(order.id);
+    }
+
+    const editBtn = document.getElementById("detailEditBtn");
+    if (editBtn) {
+      editBtn.onclick = () => {
+        window.closeOrderDetailModal();
+        window.openEditOrderModal(order.id);
+      };
+    }
+
+    const fiscBtn = document.getElementById("detailFiscalizarBtn");
+    if (fiscBtn) {
+      fiscBtn.onclick = () => {
+        window.closeOrderDetailModal();
+        window.openFiscalizarModal(order.id);
+      };
+    }
+  }
+
+  window.openOrderDetailModal = function (orderId) {
+    if (!orderId) return;
+    state.detailOrderId = orderId;
+    renderOrderDetailContent(orderId);
+    document.getElementById("orderDetailModal")?.classList.remove("hidden");
+  };
+
+  window.closeOrderDetailModal = function () {
+    state.detailOrderId = null;
+    document.getElementById("orderDetailModal")?.classList.add("hidden");
+  };
+
+  // MODAL DE EDIÇÃO DA ORDEM
+  window.openEditOrderModal = function (orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    state.editingOrderId = orderId;
+
+    const titleEl = document.getElementById("editOrderModalTitle");
+    if (titleEl) titleEl.textContent = `✏️ Editar Ordem: ${order.osProject || order.id}`;
+
+    document.getElementById("editOsProject").value = order.osProject || "";
+    document.getElementById("editOrigem").value = order.origem || "OSM";
+    document.getElementById("editCategory").value = order.category || "OUTROS";
+    document.getElementById("editEquipeSugerida").value = order.equipeSugerida || "Não definida";
+    document.getElementById("editAlimentador").value = order.alimentador || "";
+    document.getElementById("editPontoEletrico").value = order.pontoEletrico || "";
+    document.getElementById("editOrderDate").value = toInputDateValue(order.orderDate);
+    document.getElementById("editStatus").value = order.status || "PENDENTE";
+    document.getElementById("editLat").value = order.lat !== null && order.lat !== undefined ? order.lat : "";
+    document.getElementById("editLng").value = order.lng !== null && order.lng !== undefined ? order.lng : "";
+    document.getElementById("editDescription").value = order.description || "";
+
+    document.getElementById("editOrderModal")?.classList.remove("hidden");
+  };
+
+  window.closeEditOrderModal = function () {
+    state.editingOrderId = null;
+    document.getElementById("editOrderModal")?.classList.add("hidden");
+  };
+
+  window.saveOrderEdit = async function (event) {
+    event.preventDefault();
+    if (!state.editingOrderId) return;
+    const targetOrderId = state.editingOrderId;
+    const order = state.orders.find((o) => o.id === targetOrderId);
+    const docRef = getDocRefForOrder(targetOrderId);
+    if (!order || !docRef) return;
+
+    const osProject = document.getElementById("editOsProject")?.value.trim();
+    if (!osProject) {
+      showToast("Informe o Nº OS / Projeto.", "warn");
+      return;
+    }
+
+    const origem = document.getElementById("editOrigem")?.value || "OSM";
+    const category = document.getElementById("editCategory")?.value || "OUTROS";
+    const equipeSugerida = document.getElementById("editEquipeSugerida")?.value || "Não definida";
+    const alimentador = document.getElementById("editAlimentador")?.value.trim() || "";
+    const pontoEletrico = document.getElementById("editPontoEletrico")?.value.trim() || "";
+    const orderDate = document.getElementById("editOrderDate")?.value || "";
+    const status = document.getElementById("editStatus")?.value || "PENDENTE";
+    const latRaw = document.getElementById("editLat")?.value;
+    const lngRaw = document.getElementById("editLng")?.value;
+    const description = document.getElementById("editDescription")?.value.trim() || "";
+
+    const lat = latRaw !== "" && latRaw !== undefined ? Number(latRaw) : null;
+    const lng = lngRaw !== "" && lngRaw !== undefined ? Number(lngRaw) : null;
+
+    if ((lat !== null && Number.isNaN(lat)) || (lng !== null && Number.isNaN(lng))) {
+      showToast("Latitude ou longitude inválida.", "warn");
+      return;
+    }
+
+    const completionDate =
+      status === "CONCLUÍDO"
+        ? order.completionDate || new Date().toISOString().split("T")[0]
+        : null;
+
+    const nextHistory = Array.isArray(order.history) ? [...order.history] : [];
+    nextHistory.push({
+      date: nowFormattedBR(),
+      message: `Ordem editada — OS: ${osProject}, Status: ${status}, Categoria: ${category}, Ponto: ${pontoEletrico || "—"}`,
+      author: state.user?.email || state.user?.uid || ""
+    });
+
+    const btn = document.getElementById("saveEditOrderBtn");
+    if (btn) btn.disabled = true;
+
+    try {
+      await docRef.update({
+        osProject,
+        origem,
+        category,
+        equipeSugerida,
+        alimentador,
+        pontoEletrico,
+        orderDate,
+        status,
+        completionDate,
+        lat,
+        lng,
+        description,
+        history: nextHistory,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      if (status === "CONCLUÍDO") {
+        state.selectedIds.delete(targetOrderId);
+        updateSelectedCountBadge();
+      }
+
+      showToast("Ordem atualizada com sucesso!", "success");
+      window.closeEditOrderModal();
+      window.openOrderDetailModal(targetOrderId);
+    } catch (err) {
+      showToast("Erro ao guardar edição: " + err.message, "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  // MAPA INTERATIVO
   function initMapIfNeeded() {
     if (state.map) return;
     const mapContainer = document.getElementById("map");
@@ -1098,6 +1909,311 @@ Sincronizado Ao Vivo
       state.clusterGroup = L.layerGroup().addTo(state.map);
     }
   }
+
+  function showLocationPermissionBanner(reasonText) {
+    const banner = document.getElementById("locationPermissionBanner");
+    const reasonEl = document.getElementById("locationPermissionReason");
+    if (reasonEl && reasonText) {
+      reasonEl.textContent = reasonText;
+    }
+    if (banner) {
+      banner.classList.remove("hidden");
+    }
+  }
+
+  function hideLocationPermissionBanner() {
+    document.getElementById("locationPermissionBanner")?.classList.add("hidden");
+  }
+
+  function updateLiveLocationButtonUI(isActive, labelText = null) {
+    const btn = document.getElementById("liveLocationBtn");
+    const txt = document.getElementById("liveLocationBtnText");
+    if (btn) {
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      if (isActive) {
+        btn.className =
+          "px-3 py-2 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-slate-950 border border-sky-400 shadow-sm shadow-sky-500/20 transition-all flex items-center gap-1.5 justify-center";
+      } else {
+        btn.className =
+          "px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition-all flex items-center gap-1.5 justify-center";
+      }
+    }
+    if (txt) {
+      txt.textContent = labelText || (isActive ? "Ao Vivo (GPS)" : "Minha Localização");
+    }
+  }
+
+  function clearLiveLocationLayers() {
+    if (state.map) {
+      if (state.liveLocation.marker) {
+        state.map.removeLayer(state.liveLocation.marker);
+        state.liveLocation.marker = null;
+      }
+      if (state.liveLocation.accuracyCircle) {
+        state.map.removeLayer(state.liveLocation.accuracyCircle);
+        state.liveLocation.accuracyCircle = null;
+      }
+    }
+  }
+
+  function stopLiveLocationTracking(showFeedback = true) {
+    if (state.liveLocation.watchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(state.liveLocation.watchId);
+      state.liveLocation.watchId = null;
+    }
+    state.liveLocation.active = false;
+    state.liveLocation.lastCoords = null;
+    clearLiveLocationLayers();
+    updateLiveLocationButtonUI(false);
+    if (showFeedback) {
+      showToast("Localização ao vivo desativada.", "info");
+    }
+  }
+
+  function updateLiveLocationOnMap(pos, shouldCenter = false) {
+    if (!state.map || typeof L === "undefined" || !state.liveLocation.active) return;
+
+    hideLocationPermissionBanner();
+
+    const lat = Number(pos.coords.latitude);
+    const lng = Number(pos.coords.longitude);
+    const accuracy = Number(pos.coords.accuracy || 0);
+    const latLng = [lat, lng];
+
+    state.liveLocation.lastCoords = { lat, lng, accuracy };
+
+    if (!state.liveLocation.marker) {
+      state.liveLocation.marker = L.circleMarker(latLng, {
+        radius: 10,
+        fillColor: "#0ea5e9",
+        color: "#ffffff",
+        weight: 3,
+        opacity: 1,
+        fillOpacity: 1
+      }).addTo(state.map);
+    } else {
+      state.liveLocation.marker.setLatLng(latLng);
+    }
+
+    const popupHtml = `
+      <div class="text-xs space-y-1 min-w-[170px]">
+        <div class="font-black text-sky-600 dark:text-sky-400">📍 Minha Localização Ao Vivo</div>
+        <div class="text-[11px]"><b>Lat:</b> ${lat.toFixed(6)} | <b>Lng:</b> ${lng.toFixed(6)}</div>
+        ${accuracy > 0 ? `<div class="text-[11px] opacity-80"><b>Precisão:</b> ±${Math.round(accuracy)} m</div>` : ""}
+      </div>
+    `;
+    state.liveLocation.marker.bindPopup(popupHtml);
+
+    if (accuracy > 0) {
+      if (!state.liveLocation.accuracyCircle) {
+        state.liveLocation.accuracyCircle = L.circle(latLng, {
+          radius: accuracy,
+          color: "#0ea5e9",
+          weight: 1.5,
+          opacity: 0.7,
+          fillColor: "#38bdf8",
+          fillOpacity: 0.15
+        }).addTo(state.map);
+      } else {
+        state.liveLocation.accuracyCircle.setLatLng(latLng);
+        state.liveLocation.accuracyCircle.setRadius(accuracy);
+      }
+    }
+
+    if (shouldCenter && !state.highlightedOrderId) {
+      state.map.setView(latLng, Math.max(state.map.getZoom(), 16));
+    }
+  }
+
+  window.requestLocationPermission = function (centerOnFix = true) {
+    initMapIfNeeded();
+    if (!state.map) return;
+
+    if (!navigator.geolocation) {
+      showLocationPermissionBanner("Este navegador não suporta geolocalização.");
+      showToast("Geolocalização não suportada neste navegador.", "error");
+      return;
+    }
+
+    state.liveLocation.active = true;
+    updateLiveLocationButtonUI(true, "A localizar...");
+
+    if (state.liveLocation.watchId !== null) {
+      navigator.geolocation.clearWatch(state.liveLocation.watchId);
+      state.liveLocation.watchId = null;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (!state.liveLocation.active) return;
+        updateLiveLocationButtonUI(true, "Ao Vivo (GPS)");
+        updateLiveLocationOnMap(pos, centerOnFix);
+      },
+      (err) => {
+        if (err && err.code === 1) {
+          showLocationPermissionBanner(
+            "A permissão de localização foi negada ou bloqueada. Ative a localização nas permissões do site/navegador e clique em 'Conceder Localização'."
+          );
+        } else {
+          showLocationPermissionBanner(
+            "Não foi possível obter sua localização agora (" + (err?.message || "erro de GPS") + "). Verifique o GPS e clique para tentar novamente."
+          );
+        }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+    );
+
+    let firstWatchFix = true;
+    state.liveLocation.watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        if (!state.liveLocation.active) return;
+        updateLiveLocationButtonUI(true, "Ao Vivo (GPS)");
+        updateLiveLocationOnMap(pos, centerOnFix && firstWatchFix);
+        firstWatchFix = false;
+      },
+      (err) => {
+        if (!state.liveLocation.active) return;
+        updateLiveLocationButtonUI(false);
+        if (err && err.code === 1) {
+          showLocationPermissionBanner(
+            "Para mostrar sua localização atual no mapa, conceda permissão de localização ao app nas configurações do navegador."
+          );
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    );
+  };
+
+  window.ensureMapLocationOnOpen = function () {
+    if (!navigator.geolocation) {
+      showLocationPermissionBanner("Geolocalização não suportada neste dispositivo.");
+      return;
+    }
+
+    if (navigator.permissions && typeof navigator.permissions.query === "function") {
+      navigator.permissions
+        .query({ name: "geolocation" })
+        .then((perm) => {
+          if (perm.state === "granted") {
+            window.requestLocationPermission(!state.highlightedOrderId);
+          } else if (perm.state === "prompt") {
+            showLocationPermissionBanner(
+              "Toque em 'Conceder Localização' para permitir que o mapa mostre sua posição atual."
+            );
+            if (!state.liveLocation.promptedThisSession) {
+              state.liveLocation.promptedThisSession = true;
+              window.requestLocationPermission(!state.highlightedOrderId);
+            }
+          } else {
+            showLocationPermissionBanner(
+              "Permissão de localização bloqueada. Libere o acesso à localização nas permissões do navegador e clique em 'Conceder Localização'."
+            );
+          }
+        })
+        .catch(() => {
+          window.requestLocationPermission(!state.highlightedOrderId);
+        });
+    } else {
+      window.requestLocationPermission(!state.highlightedOrderId);
+    }
+  };
+
+  window.recenterMap = function () {
+    initMapIfNeeded();
+    if (!state.map) return;
+
+    if (state.highlightedOrderId) {
+      const target = state.orders.find((o) => o.id === state.highlightedOrderId && hasValidCoords(o));
+      if (target) {
+        state.map.setView([Number(target.lat), Number(target.lng)], 17);
+        showToast(`Mapa centralizado na ordem ${target.osProject || target.id}.`, "info");
+        return;
+      }
+    }
+
+    if (state.liveLocation.active && state.liveLocation.lastCoords) {
+      const { lat, lng } = state.liveLocation.lastCoords;
+      state.map.setView([lat, lng], Math.max(state.map.getZoom(), 16));
+      showToast("Mapa recentrado na sua localização ao vivo.", "info");
+      return;
+    }
+
+    if (state.lastMapBounds.length > 0) {
+      state.map.fitBounds(state.lastMapBounds, { padding: [35, 35], maxZoom: 16 });
+      showToast("Mapa recentrado nas ordens filtradas.", "info");
+    } else {
+      showToast("Nenhuma coordenada disponível para recentrar.", "warn");
+    }
+  };
+
+  window.toggleLiveLocation = function () {
+    initMapIfNeeded();
+    if (!state.map) {
+      showToast("Mapa ainda não disponível.", "warn");
+      return;
+    }
+
+    if (state.liveLocation.active && state.liveLocation.lastCoords) {
+      stopLiveLocationTracking(true);
+      return;
+    }
+
+    showToast("Solicitando permissão e localização atual...", "info");
+    window.requestLocationPermission(true);
+  };
+
+  window.focusOrderOnMap = function (orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) {
+      showToast("Ordem não encontrada.", "warn");
+      return;
+    }
+
+    if (!hasValidCoords(order)) {
+      showToast(`A ordem ${order.osProject || order.id} não possui coordenadas GPS válidas.`, "warn");
+      return;
+    }
+
+    state.highlightedOrderId = order.id;
+
+    const catFilter = document.getElementById("mapFilterCategory");
+    const statusFilter = document.getElementById("mapFilterStatus");
+    if (catFilter && catFilter.value && catFilter.value !== order.category) {
+      catFilter.value = "";
+    }
+    if (statusFilter && statusFilter.value && statusFilter.value !== order.status) {
+      statusFilter.value = "";
+    }
+
+    window.switchTab("map");
+    window.renderMap(false);
+
+    setTimeout(() => {
+      if (!state.map) return;
+      const lat = Number(order.lat);
+      const lng = Number(order.lng);
+      state.map.setView([lat, lng], 17, { animate: true });
+
+      if (state.clusterGroup && typeof state.clusterGroup.eachLayer === "function") {
+        state.clusterGroup.eachLayer((layer) => {
+          if (layer.options && layer.options.orderId === order.id && typeof layer.openPopup === "function") {
+            if (typeof state.clusterGroup.zoomToShowLayer === "function") {
+              state.clusterGroup.zoomToShowLayer(layer, () => layer.openPopup());
+            } else {
+              layer.openPopup();
+            }
+          }
+        });
+      }
+    }, 180);
+
+    showToast(`Ordem ${order.osProject || order.id} destacada no mapa.`, "success");
+  };
+
+  window.clearHighlightedOrder = function () {
+    state.highlightedOrderId = null;
+    window.renderMap(false);
+  };
 
   function getUrgencyBadgeClass(urgencia) {
     switch (urgencia) {
@@ -1127,7 +2243,7 @@ Sincronizado Ao Vivo
     }
   }
 
-  window.renderMap = function () {
+  window.renderMap = function (forceFit = false) {
     if (!state.user) return;
     initMapIfNeeded();
     if (!state.map || !state.clusterGroup) return;
@@ -1137,6 +2253,7 @@ Sincronizado Ao Vivo
 
     const activeOrders = state.orders.filter((o) => o.status !== "CONCLUÍDO");
     const filteredActive = activeOrders.filter((o) => {
+      if (state.highlightedOrderId && o.id === state.highlightedOrderId) return true;
       if (catFilter && o.category !== catFilter) return false;
       if (statusFilter && o.status !== statusFilter) return false;
       return true;
@@ -1144,6 +2261,11 @@ Sincronizado Ao Vivo
 
     const mappedOrders = filteredActive.filter(hasValidCoords);
     const unmappedOrders = filteredActive.filter((o) => !hasValidCoords(o));
+
+    const clearHighlightBtn = document.getElementById("clearHighlightBtn");
+    if (clearHighlightBtn) {
+      clearHighlightBtn.classList.toggle("hidden", !state.highlightedOrderId);
+    }
 
     const mapCounter = document.getElementById("mapCounter");
     if (mapCounter) mapCounter.textContent = String(mappedOrders.length);
@@ -1167,6 +2289,8 @@ Sincronizado Ao Vivo
       const lng = Number(order.lng);
       bounds.push([lat, lng]);
 
+      const isHighlighted = state.highlightedOrderId === order.id;
+
       const markerColor =
         order.urgencia === "Emergência"
           ? "#ef4444"
@@ -1176,34 +2300,49 @@ Sincronizado Ao Vivo
           ? "#6366f1"
           : "#f59e0b";
 
-      const marker = L.circleMarker([lat, lng], {
-        radius: 9,
-        fillColor: markerColor,
-        color: "#0f172a",
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.9
-      });
+      const marker = isHighlighted
+        ? L.marker([lat, lng], {
+            orderId: order.id,
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="highlighted-order-pin"><div class="highlighted-order-ring"></div><div class="highlighted-order-core"></div></div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14]
+            }),
+            zIndexOffset: 1000
+          })
+        : L.circleMarker([lat, lng], {
+            orderId: order.id,
+            radius: 9,
+            fillColor: markerColor,
+            color: "#0f172a",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+          });
 
+      const photoTitle = `${order.osProject || order.id} — Foto da Vistoria`;
+      const photoFileBase = `OS_${order.osProject || order.id}_vistoria`;
       const photoHtml = order.photoBase64
-        ? `<img src="${escapeHtml(order.photoBase64)}" alt="Vistoria" class="w-full h-24 object-cover rounded-lg mb-2">`
+        ? `<img src="${escapeHtml(order.photoBase64)}" onclick='window.openPhotoLightbox(${jsString(order.photoBase64)}, ${jsString(photoTitle)}, ${jsString(photoFileBase)})' alt="Vistoria" class="w-full h-24 object-cover rounded-lg mb-2 cursor-zoom-in">`
         : "";
 
       const popupContent = `
-        <div class="min-w-[210px] space-y-1.5 text-xs">
+        <div class="min-w-[215px] space-y-1.5 text-xs">
           ${photoHtml}
           <div class="flex items-center justify-between gap-2">
-            <strong class="text-sm font-black">${escapeHtml(order.osProject || "Sem OS")}</strong>
+            <span class="text-sm">${renderOrderNumberButton(order)}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status || "PENDENTE")}</span>
           </div>
+          ${isHighlighted ? `<div class="text-[10px] font-black text-amber-600 dark:text-amber-400">✨ Ordem destacada via GPS</div>` : ""}
           <div class="text-[11px] opacity-80">
             <div><b>Categoria:</b> ${escapeHtml(order.category || "—")} | <b>Ponto:</b> ${escapeHtml(order.pontoEletrico || "—")}</div>
             <div><b>Alimentador:</b> ${escapeHtml(order.alimentador || "—")} | <b>Idade:</b> ${getAgeDays(order)}d</div>
           </div>
           ${order.description ? `<p class="text-[11px] opacity-90 line-clamp-2">${escapeHtml(order.description)}</p>` : ""}
           <div class="pt-1.5 flex items-center justify-between gap-2 border-t border-slate-200/30">
-            <button type="button" onclick="window.openFiscalizarModal('${escapeHtml(order.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[11px]">Fiscalizar</button>
-            <button type="button" onclick="window.toggleSelectOrder('${escapeHtml(order.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold text-[11px]">${state.selectedIds.has(order.id) ? "✓ Na Rota" : "+ Rota"}</button>
+            <button type="button" onclick='window.openOrderDetailModal(${jsString(order.id)})' class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[11px]">Detalhes</button>
+            <button type="button" onclick='window.toggleSelectOrder(${jsString(order.id)})' class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold text-[11px]">${state.selectedIds.has(order.id) ? "✓ Na Rota" : "+ Rota"}</button>
           </div>
         </div>
       `;
@@ -1212,8 +2351,11 @@ Sincronizado Ao Vivo
       state.clusterGroup.addLayer(marker);
     });
 
-    if (bounds.length > 0) {
+    state.lastMapBounds = bounds;
+
+    if (!state.highlightedOrderId && !state.liveLocation.active && bounds.length > 0 && (forceFit || !state.hasFittedMapOnce)) {
       state.map.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
+      state.hasFittedMapOnce = true;
     }
   };
 
@@ -1238,10 +2380,10 @@ Sincronizado Ao Vivo
             (o) => `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-black">${escapeHtml(o.osProject || "Sem OS")} <span class="text-[10px] font-bold text-amber-600">(${escapeHtml(o.category || "")})</span></div>
+              <div class="text-xs">${renderOrderNumberButton(o)} <span class="text-[10px] font-bold text-amber-600">(${escapeHtml(o.category || "")})</span></div>
               <div class="text-[11px] text-slate-500">Ponto: ${escapeHtml(o.pontoEletrico || "—")} • Alimentador: ${escapeHtml(o.alimentador || "—")}</div>
             </div>
-            <button type="button" onclick="window.closeUnmappedModal(); window.openFiscalizarModal('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Fiscalizar</button>
+            <button type="button" onclick='window.closeUnmappedModal(); window.openOrderDetailModal(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Detalhes</button>
           </div>`
           )
           .join("");
@@ -1255,24 +2397,28 @@ Sincronizado Ao Vivo
     document.getElementById("unmappedModal")?.classList.add("hidden");
   };
 
-  // 8. LISTA DE DEMANDAS, FILTROS, PAGINAÇÃO E ROTA
   function getFilteredOrders() {
     const search = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
     const cat = document.getElementById("listFilterCategory")?.value || "";
     const status = document.getElementById("listFilterStatus")?.value || "";
     const sort = document.getElementById("listSortOrder")?.value || "recent";
 
-    let list = state.orders.filter((o) => o.status !== "CONCLUÍDO");
+    const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || state.dashFilter?.value === "CONCLUÍDO";
+    let list = includeConcluded
+      ? [...state.orders]
+      : state.orders.filter((o) => o.status !== "CONCLUÍDO");
 
     if (search) {
       list = list.filter((o) => {
         const hay = [
+          o.id,
           o.osProject,
           o.pontoEletrico,
           o.alimentador,
           o.category,
           o.origem,
-          o.description
+          o.description,
+          o.fiscalizarObs
         ]
           .filter(Boolean)
           .join(" ")
@@ -1294,9 +2440,15 @@ Sincronizado Ao Vivo
       if (type === "pendentes") {
         list = list.filter((o) => o.status === "PENDENTE");
       } else if (type === "fiscalizadas") {
-        list = list.filter((o) => Boolean(o.fiscalizadaAt || o.urgencia || o.fiscalizarObs));
+        list = list.filter((o) => Boolean(o.fiscalizadaAt || (o.urgencia && o.urgencia !== "Não Avaliada") || o.fiscalizarObs));
       } else if (type === "emergencias") {
         list = list.filter((o) => o.urgencia === "Emergência" || o.origem === "EMERGÊNCIA");
+      } else if (type === "no_gps") {
+        list = list.filter((o) => o.status !== "CONCLUÍDO" && !hasValidCoords(o));
+      } else if (type === "no_photo") {
+        list = list.filter((o) => o.status !== "CONCLUÍDO" && !o.photoBase64);
+      } else if (type === "alimentador") {
+        list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.alimentador || "Sem alimentador") === value);
       } else if (type === "status") {
         list = list.filter((o) => o.status === value);
       } else if (type === "urgencia") {
@@ -1341,6 +2493,12 @@ Sincronizado Ao Vivo
     renderOrdersList();
   };
 
+  window.onManualFilterChange = function () {
+    state.dashFilter = null;
+    state.currentPage = 1;
+    renderOrdersList();
+  };
+
   window.onFilterChange = function () {
     state.currentPage = 1;
     renderOrdersList();
@@ -1348,13 +2506,23 @@ Sincronizado Ao Vivo
 
   window.clearDashboardFilters = function () {
     state.dashFilter = null;
+    const statusSel = document.getElementById("listFilterStatus");
+    const catSel = document.getElementById("listFilterCategory");
+    if (statusSel) statusSel.value = "";
+    if (catSel) catSel.value = "";
     state.currentPage = 1;
     renderOrdersList();
   };
 
   window.filterByDashboard = function (filterKey, value = null, label = null) {
+    const statusSel = document.getElementById("listFilterStatus");
+    const catSel = document.getElementById("listFilterCategory");
+    const sortSel = document.getElementById("listSortOrder");
+
     if (filterKey === "total") {
       state.dashFilter = null;
+      if (statusSel) statusSel.value = "";
+      if (catSel) catSel.value = "";
       window.switchTab("list");
       return;
     }
@@ -1364,10 +2532,28 @@ Sincronizado Ao Vivo
       return;
     }
 
+    if (filterKey === "oldest_risk") {
+      state.dashFilter = null;
+      if (statusSel) statusSel.value = "";
+      if (catSel) catSel.value = "";
+      if (sortSel) sortSel.value = "oldest";
+      state.currentPage = 1;
+      window.switchTab("list");
+      return;
+    }
+
+    if (filterKey === "pendentes" && statusSel) {
+      statusSel.value = "PENDENTE";
+    } else if (filterKey === "status" && statusSel && value) {
+      statusSel.value = ["PENDENTE", "PROGRAMADO", "PARCIAL", "CONCLUÍDO"].includes(value) ? value : "";
+    }
+
     const labels = {
       pendentes: "Status: PENDENTE",
       fiscalizadas: "Ordens Fiscalizadas",
-      emergencias: "Emergências / Urgência Emergência"
+      emergencias: "Emergências / Urgência Emergência",
+      no_gps: "Sem coordenadas GPS",
+      no_photo: "Sem foto de vistoria"
     };
 
     state.dashFilter = {
@@ -1407,7 +2593,7 @@ Sincronizado Ao Vivo
     }
     updateSelectedCountBadge();
     renderOrdersList();
-    if (state.activeTab === "map") window.renderMap();
+    if (state.activeTab === "map") window.renderMap(false);
   };
 
   window.changePage = function (delta) {
@@ -1479,62 +2665,83 @@ Sincronizado Ao Vivo
     if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
   }
 
+  function renderGpsBadge(order) {
+    const gpsOk = hasValidCoords(order);
+    if (gpsOk) {
+      return `<button type="button" onclick='event.stopPropagation(); window.focusOrderOnMap(${jsString(order.id)})' class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 cursor-pointer transition-all" title="Mostrar esta ordem destacada no mapa">📍 GPS</button>`;
+    }
+    return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">⚠️ Sem GPS</span>`;
+  }
+
   function buildOrderCardHtml(o) {
-    const isSelected = state.selectedIds.has(o.id);
+    const isConcluded = o.status === "CONCLUÍDO";
+    const isSelected = !isConcluded && state.selectedIds.has(o.id);
     const age = getAgeDays(o);
-    const gpsOk = hasValidCoords(o);
 
     return `
-      <div class="bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 transition-all">
+      <div class="bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 transition-all">
         <div class="space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" ${isSelected ? "checked" : ""} onchange="window.toggleSelectOrder('${escapeHtml(o.id)}')" class="w-4 h-4 accent-amber-500 rounded">
-              <span class="text-sm font-black text-slate-900 dark:text-white">${escapeHtml(o.osProject || "Sem OS")}</span>
+            <label class="flex items-center gap-2 ${isConcluded ? "" : "cursor-pointer"}">
+              ${
+                isConcluded
+                  ? `<span class="text-xs" title="Ordem concluída/arquivada">✅</span>`
+                  : `<input type="checkbox" ${isSelected ? "checked" : ""} onchange='window.toggleSelectOrder(${jsString(o.id)})' class="w-4 h-4 accent-amber-500 rounded">`
+              }
+              <span class="text-sm">${renderOrderNumberButton(o)}</span>
             </label>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
           </div>
 
-          <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
             <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(o.category || "OUTROS")}</span>
             <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">⏱️ ${age}d</span>
             <span class="px-2 py-0.5 rounded-md border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
-            <span class="px-2 py-0.5 rounded-md ${gpsOk ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}">${gpsOk ? "📍 GPS" : "⚠️ Sem GPS"}</span>
+            ${renderGpsBadge(o)}
           </div>
 
           <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
             <div><b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")}</div>
             <div><b>Equipa:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}</div>
             ${o.scheduledDate ? `<div class="text-indigo-600 dark:text-indigo-400 font-semibold"><b>Programado para:</b> ${formatDateBR(o.scheduledDate)}</div>` : ""}
+            ${o.completionDate ? `<div class="text-emerald-600 dark:text-emerald-400 font-semibold"><b>Concluída em:</b> ${formatDateBR(o.completionDate)}</div>` : ""}
           </div>
 
           ${o.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(o.description)}</p>` : ""}
         </div>
 
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <button type="button" onclick="window.openFiscalizarModal('${escapeHtml(o.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>
-          <button type="button" onclick="window.deleteOrder('${escapeHtml(o.id)}')" title="Eliminar ordem" class="py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
+          ${
+            isConcluded
+              ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
+              : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>`
+          }
+          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Excluir ordem definitivamente" class="py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
         </div>
       </div>`;
   }
 
   function buildOrderRowHtml(o) {
-    const isSelected = state.selectedIds.has(o.id);
+    const isConcluded = o.status === "CONCLUÍDO";
+    const isSelected = !isConcluded && state.selectedIds.has(o.id);
     const age = getAgeDays(o);
-    const gpsOk = hasValidCoords(o);
 
     return `
-      <div class="bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+      <div class="bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
         <div class="flex items-start sm:items-center gap-3 min-w-0">
-          <input type="checkbox" ${isSelected ? "checked" : ""} onchange="window.toggleSelectOrder('${escapeHtml(o.id)}')" class="w-4 h-4 accent-amber-500 rounded mt-1 sm:mt-0 shrink-0 cursor-pointer">
+          ${
+            isConcluded
+              ? `<span class="text-xs mt-1 sm:mt-0 shrink-0" title="Ordem concluída/arquivada">✅</span>`
+              : `<input type="checkbox" ${isSelected ? "checked" : ""} onchange='window.toggleSelectOrder(${jsString(o.id)})' class="w-4 h-4 accent-amber-500 rounded mt-1 sm:mt-0 shrink-0 cursor-pointer">`
+          }
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-black text-slate-900 dark:text-white">${escapeHtml(o.osProject || "Sem OS")}</span>
+              <span class="text-sm">${renderOrderNumberButton(o)}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(o.category || "OUTROS")}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
               <span class="text-[11px] font-bold text-slate-500">⏱️ ${age}d</span>
-              <span class="text-[11px] font-semibold ${gpsOk ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}">${gpsOk ? "📍 GPS" : "⚠️ Sem GPS"}</span>
+              ${renderGpsBadge(o)}
             </div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
               <b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")} • <b>Equipa:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}
@@ -1544,28 +2751,20 @@ Sincronizado Ao Vivo
         </div>
 
         <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          <button type="button" onclick="window.openFiscalizarModal('${escapeHtml(o.id)}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>
-          <button type="button" onclick="window.deleteOrder('${escapeHtml(o.id)}')" title="Eliminar ordem" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
+          ${
+            isConcluded
+              ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
+              : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>`
+          }
+          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Excluir ordem definitivamente" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
         </div>
       </div>`;
   }
 
-  window.deleteOrder = async function (orderId) {
-    if (!orderId) return;
-    const docRef = getDocRefForOrder(orderId);
-    if (!docRef) return;
-    if (!confirm("Deseja realmente eliminar esta ordem de serviço?")) return;
-    try {
-      await docRef.delete();
-      state.selectedIds.delete(orderId);
-      updateSelectedCountBadge();
-      showToast("Ordem eliminada.", "success");
-    } catch (err) {
-      showToast("Erro ao eliminar: " + err.message, "error");
-    }
+  window.deleteOrder = function (orderId) {
+    window.requestPermanentDelete(orderId);
   };
 
-  // ROTEIRIZAÇÃO NO GOOGLE MAPS
   window.generateRoute = function () {
     if (state.selectedIds.size === 0) {
       showToast("Selecione pelo menos uma ordem na lista ou no mapa para traçar rota.", "warn");
@@ -1595,7 +2794,6 @@ Sincronizado Ao Vivo
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  // ARQUIVO DE CONCLUÍDAS
   window.openArchivedModal = function () {
     const archived = state.orders.filter((o) => o.status === "CONCLUÍDO");
     const listEl = document.getElementById("archivedModalList");
@@ -1609,11 +2807,14 @@ Sincronizado Ao Vivo
             (o) => `
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div class="space-y-0.5">
-              <div class="text-xs font-black text-slate-900 dark:text-white">${escapeHtml(o.osProject || "Sem OS")} <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">(${escapeHtml(o.category || "")})</span></div>
+              <div class="text-xs">${renderOrderNumberButton(o)} <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">(${escapeHtml(o.category || "")})</span></div>
               <div class="text-[11px] text-slate-500">Ponto: ${escapeHtml(o.pontoEletrico || "—")} • Alimentador: ${escapeHtml(o.alimentador || "—")} • Data: ${formatDateBR(o.orderDate)}</div>
               ${o.fiscalizarObs ? `<div class="text-[11px] text-slate-600 dark:text-slate-300">Obs: ${escapeHtml(o.fiscalizarObs)}</div>` : ""}
             </div>
-            <button type="button" onclick="window.reopenOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">Reabrir</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold">Reabrir</button>
+              <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Excluir ordem definitivamente" class="px-2.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold">🗑️</button>
+            </div>
           </div>`
           )
           .join("");
@@ -1628,41 +2829,62 @@ Sincronizado Ao Vivo
   };
 
   window.reopenOrder = async function (orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
     const docRef = getDocRefForOrder(orderId);
     if (!docRef) return;
+
+    const nextHistory = Array.isArray(order?.history) ? [...order.history] : [];
+    nextHistory.push({
+      date: nowFormattedBR(),
+      message: "Ordem reaberta e devolvida ao status PENDENTE",
+      author: state.user?.email || state.user?.uid || ""
+    });
+
     try {
       await docRef.update({
         status: "PENDENTE",
+        completionDate: null,
+        history: nextHistory,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       showToast("Ordem reaberta como PENDENTE.", "success");
-      window.openArchivedModal();
+      const archivedModal = document.getElementById("archivedModal");
+      if (archivedModal && !archivedModal.classList.contains("hidden")) {
+        window.openArchivedModal();
+      }
     } catch (err) {
       showToast("Erro ao reabrir ordem: " + err.message, "error");
     }
   };
 
-  // 9. DASHBOARD EXECUTIVO & GRÁFICOS (CHART.JS)
+  // DASHBOARD OPERACIONAL DE ACOMPANHAMENTO
   function renderDashboard() {
     if (!state.user || typeof Chart === "undefined") return;
 
-    const active = state.orders.filter((o) => o.status !== "CONCLUÍDO");
-    const concluded = state.orders.filter((o) => o.status === "CONCLUÍDO");
+    const allOrders = state.orders;
+    const active = allOrders.filter((o) => o.status !== "CONCLUÍDO");
+    const concluded = allOrders.filter((o) => o.status === "CONCLUÍDO");
     const pending = active.filter((o) => o.status === "PENDENTE");
+    const programmed = active.filter((o) => o.status === "PROGRAMADO");
+    const partial = active.filter((o) => o.status === "PARCIAL");
+
     const inspected = active.filter((o) =>
       Boolean(o.fiscalizadaAt || (o.urgencia && o.urgencia !== "Não Avaliada") || o.fiscalizarObs)
     );
     const emergencies = active.filter(
       (o) => o.urgencia === "Emergência" || o.origem === "EMERGÊNCIA"
     );
+    const highUrgency = active.filter((o) => o.urgencia === "Alta");
 
     const inspectedPct =
       active.length > 0 ? Math.round((inspected.length / active.length) * 100) : 0;
+    const concludedPct =
+      allOrders.length > 0 ? Math.round((concluded.length / allOrders.length) * 100) : 0;
 
+    const ages = active.map(getAgeDays);
     const avgAge =
-      active.length > 0
-        ? Math.round(active.reduce((acc, o) => acc + getAgeDays(o), 0) / active.length)
-        : 0;
+      ages.length > 0 ? Math.round(ages.reduce((acc, n) => acc + n, 0) / ages.length) : 0;
+    const maxAge = ages.length > 0 ? Math.max(...ages) : 0;
 
     const setText = (id, val) => {
       const el = document.getElementById(id);
@@ -1670,12 +2892,230 @@ Sincronizado Ao Vivo
     };
 
     setText("dashTotal", active.length);
-    setText("dashPendentes", pending.length);
-    setText("dashConcluidas", concluded.length);
-    setText("dashFiscalizadas", `${inspectedPct}%`);
+    setText("dashFiscalizadasBadge", `${inspectedPct}% vistoriadas`);
     setText("dashEmergencias", emergencies.length);
+    setText("dashAltaCountBadge", `${highUrgency.length} urgência Alta`);
     setText("dashMediaDias", `${avgAge}d`);
+    setText("dashMaxAgeBadge", `Máx: ${maxAge}d`);
+    setText("dashConcluidas", concluded.length);
+    setText("dashConclusaoTaxaBadge", `${concludedPct}% do total`);
 
+    // 1. Funil de Acompanhamento por Estágio
+    const funnelEl = document.getElementById("funnelStagesContainer");
+    if (funnelEl) {
+      const stages = [
+        {
+          key: "PENDENTE",
+          label: "Pendente (Aguardando Ação)",
+          items: pending,
+          barClass: "bg-rose-500",
+          badgeClass: "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+        },
+        {
+          key: "PROGRAMADO",
+          label: "Programado (Com Planejamento)",
+          items: programmed,
+          barClass: "bg-indigo-500",
+          badgeClass: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+        },
+        {
+          key: "PARCIAL",
+          label: "Parcial (Execução em Andamento)",
+          items: partial,
+          barClass: "bg-amber-500",
+          badgeClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+        },
+        {
+          key: "CONCLUÍDO",
+          label: "Concluído (Arquivado)",
+          items: concluded,
+          barClass: "bg-emerald-500",
+          badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+        }
+      ];
+
+      const maxStageCount = Math.max(1, ...stages.map((s) => s.items.length));
+
+      funnelEl.innerHTML = stages
+        .map((st) => {
+          const count = st.items.length;
+          const widthPct = Math.round((count / maxStageCount) * 100);
+          const stageAvgAge =
+            count > 0
+              ? Math.round(st.items.reduce((sum, item) => sum + getAgeDays(item), 0) / count)
+              : 0;
+          const actionAttr =
+            st.key === "CONCLUÍDO"
+              ? `onclick="window.openArchivedModal()"`
+              : `onclick="window.filterByDashboard('status', '${st.key}', 'Status: ${st.key}')"`;
+
+          return `
+            <div ${actionAttr} class="group p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200/70 dark:border-slate-800/80 transition-all cursor-pointer space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-slate-800 dark:text-slate-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">${escapeHtml(st.label)}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10px] font-bold text-slate-400">⏱️ ${stageAvgAge}d</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${st.badgeClass}">${count}</span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${st.barClass} transition-all duration-300" style="width: ${widthPct}%"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    // 2. Programação & Checklist
+    setText("progTotalBadge", `${programmed.length} prog.`);
+    const progCardsEl = document.getElementById("programacaoSummaryCards");
+    const checklistBarsEl = document.getElementById("checklistProgressBars");
+
+    const withScheduledDate = programmed.filter((o) => Boolean(o.scheduledDate)).length;
+    const withoutScheduledDate = Math.max(0, programmed.length - withScheduledDate);
+
+    if (progCardsEl) {
+      progCardsEl.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20">
+          <div class="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">Com Data Agendada</div>
+          <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${withScheduledDate}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/20">
+          <div class="text-[10px] font-black uppercase text-amber-600 dark:text-amber-400">Sem Data Agendada</div>
+          <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${withoutScheduledDate}</div>
+        </div>`;
+    }
+
+    if (checklistBarsEl) {
+      const baseProg = Math.max(1, programmed.length);
+      const checks = [
+        { label: "Croqui realizado", count: programmed.filter((o) => o.checklist?.croqui).length, color: "bg-sky-500" },
+        { label: "Pré-APR emitida", count: programmed.filter((o) => o.checklist?.apr).length, color: "bg-amber-500" },
+        { label: "Anexo SGM anexado", count: programmed.filter((o) => o.checklist?.sgm).length, color: "bg-emerald-500" }
+      ];
+
+      checklistBarsEl.innerHTML = checks
+        .map((c) => {
+          const pct = programmed.length > 0 ? Math.round((c.count / baseProg) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-slate-600 dark:text-slate-300">${escapeHtml(c.label)}</span>
+                <span class="text-slate-500">${c.count}/${programmed.length} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${c.color}" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    // 3. Saúde dos Dados & Top Alimentadores
+    const healthEl = document.getElementById("dataHealthMetrics");
+    const feedersEl = document.getElementById("topFeedersList");
+
+    const withGps = active.filter(hasValidCoords).length;
+    const withoutGps = Math.max(0, active.length - withGps);
+    const withPhoto = active.filter((o) => Boolean(o.photoBase64)).length;
+    const withoutPhoto = Math.max(0, active.length - withPhoto);
+
+    if (healthEl) {
+      healthEl.innerHTML = `
+        <button type="button" onclick="window.filterByDashboard('no_gps')" class="text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 hover:border-amber-500/50 border border-slate-200/80 dark:border-slate-800 transition-all">
+          <div class="text-[10px] font-black uppercase text-slate-400">Sem Coordenadas GPS</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span class="text-xl font-black text-amber-600 dark:text-amber-400">${withoutGps}</span>
+            <span class="text-[10px] font-bold text-slate-500">${withGps}/${active.length} com GPS</span>
+          </div>
+        </button>
+        <button type="button" onclick="window.filterByDashboard('no_photo')" class="text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 hover:border-amber-500/50 border border-slate-200/80 dark:border-slate-800 transition-all">
+          <div class="text-[10px] font-black uppercase text-slate-400">Sem Foto de Vistoria</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span class="text-xl font-black text-slate-800 dark:text-white">${withoutPhoto}</span>
+            <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">${withPhoto} com foto</span>
+          </div>
+        </button>`;
+    }
+
+    if (feedersEl) {
+      const feederCounts = new Map();
+      active.forEach((o) => {
+        const f = (o.alimentador || "").trim() || "Sem alimentador";
+        feederCounts.set(f, (feederCounts.get(f) || 0) + 1);
+      });
+      const topFeeders = Array.from(feederCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+      if (!topFeeders.length) {
+        feedersEl.innerHTML = `<p class="text-xs text-slate-500">Nenhuma ordem ativa.</p>`;
+      } else {
+        feedersEl.innerHTML = topFeeders
+          .map(
+            ([feeder, count]) => `
+            <button type="button" onclick='window.filterByDashboard("alimentador", ${jsString(feeder)}, ${jsString("Alimentador: " + feeder)})' class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-slate-200/70 dark:border-slate-800 text-xs transition-all">
+              <span class="font-bold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(feeder)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-300">${count}</span>
+            </button>`
+          )
+          .join("");
+      }
+    }
+
+    // 4. Fila Prioritária de Acompanhamento
+    const watchlistEl = document.getElementById("priorityWatchlistContainer");
+    if (watchlistEl) {
+      const urgWeight = {
+        Emergência: 40,
+        Alta: 25,
+        Média: 12,
+        Baixa: 5,
+        "Não Avaliada": 8
+      };
+
+      const ranked = active
+        .slice()
+        .sort((a, b) => {
+          const scoreA = (urgWeight[a.urgencia] ?? 8) + getAgeDays(a);
+          const scoreB = (urgWeight[b.urgencia] ?? 8) + getAgeDays(b);
+          return scoreB - scoreA;
+        })
+        .slice(0, 6);
+
+      if (!ranked.length) {
+        watchlistEl.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Nenhuma ordem ativa para acompanhar no momento.</p>`;
+      } else {
+        watchlistEl.innerHTML = ranked
+          .map(
+            (o) => `
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm">${renderOrderNumberButton(o)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
+                  <span class="text-[11px] font-bold text-slate-500">⏱️ ${getAgeDays(o)}d</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <b>Categoria:</b> ${escapeHtml(o.category || "—")} • <b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${
+                  hasValidCoords(o)
+                    ? `<button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs">📍 Mapa</button>`
+                    : ""
+                }
+                <button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs">🔍 Fiscalizar</button>
+              </div>
+            </div>`
+          )
+          .join("");
+      }
+    }
+
+    // 5. Gráficos Interativos
     const isDark = document.documentElement.classList.contains("dark");
     const textColor = isDark ? "#cbd5e1" : "#334155";
     const gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(15, 23, 42, 0.08)";
@@ -1702,37 +3142,6 @@ Sincronizado Ao Vivo
       x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
       y: { beginAtZero: true, ticks: { color: textColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
     };
-
-    const baseLegend = {
-      labels: { color: textColor, font: { size: 11, weight: "bold" } }
-    };
-
-    const statusMap = countBy(active, (o) => o.status || "PENDENTE");
-    const statusLabels = Array.from(statusMap.keys());
-    makeOrUpdateChart("status", "statusChart", {
-      type: "doughnut",
-      data: {
-        labels: statusLabels,
-        datasets: [
-          {
-            data: Array.from(statusMap.values()),
-            backgroundColor: ["#f59e0b", "#6366f1", "#38bdf8", "#10b981", "#ef4444"],
-            borderWidth: 2,
-            borderColor: isDark ? "#0f172a" : "#ffffff"
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { ...baseLegend, position: "bottom" } },
-        onClick: (_e, elements) => {
-          if (!elements.length) return;
-          const lbl = statusLabels[elements[0].index];
-          window.filterByDashboard("status", lbl, `Status: ${lbl}`);
-        }
-      }
-    });
 
     const urgOrder = ["Emergência", "Alta", "Média", "Baixa", "Não Avaliada"];
     const urgMap = countBy(active, (o) => o.urgencia || "Não Avaliada");
@@ -1777,34 +3186,6 @@ Sincronizado Ao Vivo
       }
     });
 
-    const catMap = countBy(active, (o) => o.category || "OUTROS");
-    const catLabels = Array.from(catMap.keys());
-    makeOrUpdateChart("category", "categoryChart", {
-      type: "bar",
-      data: {
-        labels: catLabels,
-        datasets: [
-          {
-            label: "Ordens",
-            data: Array.from(catMap.values()),
-            backgroundColor: "#f59e0b",
-            borderRadius: 8
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: baseScales,
-        onClick: (_e, elements) => {
-          if (!elements.length) return;
-          const lbl = catLabels[elements[0].index];
-          window.filterByDashboard("category", lbl, `Categoria: ${lbl}`);
-        }
-      }
-    });
-
     const eqMap = countBy(active, (o) => o.equipeSugerida || "Não definida");
     const eqLabels = Array.from(eqMap.keys());
     makeOrUpdateChart("equipe", "equipeChart", {
@@ -1832,9 +3213,36 @@ Sincronizado Ao Vivo
         }
       }
     });
+
+    const catMap = countBy(active, (o) => o.category || "OUTROS");
+    const catLabels = Array.from(catMap.keys());
+    makeOrUpdateChart("category", "categoryChart", {
+      type: "bar",
+      data: {
+        labels: catLabels,
+        datasets: [
+          {
+            label: "Ordens",
+            data: Array.from(catMap.values()),
+            backgroundColor: "#f59e0b",
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: baseScales,
+        onClick: (_e, elements) => {
+          if (!elements.length) return;
+          const lbl = catLabels[elements[0].index];
+          window.filterByDashboard("category", lbl, `Categoria: ${lbl}`);
+        }
+      }
+    });
   }
 
-  // 10. CRIAÇÃO DE NOVA ORDEM E CAMPOS CONDICIONAIS
   window.toggleCreateScheduledFields = function () {
     const statusVal = document.getElementById("status")?.value;
     const sec = document.getElementById("createScheduledSection");
@@ -1859,7 +3267,7 @@ Sincronizado Ao Vivo
       (err) => {
         showToast("Não foi possível obter GPS: " + err.message, "error");
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 15000 }
     );
   };
 
@@ -1879,6 +3287,7 @@ Sincronizado Ao Vivo
     const orderDate = document.getElementById("orderDate")?.value || new Date().toISOString().split("T")[0];
     const status = document.getElementById("status")?.value || "PENDENTE";
     const scheduledDate = status === "PROGRAMADO" ? document.getElementById("scheduledDate")?.value || "" : "";
+    const completionDate = status === "CONCLUÍDO" ? new Date().toISOString().split("T")[0] : null;
     const latRaw = document.getElementById("lat")?.value;
     const lngRaw = document.getElementById("lng")?.value;
     const description = document.getElementById("description")?.value.trim() || "";
@@ -1924,11 +3333,19 @@ Sincronizado Ao Vivo
         orderDate,
         status,
         scheduledDate,
+        completionDate,
         checklist,
         lat,
         lng,
         description,
         urgencia: "Não Avaliada",
+        history: [
+          {
+            date: nowFormattedBR(),
+            message: `Ordem criada (${origem}) com status ${status}`,
+            author: state.user.email || state.user.uid || ""
+          }
+        ],
         createdBy: state.user.uid,
         createdByEmail: state.user.email || "",
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -1947,12 +3364,11 @@ Sincronizado Ao Vivo
     }
   };
 
-  // 11. MODAL DE FISCALIZAÇÃO & COMPRESSÃO DE IMAGEM (< 50KB)
   window.openFiscalizarModal = function (orderId) {
     const order = state.orders.find((o) => o.id === orderId);
     if (!order) return;
 
-    state.editingOrderId = orderId;
+    state.fiscalizingOrderId = orderId;
     state.fiscalizarPhotoBase64 = order.photoBase64 || null;
 
     const titleEl = document.getElementById("fiscalizarModalTitle");
@@ -1964,7 +3380,7 @@ Sincronizado Ao Vivo
     if (statusSel) statusSel.value = order.status || "PENDENTE";
 
     const schedDate = document.getElementById("fiscalizarScheduledDate");
-    if (schedDate) schedDate.value = order.scheduledDate || "";
+    if (schedDate) schedDate.value = toInputDateValue(order.scheduledDate);
 
     const chkCroqui = document.getElementById("fiscChkCroqui");
     const chkApr = document.getElementById("fiscChkApr");
@@ -2001,7 +3417,7 @@ Sincronizado Ao Vivo
   };
 
   window.closeFiscalizarModal = function () {
-    state.editingOrderId = null;
+    state.fiscalizingOrderId = null;
     state.fiscalizarPhotoBase64 = null;
     document.getElementById("fiscalizarModal")?.classList.add("hidden");
   };
@@ -2087,9 +3503,11 @@ Sincronizado Ao Vivo
   };
 
   window.saveFiscalizar = async function () {
-    if (!state.editingOrderId) return;
-    const docRef = getDocRefForOrder(state.editingOrderId);
-    if (!docRef) return;
+    if (!state.fiscalizingOrderId) return;
+    const targetOrderId = state.fiscalizingOrderId;
+    const order = state.orders.find((o) => o.id === targetOrderId);
+    const docRef = getDocRefForOrder(targetOrderId);
+    if (!order || !docRef) return;
 
     const newStatus = document.getElementById("fiscalizarStatusSelect")?.value || "PENDENTE";
     const scheduledDate =
@@ -2102,6 +3520,10 @@ Sincronizado Ao Vivo
 
     const urgencia = document.getElementById("fiscalizarUrgenciaSelect")?.value || "Não Avaliada";
     const fiscalizarObs = document.getElementById("fiscalizarObsInput")?.value.trim() || "";
+    const completionDate =
+      newStatus === "CONCLUÍDO"
+        ? order.completionDate || new Date().toISOString().split("T")[0]
+        : null;
 
     const checklist =
       newStatus === "PROGRAMADO"
@@ -2112,6 +3534,13 @@ Sincronizado Ao Vivo
           }
         : null;
 
+    const nextHistory = Array.isArray(order.history) ? [...order.history] : [];
+    nextHistory.push({
+      date: nowFormattedBR(),
+      message: `Fiscalização registada — Status: ${newStatus}, Urgência: ${urgencia}${fiscalizarObs ? ` • Obs: ${fiscalizarObs}` : ""}`,
+      author: state.user?.email || state.user?.uid || ""
+    });
+
     const btn = document.getElementById("saveFiscalizarBtn");
     if (btn) btn.disabled = true;
 
@@ -2119,9 +3548,11 @@ Sincronizado Ao Vivo
       const payload = {
         status: newStatus,
         scheduledDate,
+        completionDate,
         checklist,
         urgencia,
         fiscalizarObs,
+        history: nextHistory,
         fiscalizadaAt: firebase.firestore.FieldValue.serverTimestamp(),
         fiscalizadaBy: state.user?.email || state.user?.uid || "",
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2132,8 +3563,15 @@ Sincronizado Ao Vivo
       }
 
       await docRef.update(payload);
+
+      if (newStatus === "CONCLUÍDO") {
+        state.selectedIds.delete(targetOrderId);
+        updateSelectedCountBadge();
+      }
+
       showToast("Vistoria guardada com sucesso!", "success");
       window.closeFiscalizarModal();
+      window.openOrderDetailModal(targetOrderId);
     } catch (err) {
       showToast("Erro ao guardar vistoria: " + err.message, "error");
     } finally {
@@ -2141,7 +3579,6 @@ Sincronizado Ao Vivo
     }
   };
 
-  // 12. IMPORTAÇÃO E EXPORTAÇÃO EXCEL / CSV (SHEETJS)
   window.processExcelImport = function (event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -2189,8 +3626,9 @@ Sincronizado Ao Vivo
           const lngNum = lngStr !== "" ? Number(lngStr) : null;
 
           const docRef = state.activeCollectionRef.doc();
+          const finalOs = osProject || `IMPORT-${importedCount + 1}`;
           batch.set(docRef, {
-            osProject: osProject || `IMPORT-${importedCount + 1}`,
+            osProject: finalOs,
             origem: pick(row, ["origem"]) || "OSM",
             category: (pick(row, ["categoria", "category"]) || "OUTROS").toUpperCase(),
             equipeSugerida: pick(row, ["equipa", "equipe", "equipe sugerida"]) || "Não definida",
@@ -2202,6 +3640,13 @@ Sincronizado Ao Vivo
             lat: latNum && !Number.isNaN(latNum) ? latNum : null,
             lng: lngNum && !Number.isNaN(lngNum) ? lngNum : null,
             description: pick(row, ["descricao", "descrição", "obs", "observacao"]),
+            history: [
+              {
+                date: nowFormattedBR(),
+                message: `Ordem importada via folha de cálculo (${file.name})`,
+                author: state.user?.email || state.user?.uid || ""
+              }
+            ],
             createdBy: state.user?.uid || "",
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2263,11 +3708,24 @@ Sincronizado Ao Vivo
     showToast("Folha de cálculo Excel exportada!", "success");
   };
 
-  // 13. INICIALIZAÇÃO
   document.addEventListener("DOMContentLoaded", () => {
     const savedTheme = localStorage.getItem("eletrogestao_theme");
     const prefersDark = savedTheme ? savedTheme === "dark" : true;
     applyTheme(prefersDark);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const lightbox = document.getElementById("photoLightboxModal");
+        if (lightbox && !lightbox.classList.contains("hidden")) {
+          window.closePhotoLightbox();
+          return;
+        }
+        const delModal = document.getElementById("confirmDeleteModal");
+        if (delModal && !delModal.classList.contains("hidden")) {
+          window.closeConfirmDeleteModal();
+        }
+      }
+    });
 
     if (!firebaseReady || !auth) {
       renderAuthUI();
@@ -2277,11 +3735,14 @@ Sincronizado Ao Vivo
 
     auth.onAuthStateChanged((user) => {
       state.user = user || null;
-      if (!state.user && state.unsubscribeOrders) {
-        state.unsubscribeOrders();
-        state.unsubscribeOrders = null;
-        state.activeCollectionRef = null;
-        state.orders = [];
+      if (!state.user) {
+        stopLiveLocationTracking(false);
+        if (state.unsubscribeOrders) {
+          state.unsubscribeOrders();
+          state.unsubscribeOrders = null;
+          state.activeCollectionRef = null;
+          state.orders = [];
+        }
       }
       renderAuthUI();
     });
