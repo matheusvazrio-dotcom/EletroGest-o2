@@ -476,6 +476,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* ===== eg-pontos-pin-v7: base de pontos elétricos PIN ===== */
 /* eg-cards-simples-v8: categoria+número em destaque, sem descrição no card */
 /* eg-comandos-v9: editar alcançável, equipe no fiscalizar */
+/* eg-explorar-raio-v10: explorar região por raio */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
 #fiscalizarModal>div{display:flex;flex-direction:column}
@@ -495,6 +496,31 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 .eg-point-card{background:#fff;border-radius:1.4rem;padding:1rem 1.1rem;box-shadow:0 14px 34px rgba(15,23,42,.28);border:2px solid #0ea5e9}
 .dark .eg-point-card{background:#0f172a}
 .eg-search-pin{width:46px;height:46px;border-radius:9999px;background:#0ea5e9;border:3px solid #fff;box-shadow:0 0 0 6px rgba(14,165,233,.35),0 10px 22px rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px}
+
+/* ===== eg-explorar-raio-v10: explorar região por raio no mapa ===== */
+#egExploreBtn[aria-pressed="true"]{background:#0ea5e9!important;color:#fff!important;border-color:#0284c7!important}
+#egExploreSheet{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;z-index:670;max-height:46%;display:flex;flex-direction:column;background:#fff;border:2px solid #0ea5e9;border-radius:1.4rem;box-shadow:0 14px 34px rgba(15,23,42,.3);overflow:hidden}
+.dark #egExploreSheet{background:#0f172a}
+#egExploreSheet.hidden{display:none}
+.eg-explore-head{padding:.7rem .9rem .55rem;border-bottom:1px solid #e2e8f0}
+.dark .eg-explore-head{border-color:#1e293b}
+.eg-explore-title{font-weight:900;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.eg-explore-sub{font-size:.75rem;font-weight:700;color:#64748b;margin-top:.15rem}
+.eg-radius-row{display:flex;gap:.4rem;margin-top:.55rem;flex-wrap:wrap}
+.eg-radius-btn{min-height:40px;padding:.4rem .8rem;border-radius:9999px;border:2px solid #bae6fd;background:#f0f9ff;color:#0369a1;font-weight:900;font-size:.82rem}
+.dark .eg-radius-btn{background:#082f49;border-color:#075985;color:#7dd3fc}
+.eg-radius-btn[aria-pressed="true"]{background:#0ea5e9;border-color:#0284c7;color:#fff}
+#egExploreList{overflow-y:auto;min-height:0;padding:.35rem}
+.eg-explore-item{display:flex;width:100%;align-items:center;gap:.65rem;padding:.6rem .65rem;border-radius:.9rem;text-align:left}
+.eg-explore-item:hover,.eg-explore-item:active{background:#f0f9ff}
+.dark .eg-explore-item:hover,.dark .eg-explore-item:active{background:#1e293b}
+.eg-explore-dot{flex:0 0 auto;width:14px;height:14px;border-radius:9999px;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.4)}
+.eg-explore-item b{font-size:.95rem}
+.eg-explore-item small{display:block;font-weight:700;color:#64748b;font-size:.72rem}
+.eg-explore-dist{margin-left:auto;flex:0 0 auto;font-weight:900;font-size:.8rem;color:#0284c7;background:#e0f2fe;border-radius:9999px;padding:.25rem .55rem}
+.dark .eg-explore-dist{background:#082f49;color:#7dd3fc}
+.eg-explore-pin{width:22px;height:22px;border-radius:9999px;border:3px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.45)}
+.eg-explore-center{width:18px;height:18px;border-radius:9999px;background:#0284c7;border:3px solid #fff;box-shadow:0 0 0 5px rgba(14,165,233,.4),0 2px 8px rgba(15,23,42,.45)}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -657,6 +683,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <div id="mapPointAc" class="eg-point-ac hidden"></div>
 </div>
 <button type="button" id="mapPointSearchBtn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black shadow-sm">Localizar</button>
+<button type="button" id="egExploreBtn" aria-pressed="false" onclick="window.egToggleExplore()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-sky-400 text-sky-700 dark:text-sky-300 text-xs font-black shadow-sm" title="Tocar no mapa e ver os pontos elétricos ao redor">◎ Explorar região</button>
 <span class="eg-base-note">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024)</span>
 </div>
 <div id="mapPointHint" class="eg-point-hint" aria-live="polite"></div>
@@ -675,6 +702,19 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <span><i style="background:#64748b"></i>Baixa</span>
 </div>
 <div id="mapOrderCard" class="hidden"></div>
+<div id="egExploreSheet" class="hidden" role="region" aria-label="Pontos elétricos ao redor">
+<div class="eg-explore-head">
+<div class="eg-explore-title"><span>◎ Explorar região</span><button type="button" aria-label="Fechar exploração" onclick="window.egCloseExplore()" style="min-width:44px;min-height:40px;font-weight:900">✕</button></div>
+<div id="egExploreSub" class="eg-explore-sub">Toque em qualquer lugar do mapa para ver os pontos elétricos ao redor.</div>
+<div class="eg-radius-row" role="group" aria-label="Raio de exploração">
+<button type="button" class="eg-radius-btn" data-eg-radius="100" aria-pressed="false" onclick="window.egSetExploreRadius(100)">100 m</button>
+<button type="button" class="eg-radius-btn" data-eg-radius="200" aria-pressed="true" onclick="window.egSetExploreRadius(200)">200 m</button>
+<button type="button" class="eg-radius-btn" data-eg-radius="500" aria-pressed="false" onclick="window.egSetExploreRadius(500)">500 m</button>
+<button type="button" class="eg-radius-btn" data-eg-radius="1000" aria-pressed="false" onclick="window.egSetExploreRadius(1000)">1 km</button>
+</div>
+</div>
+<div id="egExploreList"></div>
+</div>
 </div>
 </div>
 
@@ -4574,6 +4614,7 @@ Clique fora da imagem ou em Fechar para voltar.
           <div style="font-size:.75rem;color:#94a3b8;margin-top:.2rem">${pt.lat}, ${pt.lng}</div></div>
           <button type="button" aria-label="Fechar" onclick="window.egClosePointCard()" style="min-width:44px;min-height:44px;font-weight:900">✕</button>
         </div>
+        <button type="button" onclick="window.egExploreAroundLastPoint()" style="width:100%;margin-top:.55rem;padding:.8rem;border-radius:.9rem;background:#e0f2fe;color:#0369a1;border:2px solid #38bdf8;font-weight:900;font-size:.85rem">◎ Ver pontos ao redor</button>
         <button type="button" onclick="window.egNewOrderFromPoint()" style="width:100%;margin-top:.8rem;padding:.85rem;border-radius:.9rem;background:#f59e0b;color:#0f172a;font-weight:900;font-size:.85rem">＋ Nova ordem neste ponto</button>
       </div>`;
     }
@@ -4588,6 +4629,128 @@ Clique fora da imagem ou em Fechar para voltar.
     const input = document.getElementById("pontoEletrico");
     if (input) input.value = egLastPoint.name;
     egApplyPointToForm(egLastPoint, { lat: "lat", lng: "lng", alim: "alimentador" }, "pontoHint");
+  };
+
+  // ===== eg-explorar-raio-v10: explorar região por raio =====
+  const egExplore = { active: false, center: null, radius: 200, layer: null, circle: null, results: [], total: 0 };
+  function egHaversineM(lat1, lng1, lat2, lng2) {
+    const R = 6371000, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function egFmtDist(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(2).replace(".", ",") + " km"; }
+  function egExploreEnsureMapClick() {
+    initMapIfNeeded();
+    if (!state.map || state.map._egExploreClick) return;
+    state.map._egExploreClick = true;
+    state.map.on("click", (ev) => { if (egExplore.active) egExploreAt(ev.latlng.lat, ev.latlng.lng); });
+  }
+  function egExploreSyncUI() {
+    const btn = document.getElementById("egExploreBtn");
+    if (btn) btn.setAttribute("aria-pressed", String(egExplore.active));
+    document.querySelectorAll("[data-eg-radius]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.egRadius) === egExplore.radius)));
+  }
+  window.egToggleExplore = function () {
+    if (egExplore.active) { window.egCloseExplore(); return; }
+    egExplore.active = true;
+    egExploreEnsureMapClick();
+    egLoadPontos().catch(() => {});
+    document.getElementById("egExploreSheet")?.classList.remove("hidden");
+    document.getElementById("mapOrderCard")?.classList.add("hidden");
+    egSetHint("mapPointHint", "Modo explorar ligado: toque no mapa para ver os pontos ao redor.", "ok");
+    egExploreSyncUI();
+  };
+  window.egCloseExplore = function () {
+    egExplore.active = false;
+    egExplore.center = null;
+    egExplore.results = []; egExplore.total = 0;
+    if (egExplore.layer && state.map) state.map.removeLayer(egExplore.layer);
+    egExplore.layer = null; egExplore.circle = null;
+    document.getElementById("egExploreSheet")?.classList.add("hidden");
+    const list = document.getElementById("egExploreList"); if (list) list.innerHTML = "";
+    egExploreSyncUI();
+  };
+  window.egSetExploreRadius = function (r) {
+    egExplore.radius = Number(r) || 200;
+    egExploreSyncUI();
+    if (egExplore.center) egExploreAt(egExplore.center.lat, egExplore.center.lng, true);
+  };
+  window.egExploreAroundLastPoint = function () {
+    if (!egLastPoint) return;
+    egExplore.active = true;
+    egExploreEnsureMapClick();
+    document.getElementById("mapOrderCard")?.classList.add("hidden");
+    document.getElementById("egExploreSheet")?.classList.remove("hidden");
+    egExploreSyncUI();
+    egExploreAt(egLastPoint.lat, egLastPoint.lng);
+  };
+  async function egExploreAt(lat, lng, keepView) {
+    egExplore.center = { lat, lng };
+    let db;
+    try { db = await egLoadPontos(); }
+    catch (e) { egSetHint("mapPointHint", "Base de pontos indisponível agora (sem conexão no 1º uso).", "warn"); return; }
+    const found = [];
+    for (const name of Object.keys(db)) {
+      const e = db[name];
+      const d = egHaversineM(lat, lng, e[0], e[1]);
+      if (d <= egExplore.radius) found.push({ pt: egDecodePoint(name, e), dist: d });
+    }
+    found.sort((a, b) => a.dist - b.dist);
+    egExplore.total = found.length;
+    egExplore.results = found.slice(0, 100);
+    egExploreRender(keepView);
+  }
+  function egExploreRender(keepView) {
+    initMapIfNeeded();
+    if (!state.map || !egExplore.center) return;
+    if (egExplore.layer) state.map.removeLayer(egExplore.layer);
+    egExplore.layer = L.layerGroup().addTo(state.map);
+    egExplore.circle = L.circle([egExplore.center.lat, egExplore.center.lng], {
+      radius: egExplore.radius, color: "#0284c7", weight: 2.5, fillColor: "#0ea5e9", fillOpacity: 0.12
+    }).addTo(egExplore.layer);
+    L.marker([egExplore.center.lat, egExplore.center.lng], {
+      interactive: false, zIndexOffset: 1500,
+      icon: L.divIcon({ className: "", html: `<div class="eg-explore-center"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] })
+    }).addTo(egExplore.layer);
+    egExplore.results.forEach(({ pt }) => {
+      const color = pt.categoria === "CD" ? "#f59e0b" : "#0ea5e9";
+      const m = L.marker([pt.lat, pt.lng], {
+        zIndexOffset: 1200,
+        icon: L.divIcon({ className: "", html: `<div class="eg-explore-pin" style="background:${color}" title="${escapeHtml(pt.name)}"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] })
+      }).addTo(egExplore.layer);
+      m.on("click", () => window.egExplorePickPoint(pt.name));
+    });
+    const sub = document.getElementById("egExploreSub");
+    if (sub) sub.textContent = egExplore.total === 0
+      ? `Nenhum ponto elétrico num raio de ${egFmtDist(egExplore.radius)} daqui. Toque em outro lugar ou aumente o raio.`
+      : `${egExplore.total} ponto(s) num raio de ${egFmtDist(egExplore.radius)}` +
+        (egExplore.total > egExplore.results.length ? ` — mostrando os ${egExplore.results.length} mais próximos` : "") +
+        ". Toque num ponto da lista ou do mapa.";
+    const list = document.getElementById("egExploreList");
+    if (list) {
+      list.innerHTML = egExplore.results.map(({ pt, dist }) => `
+        <button type="button" class="eg-explore-item" onclick="window.egExplorePickPoint('${escapeHtml(pt.name)}')">
+          <span class="eg-explore-dot" style="background:${pt.categoria === "CD" ? "#f59e0b" : "#0ea5e9"}"></span>
+          <span><b>${escapeHtml(pt.name)}</b><small>${escapeHtml(pt.alim)} · ${escapeHtml(egPointLabel(pt))}</small></span>
+          <span class="eg-explore-dist">${egFmtDist(dist)}</span>
+        </button>`).join("");
+      list.scrollTop = 0;
+    }
+    document.getElementById("egExploreSheet")?.classList.remove("hidden");
+    if (!keepView) {
+      const sheetH = document.getElementById("egExploreSheet")?.offsetHeight || 0;
+      state.map.fitBounds(egExplore.circle.getBounds(), { paddingTopLeft: [25, 70], paddingBottomRight: [25, sheetH + 25], maxZoom: 18 });
+    }
+  }
+  window.egExplorePickPoint = async function (name) {
+    let db;
+    try { db = await egLoadPontos(); } catch (e) { return; }
+    const pt = egLookupPoint(db, name);
+    if (!pt || pt.ambiguous) return;
+    document.getElementById("egExploreSheet")?.classList.add("hidden");
+    egShowPointOnMap(pt);
   };
   const egSwitchTabPontos = window.switchTab;
   window.switchTab = function (tabName) {
