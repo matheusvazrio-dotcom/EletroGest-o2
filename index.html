@@ -478,6 +478,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-comandos-v9: editar alcançável, equipe no fiscalizar */
 /* eg-explorar-raio-v10: explorar região por raio */
 /* eg-camada-rede-v11: camada de pontos da rede */
+/* eg-tracado-v12: traçado dos alimentadores PIN */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
 #fiscalizarModal>div{display:flex;flex-direction:column}
@@ -527,6 +528,13 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 #egLayerBtn[aria-pressed="true"]{background:#f59e0b!important;color:#0f172a!important;border-color:#d97706!important}
 .eg-net-dot{width:14px;height:14px;border-radius:9999px;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.5)}
 .eg-net-cluster{width:38px;height:38px;border-radius:9999px;background:rgba(14,165,233,.88);border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.4);color:#fff;font-weight:900;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+/* ===== eg-tracado-v12: traçado dos alimentadores ===== */
+#egLinesBtn[aria-pressed="true"]{background:#0f766e!important;color:#fff!important;border-color:#115e59!important}
+#egLinesLegend{position:absolute;left:.6rem;bottom:1.7rem;z-index:660;max-width:72%;display:flex;flex-wrap:wrap;gap:.3rem .55rem;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:.9rem;padding:.45rem .6rem;box-shadow:0 8px 22px rgba(15,23,42,.22);font-size:.7rem;font-weight:900;color:#334155}
+.dark #egLinesLegend{background:rgba(15,23,42,.92);border-color:#1e293b;color:#e2e8f0}
+#egLinesLegend.hidden{display:none}
+#egLinesLegend span{display:inline-flex;align-items:center;gap:.3rem}
+#egLinesLegend i{display:inline-block;width:16px;height:4px;border-radius:9999px}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -691,7 +699,8 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" id="mapPointSearchBtn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black shadow-sm">Localizar</button>
 <button type="button" id="egExploreBtn" aria-pressed="false" onclick="window.egToggleExplore()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-sky-400 text-sky-700 dark:text-sky-300 text-xs font-black shadow-sm" title="Tocar no mapa e ver os pontos elétricos ao redor">◎ Explorar região</button>
 <button type="button" id="egLayerBtn" aria-pressed="false" onclick="window.egToggleNetLayer()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-amber-400 text-amber-700 dark:text-amber-300 text-xs font-black shadow-sm" title="Mostrar ou esconder todos os pontos elétricos da rede no mapa">● Mostrar pontos da rede</button>
-<select id="egLayerFeeder" aria-label="Filtrar pontos da rede por alimentador" onchange="window.egSetLayerFeeder(this.value)" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
+<button type="button" id="egLinesBtn" aria-pressed="false" onclick="window.egToggleLines()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-teal-500 text-teal-700 dark:text-teal-300 text-xs font-black shadow-sm" title="Mostrar ou esconder o traçado dos alimentadores, uma cor por alimentador">〰 Mostrar traçado</button>
+<select id="egLayerFeeder" aria-label="Filtrar pontos e traçado da rede por alimentador" onchange="window.egSetLayerFeeder(this.value)" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
 <option value="">Todos os alimentadores</option>
 <option value="1">PIN01</option><option value="2">PIN02</option><option value="3">PIN03</option><option value="4">PIN04</option><option value="5">PIN05</option><option value="6">PIN06</option><option value="7">PIN07</option><option value="8">PIN08</option><option value="9">PIN09</option><option value="10">PIN10</option><option value="11">PIN11</option>
 </select>
@@ -713,6 +722,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <span><i style="background:#64748b"></i>Baixa</span>
 </div>
 <div id="mapOrderCard" class="hidden"></div>
+<div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
 <div id="egExploreSheet" class="hidden" role="region" aria-label="Pontos elétricos ao redor">
 <div class="eg-explore-head">
 <div class="eg-explore-title"><span>◎ Explorar região</span><button type="button" aria-label="Fechar exploração" onclick="window.egCloseExplore()" style="min-width:44px;min-height:40px;font-weight:900">✕</button></div>
@@ -4819,8 +4829,91 @@ Clique fora da imagem ou em Fechar para voltar.
   };
   window.egSetLayerFeeder = async function (v) {
     egNetLayer.feeder = v || "";
-    if (!egNetLayer.on) return;
-    try { await egNetLayerBuild(); } catch (e) { /* mantém camada anterior */ }
+    if (egNetLayer.on) { try { await egNetLayerBuild(); } catch (e) { /* mantém camada anterior */ } }
+    if (egLines.on) { try { await egLinesBuild(); } catch (e) { /* mantém traçado anterior */ } }
+  };
+
+  // ===== eg-tracado-v12: traçado dos alimentadores PIN (uma cor por alimentador) =====
+  const EG_FEEDER_COLORS = {1:"#dc2626",2:"#2563eb",3:"#16a34a",4:"#f97316",5:"#9333ea",6:"#0891b2",7:"#db2777",8:"#65a30d",9:"#b45309",10:"#0d9488",11:"#4f46e5"};
+  const egLines = { on: false, group: null };
+  let egLinhasPromise = null;
+  function egLoadLinhas() {
+    if (window.EG_LINHAS_PIN) return Promise.resolve(window.EG_LINHAS_PIN);
+    if (!egLinhasPromise) {
+      egLinhasPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "./linhas-pin.js";
+        s.onload = () => resolve(window.EG_LINHAS_PIN || {});
+        s.onerror = () => { egLinhasPromise = null; reject(new Error("traçado não carregou")); };
+        document.head.appendChild(s);
+      });
+    }
+    return egLinhasPromise;
+  }
+  function egLinesSyncUI(visibleFeeders) {
+    const btn = document.getElementById("egLinesBtn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(egLines.on));
+      btn.textContent = egLines.on ? "〰 Esconder traçado" : "〰 Mostrar traçado";
+    }
+    const legend = document.getElementById("egLinesLegend");
+    if (legend) {
+      if (egLines.on && visibleFeeders && visibleFeeders.length) {
+        legend.innerHTML = visibleFeeders.map((n) =>
+          `<span><i style="background:${EG_FEEDER_COLORS[n]}"></i>PIN${String(n).padStart(2, "0")}</span>`).join("");
+        legend.classList.remove("hidden");
+      } else {
+        legend.innerHTML = "";
+        legend.classList.add("hidden");
+      }
+    }
+  }
+  async function egLinesBuild() {
+    initMapIfNeeded();
+    if (!state.map) return;
+    const db = await egLoadLinhas();
+    if (egLines.group) { state.map.removeLayer(egLines.group); egLines.group = null; }
+    if (!state.map.getPane("egLinesPane")) {
+      state.map.createPane("egLinesPane");
+      state.map.getPane("egLinesPane").style.zIndex = 350; // abaixo de pins/bolinhas (markerPane=600)
+    }
+    const renderer = L.canvas({ pane: "egLinesPane", padding: 0.5 });
+    egLines.group = L.layerGroup();
+    const feeder = egNetLayer.feeder ? Number(egNetLayer.feeder) : 0;
+    const visible = [];
+    for (let n = 1; n <= 11; n++) {
+      if (feeder && feeder !== n) continue;
+      const segs = db[n] || db[String(n)] || [];
+      if (!segs.length) continue;
+      visible.push(n);
+      const latlngs = segs.map((flat) => {
+        const pts = [];
+        let lat = flat[0], lng = flat[1];
+        pts.push([lat / 1e5, lng / 1e5]);
+        for (let i = 2; i + 1 < flat.length; i += 2) {
+          lat += flat[i]; lng += flat[i + 1];
+          pts.push([lat / 1e5, lng / 1e5]);
+        }
+        return pts;
+      });
+      // contorno claro por baixo + linha colorida: distingue rede dupla/tripla
+      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: "#ffffff", weight: 5, opacity: 0.55, interactive: false }).addTo(egLines.group);
+      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: EG_FEEDER_COLORS[n], weight: 2.5, opacity: 0.95, interactive: false }).addTo(egLines.group);
+    }
+    if (egLines.on) egLines.group.addTo(state.map);
+    egLinesSyncUI(visible);
+    egSetHint("mapPointHint", "Traçado " + (feeder ? "do PIN" + String(feeder).padStart(2, "0") : "dos PIN01–PIN11, uma cor por alimentador") + " no mapa. Use o filtro de alimentador para isolar um traçado.", "ok");
+  }
+  window.egToggleLines = async function () {
+    egLines.on = !egLines.on;
+    egLinesSyncUI(null);
+    if (!egLines.on) {
+      if (egLines.group && state.map) state.map.removeLayer(egLines.group);
+      egSetHint("mapPointHint", "Traçado escondido.", "ok");
+      return;
+    }
+    try { await egLinesBuild(); }
+    catch (e) { egLines.on = false; egLinesSyncUI(null); egSetHint("mapPointHint", "Traçado indisponível agora (sem conexão no 1º uso).", "warn"); }
   };
   const egSwitchTabPontos = window.switchTab;
   window.switchTab = function (tabName) {
