@@ -480,6 +480,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-camada-rede-v11: camada de pontos da rede */
 /* eg-tracado-v12: traçado dos alimentadores PIN */
 /* eg-base-completa-v13: base completa Niterói, um alimentador por vez; CD=triângulo */
+/* eg-simbolos-v14: fusível ● azul, faca ● laranja, religador ◆ roxo, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
 #fiscalizarModal>div{display:flex;flex-direction:column}
@@ -541,6 +542,16 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 #egLinesLegend.hidden{display:none}
 #egLinesLegend span{display:inline-flex;align-items:center;gap:.3rem}
 #egLinesLegend i{display:inline-block;width:16px;height:4px;border-radius:9999px}
+.eg-net-dia{width:11px;height:11px;margin:2px;background:#9333ea;border:2px solid #fff;transform:rotate(45deg);box-shadow:0 1px 5px rgba(15,23,42,.5)}
+.eg-explore-dia{width:15px;height:15px;background:#9333ea;border:3px solid #fff;transform:rotate(45deg);box-shadow:0 2px 8px rgba(15,23,42,.45)}
+.eg-sym{display:inline-block;flex:0 0 auto;width:14px;height:14px}
+.eg-sym-dot{border-radius:9999px;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.4)}
+.eg-sym-dia{background:#9333ea;border:2px solid #fff;transform:rotate(45deg) scale(.82);box-shadow:0 1px 5px rgba(15,23,42,.4)}
+.eg-sym-tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #f59e0b;filter:drop-shadow(0 1px 2px rgba(15,23,42,.45))}
+#egSymbolsLegend{position:absolute;right:.6rem;bottom:1.7rem;z-index:660;max-width:72%;display:flex;flex-wrap:wrap;gap:.3rem .6rem;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:.9rem;padding:.45rem .6rem;box-shadow:0 8px 22px rgba(15,23,42,.22);font-size:.7rem;font-weight:900;color:#334155}
+.dark #egSymbolsLegend{background:rgba(15,23,42,.92);border-color:#1e293b;color:#e2e8f0}
+#egSymbolsLegend.hidden{display:none}
+#egSymbolsLegend span{display:inline-flex;align-items:center;gap:.35rem}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -737,6 +748,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 <div id="mapOrderCard" class="hidden"></div>
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
+<div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span><i class="eg-sym eg-sym-dia"></i>Religador</span><span><i class="eg-sym eg-sym-tri"></i>Transformador</span><span><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
 <div id="egExploreSheet" class="hidden" role="region" aria-label="Pontos elétricos ao redor">
 <div class="eg-explore-head">
 <div class="eg-explore-title"><span>◎ Explorar região</span><button type="button" aria-label="Fechar exploração" onclick="window.egCloseExplore()" style="min-width:44px;min-height:40px;font-weight:900">✕</button></div>
@@ -4554,14 +4566,42 @@ Clique fora da imagem ou em Fechar para voltar.
     const alim = typeof e[2] === "string" ? e[2] : "PIN" + String(e[2]).padStart(2, "0");
     const base = { name, lat: e[0], lng: e[1], alim, categoria: e[3] };
     if (e[3] === "CD") { base.potencia = e[4] || ""; }
-    else { const p = String(e[4] || "").split("|"); base.subtipo = p[0] || ""; base.modelo = p[1] || ""; base.estado = p[2] || ""; }
+    else { const p = String(e[4] || "").split("|"); base.subtipo = p[0] || ""; base.modelo = p[1] || ""; base.estado = p[2] || "";
+      if (base.subtipo && !/^\d+$/.test(base.subtipo)) { base.modelo = base.subtipo; base.estado = p[1] || ""; base.subtipo = ""; } }
     return base;
   }
+  // Grupo do dispositivo pelos códigos do KMZ: 26=fusível, 23=faca, 36/44=religador; modelo como reserva
+  function egPointGroup(pt) {
+    if (pt.categoria === "CD") return "transformador";
+    const t = String(pt.subtipo || "").trim();
+    if (t === "26") return "fusivel";
+    if (t === "23") return "faca";
+    if (t === "36" || t === "44") return "religador";
+    const m = String(pt.modelo || "").toUpperCase();
+    if (/LAMINA|FACA/.test(m)) return "faca";
+    if (/CTL|RG\s*DAT|NOJA|FUSESAVER/.test(m)) return "religador";
+    if (/DEF-FUS/.test(m) || /^\d+K$/.test(m)) return "fusivel";
+    return "generico";
+  }
+  const EG_GROUP_LABEL = { fusivel: "Chave fusível", faca: "Chave faca", religador: "Religador", transformador: "Transformador", generico: "Dispositivo" };
+  const EG_GROUP_COLOR = { fusivel: "#2563eb", faca: "#f97316", religador: "#9333ea", transformador: "#f59e0b", generico: "#64748b" };
+  function egPointSymbolHtml(pt, big) {
+    const g = egPointGroup(pt);
+    if (g === "transformador") return `<div class="${big ? "eg-explore-tri" : "eg-net-tri"}" title="${escapeHtml(pt.name)}"></div>`;
+    if (g === "religador") return `<div class="${big ? "eg-explore-dia" : "eg-net-dia"}" title="${escapeHtml(pt.name)}"></div>`;
+    return `<div class="${big ? "eg-explore-pin" : "eg-net-dot"}" style="background:${EG_GROUP_COLOR[g]}" title="${escapeHtml(pt.name)}"></div>`;
+  }
+  function egPointListSymbolHtml(pt) {
+    const g = egPointGroup(pt);
+    if (g === "transformador") return `<span class="eg-sym eg-sym-tri"></span>`;
+    if (g === "religador") return `<span class="eg-sym eg-sym-dia"></span>`;
+    return `<span class="eg-sym eg-sym-dot" style="background:${EG_GROUP_COLOR[g]}"></span>`;
+  }
   function egPointLabel(pt) {
-    if (pt.categoria === "CD") return "Centro de distribuição" + (pt.potencia && pt.potencia !== "0" ? ` · ${pt.potencia} kVA` : "");
-    const bits = ["Dispositivo"];
-    if (pt.subtipo) bits.push("tipo " + pt.subtipo);
-    if (pt.modelo) bits.push(pt.modelo.replace(/\.0$/, "") + "A");
+    const g = egPointGroup(pt);
+    if (g === "transformador") return "Transformador" + (pt.potencia && pt.potencia !== "0" ? ` · ${pt.potencia} kVA` : "");
+    const bits = [EG_GROUP_LABEL[g]];
+    if (pt.modelo) bits.push(g === "faca" && /^[\d.]+$/.test(pt.modelo) ? pt.modelo.replace(/\.0$/, "") + "A" : g === "fusivel" && /^\d+K$/i.test(pt.modelo) ? "elo " + pt.modelo.toUpperCase() : pt.modelo);
     if (pt.estado) bits.push(pt.estado.toLowerCase());
     return bits.join(" · ");
   }
@@ -4786,7 +4826,7 @@ Clique fora da imagem ou em Fechar para voltar.
     egExplore.results.forEach(({ pt }) => {
       const m = L.marker([pt.lat, pt.lng], {
         zIndexOffset: 1200,
-        icon: L.divIcon({ className: "", html: pt.categoria === "CD" ? `<div class="eg-explore-tri" title="${escapeHtml(pt.name)}"></div>` : `<div class="eg-explore-pin" style="background:#0ea5e9" title="${escapeHtml(pt.name)}"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] })
+        icon: L.divIcon({ className: "", html: egPointSymbolHtml(pt, true), iconSize: [22, 22], iconAnchor: [11, 11] })
       }).addTo(egExplore.layer);
       m.on("click", () => window.egExplorePickPoint(pt.name));
     });
@@ -4800,7 +4840,7 @@ Clique fora da imagem ou em Fechar para voltar.
     if (list) {
       list.innerHTML = egExplore.results.map(({ pt, dist }) => `
         <button type="button" class="eg-explore-item" onclick="window.egExplorePickPoint('${escapeHtml(pt.name)}')">
-          <span class="eg-explore-dot" style="background:${pt.categoria === "CD" ? "#f59e0b" : "#0ea5e9"}"></span>
+          ${egPointListSymbolHtml(pt)}
           <span><b>${escapeHtml(pt.name)}</b><small>${escapeHtml(pt.alim)} · ${escapeHtml(egPointLabel(pt))}</small></span>
           <span class="eg-explore-dist">${egFmtDist(dist)}</span>
         </button>`).join("");
@@ -4829,6 +4869,7 @@ Clique fora da imagem ou em Fechar para voltar.
       btn.setAttribute("aria-pressed", String(egNetLayer.on));
       btn.textContent = egNetLayer.on ? "● Esconder pontos da rede" : "● Mostrar pontos da rede";
     }
+    document.getElementById("egSymbolsLegend")?.classList.toggle("hidden", !egNetLayer.on);
   }
   async function egNetLayerBuild() {
     initMapIfNeeded();
@@ -4853,14 +4894,14 @@ Clique fora da imagem ou em Fechar para voltar.
       const pt = egDecodePoint(name, e);
       const m = L.marker([pt.lat, pt.lng], {
         title: pt.name,
-        icon: L.divIcon({ className: "", html: pt.categoria === "CD" ? `<div class="eg-net-tri"></div>` : `<div class="eg-net-dot" style="background:#0ea5e9"></div>`, iconSize: [16, 14], iconAnchor: [8, 7] })
+        icon: L.divIcon({ className: "", html: egPointSymbolHtml(pt, false), iconSize: [16, 14], iconAnchor: [8, 7] })
       });
       m.on("click", () => egShowPointOnMap(pt));
       egNetLayer.group.addLayer(m);
       count++;
     }
     if (egNetLayer.on) egNetLayer.group.addTo(state.map);
-    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa" + (egBase.feeder ? " · " + egBase.feeder : egNetLayer.feeder ? " · PIN" + String(egNetLayer.feeder).padStart(2, "0") : " · PIN01–PIN11") + ". ▲ transformador · ● dispositivo. Toque para ver o ponto e cadastrar defeito.", "ok");
+    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa" + (egBase.feeder ? " · " + egBase.feeder : egNetLayer.feeder ? " · PIN" + String(egNetLayer.feeder).padStart(2, "0") : " · PIN01–PIN11") + ". ● azul fusível · ● laranja faca · ◆ religador · ▲ transformador. Toque para ver o ponto e cadastrar defeito.", "ok");
   }
   window.egToggleNetLayer = async function () {
     egNetLayer.on = !egNetLayer.on;
