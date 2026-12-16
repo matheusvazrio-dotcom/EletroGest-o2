@@ -480,7 +480,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-camada-rede-v11: camada de pontos da rede */
 /* eg-tracado-v12: traçado dos alimentadores PIN */
 /* eg-base-completa-v13: base completa Niterói, um alimentador por vez; CD=triângulo */
-/* eg-simbolos-v14: fusível ● azul, faca ● laranja, religador ◆ roxo, transformador ▲ âmbar, genérico ● cinza */
+/* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
 #fiscalizarModal>div{display:flex;flex-direction:column}
@@ -547,6 +547,9 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 .eg-sym{display:inline-block;flex:0 0 auto;width:14px;height:14px}
 .eg-sym-dot{border-radius:9999px;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.4)}
 .eg-sym-dia{background:#9333ea;border:2px solid #fff;transform:rotate(45deg) scale(.82);box-shadow:0 1px 5px rgba(15,23,42,.4)}
+.eg-net-sq{width:12px;height:12px;margin:1px;background:#15803d;border:2px solid #fff;border-radius:2px;box-shadow:0 1px 5px rgba(15,23,42,.5)}
+.eg-explore-sq{width:17px;height:17px;background:#15803d;border:3px solid #fff;border-radius:3px;box-shadow:0 2px 8px rgba(15,23,42,.45)}
+.eg-sym-sq{background:#15803d;border:2px solid #fff;border-radius:2px;box-shadow:0 1px 5px rgba(15,23,42,.4)}
 .eg-sym-tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #f59e0b;filter:drop-shadow(0 1px 2px rgba(15,23,42,.45))}
 #egSymbolsLegend{position:absolute;right:.6rem;bottom:1.7rem;z-index:660;max-width:72%;display:flex;flex-wrap:wrap;gap:.3rem .6rem;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:.9rem;padding:.45rem .6rem;box-shadow:0 8px 22px rgba(15,23,42,.22);font-size:.7rem;font-weight:900;color:#334155}
 .dark #egSymbolsLegend{background:rgba(15,23,42,.92);border-color:#1e293b;color:#e2e8f0}
@@ -748,7 +751,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 <div id="mapOrderCard" class="hidden"></div>
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
-<div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span><i class="eg-sym eg-sym-dia"></i>Religador</span><span><i class="eg-sym eg-sym-tri"></i>Transformador</span><span><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
+<div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span><i class="eg-sym eg-sym-dia"></i>CTL</span><span><i class="eg-sym eg-sym-sq"></i>Religador</span><span><i class="eg-sym eg-sym-tri"></i>Transformador</span><span><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
 <div id="egExploreSheet" class="hidden" role="region" aria-label="Pontos elétricos ao redor">
 <div class="eg-explore-head">
 <div class="eg-explore-title"><span>◎ Explorar região</span><button type="button" aria-label="Fechar exploração" onclick="window.egCloseExplore()" style="min-width:44px;min-height:40px;font-weight:900">✕</button></div>
@@ -4574,27 +4577,30 @@ Clique fora da imagem ou em Fechar para voltar.
   function egPointGroup(pt) {
     if (pt.categoria === "CD") return "transformador";
     const t = String(pt.subtipo || "").trim();
+    const m = String(pt.modelo || "").toUpperCase();
+    if (/^CTL\b/.test(m)) return "ctl";
     if (t === "26") return "fusivel";
     if (t === "23") return "faca";
     if (t === "36" || t === "44") return "religador";
-    const m = String(pt.modelo || "").toUpperCase();
     if (/LAMINA|FACA/.test(m)) return "faca";
-    if (/CTL|RG\s*DAT|NOJA|FUSESAVER/.test(m)) return "religador";
+    if (/RG\s*DAT|NOJA|FUSESAVER|RELIGADOR/.test(m)) return "religador";
     if (/DEF-FUS/.test(m) || /^\d+K$/.test(m)) return "fusivel";
     return "generico";
   }
-  const EG_GROUP_LABEL = { fusivel: "Chave fusível", faca: "Chave faca", religador: "Religador", transformador: "Transformador", generico: "Dispositivo" };
-  const EG_GROUP_COLOR = { fusivel: "#2563eb", faca: "#f97316", religador: "#9333ea", transformador: "#f59e0b", generico: "#64748b" };
+  const EG_GROUP_LABEL = { fusivel: "Chave fusível", faca: "Chave faca", ctl: "CTL", religador: "Religador", transformador: "Transformador", generico: "Dispositivo" };
+  const EG_GROUP_COLOR = { fusivel: "#2563eb", faca: "#f97316", ctl: "#9333ea", religador: "#15803d", transformador: "#f59e0b", generico: "#64748b" };
   function egPointSymbolHtml(pt, big) {
     const g = egPointGroup(pt);
     if (g === "transformador") return `<div class="${big ? "eg-explore-tri" : "eg-net-tri"}" title="${escapeHtml(pt.name)}"></div>`;
-    if (g === "religador") return `<div class="${big ? "eg-explore-dia" : "eg-net-dia"}" title="${escapeHtml(pt.name)}"></div>`;
+    if (g === "ctl") return `<div class="${big ? "eg-explore-dia" : "eg-net-dia"}" title="${escapeHtml(pt.name)}"></div>`;
+    if (g === "religador") return `<div class="${big ? "eg-explore-sq" : "eg-net-sq"}" title="${escapeHtml(pt.name)}"></div>`;
     return `<div class="${big ? "eg-explore-pin" : "eg-net-dot"}" style="background:${EG_GROUP_COLOR[g]}" title="${escapeHtml(pt.name)}"></div>`;
   }
   function egPointListSymbolHtml(pt) {
     const g = egPointGroup(pt);
     if (g === "transformador") return `<span class="eg-sym eg-sym-tri"></span>`;
-    if (g === "religador") return `<span class="eg-sym eg-sym-dia"></span>`;
+    if (g === "ctl") return `<span class="eg-sym eg-sym-dia"></span>`;
+    if (g === "religador") return `<span class="eg-sym eg-sym-sq"></span>`;
     return `<span class="eg-sym eg-sym-dot" style="background:${EG_GROUP_COLOR[g]}"></span>`;
   }
   function egPointLabel(pt) {
@@ -4901,7 +4907,7 @@ Clique fora da imagem ou em Fechar para voltar.
       count++;
     }
     if (egNetLayer.on) egNetLayer.group.addTo(state.map);
-    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa" + (egBase.feeder ? " · " + egBase.feeder : egNetLayer.feeder ? " · PIN" + String(egNetLayer.feeder).padStart(2, "0") : " · PIN01–PIN11") + ". ● azul fusível · ● laranja faca · ◆ religador · ▲ transformador. Toque para ver o ponto e cadastrar defeito.", "ok");
+    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa" + (egBase.feeder ? " · " + egBase.feeder : egNetLayer.feeder ? " · PIN" + String(egNetLayer.feeder).padStart(2, "0") : " · PIN01–PIN11") + ". ● azul fusível · ● laranja faca · ◆ CTL · ■ religador · ▲ transformador. Toque para ver o ponto e cadastrar defeito.", "ok");
   }
   window.egToggleNetLayer = async function () {
     egNetLayer.on = !egNetLayer.on;
