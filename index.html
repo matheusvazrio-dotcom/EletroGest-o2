@@ -479,6 +479,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-explorar-raio-v10: explorar região por raio */
 /* eg-camada-rede-v11: camada de pontos da rede */
 /* eg-tracado-v12: traçado dos alimentadores PIN */
+/* eg-base-completa-v13: base completa Niterói, um alimentador por vez; CD=triângulo */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
 #fiscalizarModal>div{display:flex;flex-direction:column}
@@ -527,6 +528,11 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* ===== eg-camada-rede-v11: camada de pontos da rede com cluster ===== */
 #egLayerBtn[aria-pressed="true"]{background:#f59e0b!important;color:#0f172a!important;border-color:#d97706!important}
 .eg-net-dot{width:14px;height:14px;border-radius:9999px;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.5)}
+.eg-net-tri{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid #f59e0b;filter:drop-shadow(0 1px 2px rgba(15,23,42,.55))}
+.eg-explore-tri{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid #f59e0b;filter:drop-shadow(0 2px 3px rgba(15,23,42,.5))}
+.eg-feeder-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:.6rem}
+.eg-feeder-row .eg-point-wrap{flex:1;min-width:180px;max-width:340px}
+#egFeederBackBtn.hidden{display:none}
 .eg-net-cluster{width:38px;height:38px;border-radius:9999px;background:rgba(14,165,233,.88);border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.4);color:#fff;font-weight:900;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 /* ===== eg-tracado-v12: traçado dos alimentadores ===== */
 #egLinesBtn[aria-pressed="true"]{background:#0f766e!important;color:#fff!important;border-color:#115e59!important}
@@ -690,6 +696,15 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 
 
 <div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 p-3.5 rounded-2xl shadow-sm">
+<div class="eg-feeder-row">
+<label for="egFeederSearch" class="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">Alimentador</label>
+<div class="eg-point-wrap">
+<input type="text" id="egFeederSearch" placeholder="Piratininga (PIN) — digite INO, ICA, MAR…" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500">
+<div id="egFeederAc" class="eg-point-ac hidden"></div>
+</div>
+<button type="button" id="egFeederBackBtn" class="hidden px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm" onclick="window.egBackToPin()">← Voltar p/ Piratininga</button>
+<span class="eg-base-note" id="egBaseNote">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · outros alimentadores sob demanda</span>
+</div>
 <div class="eg-map-search">
 <label for="mapPointSearch" class="text-xs font-black uppercase tracking-wider text-sky-700 dark:text-sky-300">Buscar ponto elétrico</label>
 <div class="eg-point-wrap">
@@ -704,7 +719,6 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <option value="">Todos os alimentadores</option>
 <option value="1">PIN01</option><option value="2">PIN02</option><option value="3">PIN03</option><option value="4">PIN04</option><option value="5">PIN05</option><option value="6">PIN06</option><option value="7">PIN07</option><option value="8">PIN08</option><option value="9">PIN09</option><option value="10">PIN10</option><option value="11">PIN11</option>
 </select>
-<span class="eg-base-note">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024)</span>
 </div>
 <div id="mapPointHint" class="eg-point-hint" aria-live="polite"></div>
 </div>
@@ -4486,10 +4500,44 @@ Clique fora da imagem ou em Fechar para voltar.
 
 
   // ===== eg-pontos-pin-v7: base de pontos elétricos PIN (KMZ 2024) =====
+  // ===== eg-base-completa-v13: um alimentador por vez (105 no total) =====
+  const egBase = { feeder: null, data: null, pontosDb: null, indexPromise: null };
+  function egLoadBaseIndex() {
+    if (window.EG_BASE_INDEX) return Promise.resolve(window.EG_BASE_INDEX);
+    if (!egBase.indexPromise) {
+      egBase.indexPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "./base/index.js";
+        sc.onload = () => resolve(window.EG_BASE_INDEX || []);
+        sc.onerror = () => { egBase.indexPromise = null; reject(new Error("índice da base não carregou")); };
+        document.head.appendChild(sc);
+      });
+    }
+    return egBase.indexPromise;
+  }
+  function egLoadFeederFile(feeder) {
+    return new Promise((resolve, reject) => {
+      const sc = document.createElement("script");
+      sc.src = "./base/" + feeder + ".js";
+      sc.onload = () => {
+        const d = window.EG_BASE_FEEDER;
+        if (d && d.f === feeder) resolve(d); else reject(new Error("alimentador não carregou"));
+      };
+      sc.onerror = () => reject(new Error("alimentador não carregou"));
+      document.head.appendChild(sc);
+    });
+  }
+  function egFeederColor(feeder) {
+    const palette = ["#dc2626","#2563eb","#16a34a","#f97316","#9333ea","#0891b2","#db2777","#65a30d","#b45309","#0d9488","#4f46e5","#be123c"];
+    let h = 0; for (const c of feeder) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return palette[h % palette.length];
+  }
+  function egBaseScopeLabel() { return egBase.feeder ? "alimentador " + egBase.feeder : "base PIN01–PIN11"; }
   let egPontosPromise = null;
   let egSearchMarker = null;
   let egLastPoint = null;
   function egLoadPontos() {
+    if (egBase.feeder && egBase.pontosDb) return Promise.resolve(egBase.pontosDb);
     if (window.EG_PONTOS_PIN) return Promise.resolve(window.EG_PONTOS_PIN);
     if (!egPontosPromise) {
       egPontosPromise = new Promise((resolve, reject) => {
@@ -4503,7 +4551,7 @@ Clique fora da imagem ou em Fechar para voltar.
     return egPontosPromise;
   }
   function egDecodePoint(name, e) {
-    const alim = "PIN" + String(e[2]).padStart(2, "0");
+    const alim = typeof e[2] === "string" ? e[2] : "PIN" + String(e[2]).padStart(2, "0");
     const base = { name, lat: e[0], lng: e[1], alim, categoria: e[3] };
     if (e[3] === "CD") { base.potencia = e[4] || ""; }
     else { const p = String(e[4] || "").split("|"); base.subtipo = p[0] || ""; base.modelo = p[1] || ""; base.estado = p[2] || ""; }
@@ -4593,7 +4641,7 @@ Clique fora da imagem ou em Fechar para voltar.
         const pt = egLookupPoint(db, q);
         if (pt && !pt.ambiguous) { input.value = pt.name; egApplyPointToForm(pt, ids, hintId); }
         else if (pt && pt.ambiguous) egSetHint(hintId, "Mais de um ponto com esse número: " + pt.ambiguous.join(", ") + " — digite o nome completo.", "warn");
-        else egSetHint(hintId, "Ponto não encontrado na base PIN — confira o número ou preencha a coordenada manualmente.", "warn");
+        else egSetHint(hintId, "Ponto não encontrado na " + egBaseScopeLabel() + " — confira o número, troque de alimentador no Mapa ou preencha a coordenada manualmente.", "warn");
       } catch (e) { egSetHint(hintId, "Base de pontos indisponível agora (sem conexão no 1º uso).", "warn"); }
     });
     input.addEventListener("keydown", (ev) => {
@@ -4608,7 +4656,7 @@ Clique fora da imagem ou em Fechar para voltar.
     try { db = await egLoadPontos(); }
     catch (e) { egSetHint("mapPointHint", "Base de pontos indisponível agora (sem conexão no 1º uso).", "warn"); return; }
     const pt = egLookupPoint(db, q);
-    if (!pt) { egSetHint("mapPointHint", `Ponto ${q.toUpperCase()} não encontrado na base PIN01–PIN11.`, "warn"); return; }
+    if (!pt) { egSetHint("mapPointHint", `Ponto ${q.toUpperCase()} não encontrado na ${egBaseScopeLabel()}. Se ele é de outro alimentador, selecione o alimentador acima.`, "warn"); return; }
     if (pt.ambiguous) { egSetHint("mapPointHint", "Mais de um ponto com esse número: " + pt.ambiguous.join(", ") + " — digite o nome completo.", "warn"); return; }
     egShowPointOnMap(pt);
   };
@@ -4736,10 +4784,9 @@ Clique fora da imagem ou em Fechar para voltar.
       icon: L.divIcon({ className: "", html: `<div class="eg-explore-center"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] })
     }).addTo(egExplore.layer);
     egExplore.results.forEach(({ pt }) => {
-      const color = pt.categoria === "CD" ? "#f59e0b" : "#0ea5e9";
       const m = L.marker([pt.lat, pt.lng], {
         zIndexOffset: 1200,
-        icon: L.divIcon({ className: "", html: `<div class="eg-explore-pin" style="background:${color}" title="${escapeHtml(pt.name)}"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] })
+        icon: L.divIcon({ className: "", html: pt.categoria === "CD" ? `<div class="eg-explore-tri" title="${escapeHtml(pt.name)}"></div>` : `<div class="eg-explore-pin" style="background:#0ea5e9" title="${escapeHtml(pt.name)}"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] })
       }).addTo(egExplore.layer);
       m.on("click", () => window.egExplorePickPoint(pt.name));
     });
@@ -4802,19 +4849,18 @@ Clique fora da imagem ou em Fechar para voltar.
     let count = 0;
     for (const name of Object.keys(db)) {
       const e = db[name];
-      if (egNetLayer.feeder && Number(egNetLayer.feeder) !== e[2]) continue;
+      if (!egBase.feeder && egNetLayer.feeder && Number(egNetLayer.feeder) !== e[2]) continue;
       const pt = egDecodePoint(name, e);
-      const color = pt.categoria === "CD" ? "#f59e0b" : "#0ea5e9";
       const m = L.marker([pt.lat, pt.lng], {
         title: pt.name,
-        icon: L.divIcon({ className: "", html: `<div class="eg-net-dot" style="background:${color}"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] })
+        icon: L.divIcon({ className: "", html: pt.categoria === "CD" ? `<div class="eg-net-tri"></div>` : `<div class="eg-net-dot" style="background:#0ea5e9"></div>`, iconSize: [16, 14], iconAnchor: [8, 7] })
       });
       m.on("click", () => egShowPointOnMap(pt));
       egNetLayer.group.addLayer(m);
       count++;
     }
     if (egNetLayer.on) egNetLayer.group.addTo(state.map);
-    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa" + (egNetLayer.feeder ? " · PIN" + String(egNetLayer.feeder).padStart(2, "0") : " · PIN01–PIN11") + ". Toque numa bolinha para ver o ponto e cadastrar defeito.", "ok");
+    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa" + (egBase.feeder ? " · " + egBase.feeder : egNetLayer.feeder ? " · PIN" + String(egNetLayer.feeder).padStart(2, "0") : " · PIN01–PIN11") + ". ▲ transformador · ● dispositivo. Toque para ver o ponto e cadastrar defeito.", "ok");
   }
   window.egToggleNetLayer = async function () {
     egNetLayer.on = !egNetLayer.on;
@@ -4871,7 +4917,7 @@ Clique fora da imagem ou em Fechar para voltar.
   async function egLinesBuild() {
     initMapIfNeeded();
     if (!state.map) return;
-    const db = await egLoadLinhas();
+    const db = egBase.feeder ? {} : await egLoadLinhas();
     if (egLines.group) { state.map.removeLayer(egLines.group); egLines.group = null; }
     if (!state.map.getPane("egLinesPane")) {
       state.map.createPane("egLinesPane");
@@ -4879,6 +4925,26 @@ Clique fora da imagem ou em Fechar para voltar.
     }
     const renderer = L.canvas({ pane: "egLinesPane", padding: 0.5 });
     egLines.group = L.layerGroup();
+    if (egBase.feeder && egBase.data) {
+      const latlngs = (egBase.data.l || []).map((flat) => {
+        const pts = []; let lat = flat[0], lng = flat[1];
+        pts.push([lat / 1e5, lng / 1e5]);
+        for (let i = 2; i + 1 < flat.length; i += 2) { lat += flat[i]; lng += flat[i + 1]; pts.push([lat / 1e5, lng / 1e5]); }
+        return pts;
+      });
+      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: "#ffffff", weight: 5, opacity: 0.55, interactive: false }).addTo(egLines.group);
+      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: egFeederColor(egBase.feeder), weight: 2.5, opacity: 0.95, interactive: false }).addTo(egLines.group);
+      if (egLines.on) egLines.group.addTo(state.map);
+      const legend = document.getElementById("egLinesLegend");
+      if (legend) {
+        if (egLines.on) { legend.innerHTML = `<span><i style="background:${egFeederColor(egBase.feeder)}"></i>${escapeHtml(egBase.feeder)}</span>`; legend.classList.remove("hidden"); }
+        else { legend.innerHTML = ""; legend.classList.add("hidden"); }
+      }
+      const btn = document.getElementById("egLinesBtn");
+      if (btn) { btn.setAttribute("aria-pressed", String(egLines.on)); btn.textContent = egLines.on ? "〰 Esconder traçado" : "〰 Mostrar traçado"; }
+      egSetHint("mapPointHint", "Traçado do " + egBase.feeder + " no mapa (só ele).", "ok");
+      return;
+    }
     const feeder = egNetLayer.feeder ? Number(egNetLayer.feeder) : 0;
     const visible = [];
     for (let n = 1; n <= 11; n++) {
@@ -4915,6 +4981,87 @@ Clique fora da imagem ou em Fechar para voltar.
     try { await egLinesBuild(); }
     catch (e) { egLines.on = false; egLinesSyncUI(null); egSetHint("mapPointHint", "Traçado indisponível agora (sem conexão no 1º uso).", "warn"); }
   };
+  async function egRefreshBaseLayers(fit) {
+    initMapIfNeeded();
+    if (egNetLayer.on) { try { await egNetLayerBuild(); } catch (e) {} }
+    if (egLines.on) { try { await egLinesBuild(); } catch (e) {} }
+    if (fit && state.map && egBase.data) {
+      const pts = Object.values(egBase.pontosDb || {}).map((e) => [e[0], e[1]]);
+      if (pts.length) state.map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 16 });
+    }
+  }
+  function egBaseSyncUI() {
+    const back = document.getElementById("egFeederBackBtn");
+    if (back) back.classList.toggle("hidden", !egBase.feeder);
+    const sel = document.getElementById("egLayerFeeder");
+    if (sel) sel.disabled = !!egBase.feeder;
+    const note = document.getElementById("egBaseNote");
+    if (note) note.textContent = egBase.feeder
+      ? "Mostrando só o " + egBase.feeder + " · " + Object.keys(egBase.pontosDb || {}).length + " pontos · " + ((egBase.data && egBase.data.l) || []).length + " trechos (KMZ 2024)"
+      : "Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · outros alimentadores sob demanda";
+    const input = document.getElementById("egFeederSearch");
+    if (input && egBase.feeder) input.value = egBase.feeder;
+  }
+  window.egSelectFeeder = async function (feeder) {
+    feeder = String(feeder || "").toUpperCase().trim();
+    if (!feeder) return;
+    egSetHint("mapPointHint", "Carregando alimentador " + feeder + "…", "ok");
+    let data;
+    try { data = await egLoadFeederFile(feeder); }
+    catch (e) { egSetHint("mapPointHint", "Não consegui carregar o " + feeder + " (sem conexão no 1º uso dele).", "warn"); return; }
+    egBase.feeder = feeder; egBase.data = data;
+    egBase.pontosDb = {};
+    for (const [name, e] of Object.entries(data.p || {})) egBase.pontosDb[name] = [e[0], e[1], feeder, e[2], e[3]];
+    window.EG_BASE_FEEDER = null;
+    egBaseSyncUI();
+    await egRefreshBaseLayers(true);
+    egSetHint("mapPointHint", "Alimentador " + feeder + " carregado: " + Object.keys(egBase.pontosDb).length + " pontos. " +
+      (egNetLayer.on || egLines.on ? "Só ele está no mapa." : "Ligue “Mostrar pontos da rede” e/ou “Mostrar traçado” para ver só ele."), "ok");
+  };
+  window.egBackToPin = async function () {
+    egBase.feeder = null; egBase.data = null; egBase.pontosDb = null;
+    const input = document.getElementById("egFeederSearch");
+    if (input) input.value = "";
+    egBaseSyncUI();
+    await egRefreshBaseLayers(false);
+    egSetHint("mapPointHint", "De volta a Piratininga (PIN01–PIN11).", "ok");
+  };
+  function egAttachFeederSearch() {
+    const input = document.getElementById("egFeederSearch"), ac = document.getElementById("egFeederAc");
+    if (!input || input.dataset.egFeeder) return;
+    input.dataset.egFeeder = "1";
+    const hide = () => ac && ac.classList.add("hidden");
+    input.addEventListener("focus", () => { egLoadBaseIndex().catch(() => {}); });
+    input.addEventListener("input", async () => {
+      const q = input.value.toUpperCase().trim();
+      if (!ac || q.length < 2) { hide(); return; }
+      try {
+        const idx = await egLoadBaseIndex();
+        const hits = idx.filter(([f]) => f.startsWith(q)).slice(0, 10);
+        if (!hits.length) { hide(); return; }
+        ac.innerHTML = hits.map(([f, np, nt]) =>
+          `<button type="button" data-eg-feeder="${f}"><span>${f}</span><small>${np} pontos · ${nt} trechos</small></button>`).join("");
+        ac.classList.remove("hidden");
+        ac.querySelectorAll("button").forEach((b) => b.addEventListener("mousedown", (ev) => {
+          ev.preventDefault(); hide(); window.egSelectFeeder(b.dataset.egFeeder);
+        }));
+      } catch (e) { hide(); }
+    });
+    input.addEventListener("blur", () => setTimeout(hide, 150));
+    input.addEventListener("keydown", async (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      const q = input.value.toUpperCase().trim();
+      try {
+        const idx = await egLoadBaseIndex();
+        const exact = idx.find(([f]) => f === q);
+        const hits = idx.filter(([f]) => f.startsWith(q));
+        if (exact) { hide(); window.egSelectFeeder(exact[0]); }
+        else if (hits.length === 1) { hide(); window.egSelectFeeder(hits[0][0]); }
+        else egSetHint("mapPointHint", hits.length ? "Mais de um alimentador começa com " + q + " — escolha na lista." : "Alimentador " + q + " não encontrado na base.", "warn");
+      } catch (e) { egSetHint("mapPointHint", "Base de alimentadores indisponível agora (sem conexão no 1º uso).", "warn"); }
+    });
+  }
   const egSwitchTabPontos = window.switchTab;
   window.switchTab = function (tabName) {
     if (tabName === "map" || tabName === "new") egLoadPontos().catch(() => {});
@@ -4931,6 +5078,7 @@ Clique fora da imagem ou em Fechar para voltar.
     egAttachPointField("pontoEletrico", "pontoAc", "pontoHint", { lat: "lat", lng: "lng", alim: "alimentador" });
     egAttachPointField("editPontoEletrico", "editPontoAc", "editPontoHint", { lat: "editLat", lng: "editLng", alim: "editAlimentador" });
     egAttachPointField("mapPointSearch", "mapPointAc", "mapPointHint", null, (pt) => egShowPointOnMap(pt));
+    egAttachFeederSearch();
     document.getElementById("mapPointSearchBtn")?.addEventListener("click", () => window.egSearchPointOnMap());
   });
 

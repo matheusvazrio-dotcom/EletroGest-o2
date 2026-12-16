@@ -1,5 +1,6 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v12";
+const CACHE = "eletrogestao-v13";
+const BASE_CACHE = "eletrogestao-base-v1"; // alimentadores já usados, p/ offline
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./pontos-pin.js", "./linhas-pin.js"];
 
 self.addEventListener("install", (event) => {
@@ -43,6 +44,24 @@ self.addEventListener("fetch", (event) => {
     url.hostname.includes("firebaseio.com") ||
     url.hostname.includes("identitytoolkit.googleapis.com");
   if (isFirebaseData) return;
+
+  // Base completa: um alimentador por vez, cache runtime (não pré-cachear os 105).
+  if (url.origin === self.location.origin && url.pathname.includes("/base/")) {
+    event.respondWith(
+      caches.open(BASE_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const network = fetch(request)
+            .then((response) => {
+              if (response && response.ok) cache.put(request, response.clone());
+              return response;
+            })
+            .catch(() => cached);
+          return cached || network;
+        })
+      )
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then((cached) => {
