@@ -398,6 +398,80 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .eg2-navsvg{width:20px;height:20px;display:inline-block;vertical-align:-4px}
 h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 @media (max-width:480px){.eg2-title{font-size:1.28rem}.eg2-actions{grid-template-columns:1fr 56px 56px}.eg2-actions.has-trash{grid-template-columns:1fr 56px 56px 46px}.eg2-legend{font-size:.88rem;padding:.65rem .8rem}}
+
+/* ===== eg-audit-fix-v6: correções da auditoria visual 16/12 ===== */
+:root{--eg-nav-h:calc(78px + env(safe-area-inset-bottom));--eg-pendente:#e11d48}
+/* 1. Folhas/modais acima da barra inferior; rodapé sempre visível */
+#orderDetailModal,#editOrderModal,#archivedModal,#unmappedModal,#fiscalizarModal,#confirmDeleteModal{z-index:120!important}
+#photoLightboxModal{z-index:130!important}
+#toastContainer{z-index:140!important}
+@media (max-width:1024px){
+  main{padding-bottom:calc(var(--eg-nav-h) + 2.5rem)!important}
+  #orderDetailModal>div,#editOrderModal>div,#archivedModal>div,#unmappedModal>div,#fiscalizarModal>div,#confirmDeleteModal>div{max-height:calc(100dvh - .5rem)!important;display:flex;flex-direction:column}
+  #orderDetailModal>div>div:last-child,#fiscalizarModal>div>div:last-child,#archivedModal>div>div:last-child,#unmappedModal>div>div:last-child,#confirmDeleteModal>div>div:last-child{padding-bottom:calc(1rem + env(safe-area-inset-bottom))!important;flex:0 0 auto;background:inherit}
+  #fiscalizarModal>div>div:nth-child(2){flex:1 1 auto;min-height:0}
+  /* 2. Botão central: + e "Nova" cabendo no círculo */
+  #mnav-new{width:64px;height:64px;min-height:64px;margin:-26px auto 0;flex-direction:column;gap:0;line-height:1;padding:0;overflow:visible}
+  #mnav-new .eg-plus{font-size:1.35rem;line-height:.9;font-weight:900}
+  #mnav-new span{font-size:.6rem;line-height:1;font-weight:900;letter-spacing:.02em}
+  /* 4. Mapa ocupando a altura útil toda */
+  #tab-map{height:calc(100dvh - 64px - var(--eg-nav-h) - 1.5rem);display:flex;flex-direction:column;gap:.6rem}
+  #tab-map.hidden{display:none}
+  #tab-map .eg2-mapwrap{flex:1 1 auto;min-height:0!important;height:auto!important;padding:0!important;overflow:hidden}
+  #map{height:100%!important;min-height:0!important;border-radius:1rem}
+  #tab-map>div:nth-child(2){padding:.6rem!important}
+  #tab-map select,#tab-map button{min-height:42px}
+}
+/* 4b. Chips/legenda do mapa menores; zoom visível; card compacto */
+.eg2-mapchips{top:.6rem;left:.6rem;right:.6rem;gap:.4rem;padding-right:1.2rem;mask-image:linear-gradient(90deg,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.eg2-mapchip{min-height:40px;padding:.45rem .85rem;font-size:.9rem}
+.eg2-legend{left:.6rem;top:3.4rem;padding:.5rem .7rem;font-size:.8rem;gap:.25rem;border-radius:.8rem}
+.eg2-legend i{width:13px;height:13px}
+.leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:8.6rem;margin-left:.6rem}
+.leaflet-control-attribution{font-size:9px!important;z-index:400!important;background:rgba(255,255,255,.75)!important}
+#mapOrderCard{left:.6rem;right:.6rem;bottom:.6rem;max-height:52%;overflow-y:auto}
+#mapOrderCard .eg2-card{padding:.9rem .9rem .9rem 1.1rem}
+#mapOrderCard .eg2-title{font-size:1.05rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:.55rem 0 .3rem}
+#mapOrderCard .eg2-caticon{width:44px;height:44px}#mapOrderCard .eg2-caticon svg{width:24px;height:24px}
+#mapOrderCard .eg2-age{font-size:.82rem;padding:.3rem .6rem}
+#mapOrderCard .eg2-badge{font-size:.75rem;padding:.35rem .6rem}
+#mapOrderCard .eg2-check,#mapOrderCard .eg2-meta{display:none}
+#mapOrderCard .eg2-actions{margin-top:.65rem}
+#mapOrderCard .eg2-btn-fisc,#mapOrderCard .eg2-btn-icon{min-height:50px}
+.eg2-pin-critical{filter:drop-shadow(0 0 6px rgba(220,38,38,.85))}
+/* 6/8. Textos sem quebra feia; chips com indicação de rolagem */
+.eg-home-kpi span:first-child{white-space:nowrap;font-size:.72rem!important}
+.eg-home-kpi .text-sm{white-space:nowrap}
+#tab-home .flex>button{white-space:nowrap;flex:0 0 auto}
+.eg-quickbar{mask-image:linear-gradient(90deg,#000 93%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);padding-right:1.4rem}
+.eg2-catbtn{font-size:.8rem;word-break:normal;overflow-wrap:normal}
+.eg2-catbtn span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.eg2-catbtn svg{width:38px;height:38px}
+/* Selects nativos ocultos de verdade (grade é a interface) */
+.eg-native-select{display:none!important}
+/* 7. Urgência colorida no Fiscalizar */
+.eg-choice[data-value="Emergência"]{border-color:#fecaca;color:#b91c1c}
+.eg-choice[data-value="Emergência"][aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 0 0 3px rgba(220,38,38,.25)}
+.eg-choice[data-value="Alta"]{border-color:#fed7aa;color:#c2410c}
+.eg-choice[data-value="Alta"][aria-pressed="true"]{background:#f97316;border-color:#f97316;color:#fff;box-shadow:0 0 0 3px rgba(249,115,22,.25)}
+.eg-choice[data-value="Média"][aria-pressed="true"]{background:#f59e0b;border-color:#f59e0b;color:#111827}
+.eg-choice[data-value="Baixa"][aria-pressed="true"]{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.eg-choice[data-value="Não Avaliada"][aria-pressed="true"]{background:#64748b;border-color:#64748b;color:#fff}
+#fiscalizarSummary{background:#fffbeb;border:1px solid #fde68a;border-radius:1rem;padding:.8rem .95rem;font-size:.92rem;color:#78350f}
+.dark #fiscalizarSummary{background:#451a03;border-color:#92400e;color:#fde68a}
+#fiscalizarSummary b{display:block;font-size:1rem;color:#111827}
+.dark #fiscalizarSummary b{color:#fff}
+#fiscalizarSummary p{margin-top:.25rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Rota desabilitada com zero selecionadas */
+#routeBtn[disabled]{opacity:.45;filter:grayscale(.6);cursor:not-allowed;box-shadow:none}
+/* Lista x Cards: lista compacta de verdade */
+#ordersListRowContainer .eg2-card{padding:.75rem .85rem .75rem 1.05rem;border-radius:1.1rem}
+#ordersListRowContainer .eg2-title{font-size:1.02rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin:.4rem 0 .2rem}
+#ordersListRowContainer .eg2-caticon{width:42px;height:42px}#ordersListRowContainer .eg2-caticon svg{width:23px;height:23px}
+#ordersListRowContainer .eg2-check,#ordersListRowContainer .eg2-meta{display:none}
+#ordersListRowContainer .eg2-badge{font-size:.72rem;padding:.3rem .55rem}
+#ordersListRowContainer .eg2-btn-fisc,#ordersListRowContainer .eg2-btn-icon,#ordersListRowContainer .eg2-btn-trash{min-height:46px}
+.eg-inline-icon{width:18px;height:18px;display:inline-block;vertical-align:-3px}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -423,7 +497,7 @@ EletroGestão
 <nav id="desktopNav" class="hidden md:flex items-center gap-1 bg-slate-200/60 dark:bg-slate-950/60 p-1 rounded-2xl border border-slate-300/50 dark:border-slate-800/80" aria-label="Navegação Principal">
 <button type="button" onclick="window.switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-800 shadow-sm flex items-center gap-2 justify-center">🏠 Início</button>
 <button type="button" onclick="window.switchTab('map')" id="nav-map" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-2 justify-center">
-🗺️ Mapa Interativo
+<svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg> Mapa Interativo
 </button>
 <button type="button" onclick="window.switchTab('list')" id="nav-list" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-800 shadow-sm flex items-center gap-2 justify-center">
 📋 Demandas <span id="navDemandCount" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px]">0</span>
@@ -481,7 +555,7 @@ Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e cri
     <p id="homeSyncText" class="text-slate-300 mt-2 text-sm">Sincronizando suas ordens…</p>
     <div class="flex flex-wrap gap-2 mt-5 relative">
       <button type="button" onclick="window.switchTab('new')" class="px-5 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black">＋ Nova ordem</button>
-      <button type="button" onclick="window.switchTab('map')" class="px-5 py-3 rounded-2xl bg-white/10 border border-white/20 font-black">🗺️ Abrir mapa</button>
+      <button type="button" onclick="window.switchTab('map')" class="px-5 py-3 rounded-2xl bg-white/10 border border-white/20 font-black"><svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg> Abrir mapa</button>
     </div>
   </section>
   <section aria-label="Resumo do dia" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -491,7 +565,7 @@ Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e cri
     <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 rounded-3xl p-5 shadow-sm" onclick="window.filterByDashboard('oldest_risk')"><span class="text-xs font-black uppercase text-sky-600">Idade média</span><strong id="homeAge" class="block text-4xl mt-2">0d</strong><span class="text-sm text-slate-500">mais antigas →</span></button>
   </section>
   <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-    <div class="flex items-center justify-between gap-3"><div><h3 class="text-lg font-black">🎯 Minha fila de hoje</h3><p class="text-sm text-slate-500">As 5 ordens com maior urgência e tempo em aberto.</p></div><button type="button" class="font-black text-amber-700 dark:text-amber-400" onclick="window.switchTab('list')">Ver todas</button></div>
+    <div class="flex items-center justify-between gap-3"><div><h3 class="text-lg font-black"><svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> Minha fila de hoje</h3><p class="text-sm text-slate-500">As 5 ordens com maior urgência e tempo em aberto.</p></div><button type="button" class="font-black text-amber-700 dark:text-amber-400" onclick="window.switchTab('list')">Ver todas</button></div>
     <div id="homeQueue" class="mt-4 space-y-3"></div>
   </section>
 </div>
@@ -535,7 +609,7 @@ Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e cri
 <span>📍</span> <span id="liveLocationBtnText">Minha Localização</span>
 </button>
 <button type="button" onclick="window.recenterMap()" id="recenterMapBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5 justify-center" title="Centralizar na sua posição ao vivo ou nas ordens">
-<span>🎯</span> <span>Centralizar</span>
+<svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> <span>Centralizar</span>
 </button>
 </div>
 <div class="flex items-center gap-3 text-xs flex-wrap">
@@ -622,11 +696,11 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </select>
 
 <div class="eg-viewtoggle flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-300 dark:border-slate-800">
-<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
-📇 Cards
+<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center">
+Cards
 </button>
-<button type="button" onclick="window.setListViewMode('rowlist')" id="viewModeRowListBtn" aria-label="Visualização em Lista" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center">
-📑 Lista
+<button type="button" onclick="window.setListViewMode('rowlist')" id="viewModeRowListBtn" aria-label="Visualização em Lista" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
+Lista
 </button>
 </div>
 </div>
@@ -639,7 +713,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" onclick="window.downloadExcel()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">
 📊 Excel
 </button>
-<button type="button" onclick="window.generateRoute()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all flex items-center gap-1.5 justify-center">
+<button type="button" id="routeBtn" disabled onclick="window.generateRoute()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all flex items-center gap-1.5 justify-center">
 Traçar Rota (<span id="selectedCountBadge">0</span>)
 </button>
 </div>
@@ -667,7 +741,7 @@ Traçar Rota (<span id="selectedCountBadge">0</span>)
 <div class="bg-gradient-to-r from-white via-white to-amber-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/20 border border-slate-200/80 dark:border-slate-800 p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 <div class="space-y-1">
 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-<span>📡</span> Acompanhamento em Tempo Real
+<svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-6M8.5 16.5a5 5 0 0 1 7 0M5.6 13.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor"/></svg> Acompanhamento em Tempo Real
 </div>
 <h2 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
 Central de Acompanhamento de Ordens
@@ -704,7 +778,7 @@ Ver Todas as Demandas
 <div onclick="window.filterByDashboard('emergencias')" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-red-500/60 p-5 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer space-y-3">
 <div class="flex items-center justify-between">
 <span class="text-[11px] font-black uppercase tracking-wider text-red-500">Críticas & Emergências</span>
-<span class="w-9 h-9 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform">🚨</span>
+<span class="w-9 h-9 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform"><svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v4M12 17.2v.3"/></svg></span>
 </div>
 <div class="flex items-baseline justify-between gap-2">
 <div id="dashEmergencias" class="text-3xl font-black text-red-600 dark:text-red-400 tracking-tight">0</div>
@@ -795,7 +869,7 @@ Abrir Ordens Programadas →
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>🚨</span> Acompanhamento por Urgência</h3>
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v4M12 17.2v.3"/></svg> Acompanhamento por Urgência</h3>
 <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique para filtrar</span>
 </div>
 <div class="h-60 relative flex items-center justify-center"><canvas id="urgenciaChart"></canvas></div>
@@ -803,7 +877,7 @@ Abrir Ordens Programadas →
 
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>👷</span> Distribuição por Equipe Sugerida</h3>
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 6-7.8V6h4v2.2A8 8 0 0 1 20 16"/><path d="M2.5 19h19"/></svg> Distribuição por Equipe Sugerida</h3>
 <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique para filtrar</span>
 </div>
 <div class="h-60 relative flex items-center justify-center"><canvas id="equipeChart"></canvas></div>
@@ -821,7 +895,7 @@ Abrir Ordens Programadas →
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm flex flex-col justify-between space-y-5">
 <div class="space-y-4">
 <h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-<span>🩺</span> Qualidade Operacional & Alimentadores
+<svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/><path d="M4 12h4l1.5-3 3 6L14 12h6"/></svg> Qualidade Operacional & Alimentadores
 </h3>
 <div id="dataHealthMetrics" class="grid grid-cols-2 gap-3"></div>
 <div class="space-y-2 pt-1">
@@ -837,7 +911,7 @@ Abrir Ordens Programadas →
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 <div>
 <h3 class="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-<span>🎯</span> Fila Prioritária de Acompanhamento
+<svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> Fila Prioritária de Acompanhamento
 </h3>
 <p class="text-[11px] text-slate-500 dark:text-slate-400">
 Ordens ativas com maior combinação de urgência e tempo em aberto para ação rápida.
@@ -895,7 +969,7 @@ Ver todas por idade →
 <div class="sm:col-span-2">
 <label for="category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Categoria *</label>
 <div class="eg2-catgrid" id="createCategoryGrid" role="group" aria-label="Escolher categoria"></div>
-<select id="category" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<select id="category" aria-hidden="true" tabindex="-1" class="eg-native-select w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
 <option value="POSTE">POSTE</option>
 <option value="PODA">PODA</option>
 <option value="CABO">CABO</option>
@@ -1165,7 +1239,8 @@ Ver todas por idade →
 <h3 id="fiscalizarModalTitle" class="text-sm font-black text-amber-600 dark:text-amber-500">Fiscalizar Ordem</h3>
 <button type="button" onclick="window.closeFiscalizarModal()" aria-label="Fechar" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">✕</button>
 </div>
-<div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+<div class="p-5 space-y-4 overflow-y-auto">
+<div id="fiscalizarSummary" aria-live="polite"></div>
 <div>
 <label for="fiscalizarStatusSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Novo Status</label><div id="fiscalizarStatusChoices" class="eg-choice-grid" role="group" aria-label="Escolher novo status"></div>
 <select id="fiscalizarStatusSelect" class="eg-native-select" tabindex="-1" aria-hidden="true" onchange="window.toggleFiscalizarScheduledFields()">
@@ -1674,7 +1749,7 @@ Clique fora da imagem ou em Fechar para voltar.
           }
           <span class="text-xs font-bold text-slate-700 dark:text-slate-200 hidden lg:inline max-w-[140px] truncate">${escapeHtml(firstName)}</span>
           <button type="button" onclick="window.handleAuthAction()" id="userAuthBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1.5" title="Sair">
-            <span>🚪</span> <span class="hidden sm:inline">Sair</span>
+            <svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 16l4-4-4-4M14 12H3"/></svg> <span class="hidden sm:inline">Sair</span>
           </button>
         </div>`;
     }
@@ -1838,6 +1913,8 @@ Clique fora da imagem ou em Fechar para voltar.
   function updateSelectedCountBadge() {
     const badge = document.getElementById("selectedCountBadge");
     if (badge) badge.textContent = String(state.selectedIds.size);
+    const routeBtn = document.getElementById("routeBtn");
+    if (routeBtn) routeBtn.disabled = state.selectedIds.size === 0;
   }
 
   // LIGHTBOX: FOTO EM TELA CHEIA + DOWNLOAD
@@ -2639,14 +2716,16 @@ Clique fora da imagem ou em Fechar para voltar.
           : "#f59e0b";
 
       const pinColor = order.urgencia === "Emergência" ? "#dc2626" : order.urgencia === "Alta" ? "#f97316" : order.urgencia === "Média" ? "#f59e0b" : order.urgencia === "Baixa" ? "#64748b" : "#94a3b8";
+      const isCriticalPin = order.urgencia === "Emergência" || order.urgencia === "Alta" || order.origem === "EMERGÊNCIA";
+      const pinSize = isCriticalPin ? 48 : 38;
       const marker = L.marker([lat, lng], {
         orderId: order.id,
-        zIndexOffset: isHighlighted ? 1000 : 0,
+        zIndexOffset: isHighlighted ? 1000 : isCriticalPin ? 600 : 0,
         icon: L.divIcon({
           className: "",
-          html: `<div class="eg2-pin" style="${isHighlighted ? "transform:scale(1.25)" : ""}"><svg viewBox="0 0 40 40"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/><path d="M22.5 7 13 21h6l-1.5 8L27 15h-6Z" fill="#ffffff"/></svg></div>`,
-          iconSize: [40, 40],
-          iconAnchor: [20, 38]
+          html: `<div class="eg2-pin ${isCriticalPin ? "eg2-pin-critical" : ""}" style="width:${pinSize}px;height:${pinSize}px;${isHighlighted ? "transform:scale(1.2)" : ""}"><svg viewBox="0 0 40 40" style="width:${pinSize}px;height:${pinSize}px"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/><path d="M22.5 7 13 21h6l-1.5 8L27 15h-6Z" fill="#ffffff"/></svg></div>`,
+          iconSize: [pinSize, pinSize],
+          iconAnchor: [pinSize / 2, pinSize - 2]
         })
       });
       marker.on("click", () => window.showMapOrderCard(order.id));
@@ -2752,7 +2831,7 @@ Clique fora da imagem ou em Fechar para voltar.
       } else if (type === "critical") {
         list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
       } else if (type === "emergencias") {
-        list = list.filter((o) => o.urgencia === "Emergência" || o.origem === "EMERGÊNCIA");
+        list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
       } else if (type === "no_gps") {
         list = list.filter((o) => o.status !== "CONCLUÍDO" && !hasValidCoords(o));
       } else if (type === "no_photo") {
@@ -2861,7 +2940,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const labels = {
       pendentes: "Status: PENDENTE",
       fiscalizadas: "Ordens Fiscalizadas",
-      emergencias: "Emergências / Urgência Emergência",
+      emergencias: "Críticas & Emergências",
       no_gps: "Sem coordenadas GPS",
       no_photo: "Sem foto de vistoria"
     };
@@ -2880,6 +2959,8 @@ Clique fora da imagem ou em Fechar para voltar.
     const cardsBtn = document.getElementById("viewModeCardsBtn");
     const rowBtn = document.getElementById("viewModeRowListBtn");
 
+    cardsBtn.setAttribute("aria-pressed", String(mode === "cards"));
+    rowBtn.setAttribute("aria-pressed", String(mode !== "cards"));
     if (mode === "cards") {
       cardsBtn.className =
         "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center";
@@ -3122,7 +3203,7 @@ Clique fora da imagem ou em Fechar para voltar.
       Boolean(o.fiscalizadaAt || (o.urgencia && o.urgencia !== "Não Avaliada") || o.fiscalizarObs)
     );
     const emergencies = active.filter(
-      (o) => o.urgencia === "Emergência" || o.origem === "EMERGÊNCIA"
+      (o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"
     );
     const highUrgency = active.filter((o) => o.urgencia === "Alta");
 
@@ -3144,7 +3225,7 @@ Clique fora da imagem ou em Fechar para voltar.
     setText("dashTotal", active.length);
     setText("dashFiscalizadasBadge", `${inspectedPct}% vistoriadas`);
     setText("dashEmergencias", emergencies.length);
-    setText("dashAltaCountBadge", `${highUrgency.length} urgência Alta`);
+    setText("dashAltaCountBadge", `${highUrgency.length} Alta · ${emergencies.length - highUrgency.length} Emergência`);
     setText("dashMediaDias", `${avgAge}d`);
     setText("dashMaxAgeBadge", `Máx: ${maxAge}d`);
     setText("dashConcluidas", concluded.length);
@@ -3365,9 +3446,28 @@ Clique fora da imagem ou em Fechar para voltar.
       state.charts[key] = new Chart(canvas.getContext("2d"), config);
     };
 
+    if (!window.__egBarValuePlugin && typeof Chart !== "undefined") {
+      window.__egBarValuePlugin = {
+        id: "egBarValues",
+        afterDatasetsDraw(chart) {
+          if (chart.config.type !== "bar") return;
+          const { ctx } = chart;
+          ctx.save();
+          ctx.font = "800 12px Inter, system-ui, sans-serif";
+          ctx.fillStyle = document.documentElement.classList.contains("dark") ? "#e2e8f0" : "#111827";
+          ctx.textAlign = "center";
+          chart.getDatasetMeta(0).data.forEach((bar, i) => {
+            const v = chart.data.datasets[0].data[i];
+            if (v) ctx.fillText(String(v), bar.x, bar.y - 5);
+          });
+          ctx.restore();
+        }
+      };
+      Chart.register(window.__egBarValuePlugin);
+    }
     const baseScales = {
       x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
-      y: { beginAtZero: true, ticks: { color: textColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
+      y: { beginAtZero: true, grace: "12%", ticks: { color: textColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
     };
 
     const urgOrder = ["Emergência", "Alta", "Média", "Baixa", "Não Avaliada"];
@@ -3382,7 +3482,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const statusKeys = ["PENDENTE", "PROGRAMADO", "PARCIAL", "CONCLUÍDO"];
     makeOrUpdateChart("status", "statusChart", {
       type: "doughnut",
-      data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: ["#dc2626", "#2563eb", "#7c3aed", "#059669"], borderWidth: 3 }] },
+      data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: ["#e11d48", "#2563eb", "#7c3aed", "#059669"], borderWidth: 3 }] },
       options: {
         responsive: true, maintainAspectRatio: false, cutout: "58%",
         plugins: { legend: { display: false } },
@@ -3399,7 +3499,7 @@ Clique fora da imagem ou em Fechar para voltar.
     if (statusTotalEl) statusTotalEl.textContent = String(allOrders.length);
     const statusLegendEl = document.getElementById("statusLegend");
     if (statusLegendEl) {
-      const statusColors = ["#dc2626", "#2563eb", "#7c3aed", "#059669"];
+      const statusColors = ["#e11d48", "#2563eb", "#7c3aed", "#059669"];
       statusLegendEl.innerHTML = statusLabels.map((label, i) => `
         <button type="button" onclick="window.egStatusLegendClick('${statusKeys[i]}')"><i style="background:${statusColors[i]}"></i>${label}<b>${statusValues[i]}</b></button>`).join("");
     }
@@ -3633,6 +3733,13 @@ Clique fora da imagem ou em Fechar para voltar.
     const titleEl = document.getElementById("fiscalizarModalTitle");
     if (titleEl) {
       titleEl.textContent = `Fiscalizar: ${order.osProject || "Ordem"} (${order.pontoEletrico || "Sem Ponto"})`;
+    }
+
+    const summaryEl = document.getElementById("fiscalizarSummary");
+    if (summaryEl) {
+      summaryEl.innerHTML = `<b>${escapeHtml(order.osProject || "Ordem")} · ${escapeHtml((order.category || "OUTROS").toUpperCase())}</b>`
+        + `<span>Ponto ${escapeHtml(order.pontoEletrico || "—")} · Alimentador ${escapeHtml(order.alimentador || "—")} · ${escapeHtml(order.status || "PENDENTE")}</span>`
+        + (order.description ? `<p>${escapeHtml(order.description)}</p>` : "");
     }
 
     const statusSel = document.getElementById("fiscalizarStatusSelect");
@@ -3981,12 +4088,12 @@ Clique fora da imagem ou em Fechar para voltar.
 
   // ===== eg-fidelity-v5: ícones SVG e card rico padrão protótipo =====
   const EG_ICONS = {
-    POSTE:'<path d="M12 3v18M6 7h12M8 21h8" />',
-    PODA:'<path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7Zm0 0c0-4-3-7-8-7 0 5 3 8 8 7Z" />',
-    CABO:'<path d="M3 9c4-4 6 4 9 0s5 4 9 0M3 16c4-4 6 4 9 0s5 4 9 0" />',
+    POSTE:'<path d="M12 4v17M5 7h14M7 11h10M9 21h6"/><circle cx="7" cy="5.4" r="1.1"/><circle cx="12" cy="5.4" r="1.1"/><circle cx="17" cy="5.4" r="1.1"/>',
+    PODA:'<path d="M10 21v-6M10 15c-3.2 0-5.5-2.3-5.5-5.2C4.5 6.3 7 4 10 4c2.4 0 4.4 1.5 5.2 3.6"/><path d="M15.2 7.6 20 3M20 3l.6 3.2M20 3l-3.2.6"/><circle cx="15.5" cy="15.5" r="2.3"/><circle cx="19.5" cy="19.5" r="2.3"/><path d="M13.8 13.8 8 8M17.8 17.8 12 12"/>',
+    CABO:'<path d="M5 21V6M19 21V6M3 6h4M17 6h4M5 7c2.3 3.4 4.7 5 7 5s4.7-1.6 7-5M5 12c2.3 3 4.7 4.4 7 4.4s4.7-1.4 7-4.4"/>',
     ESTRUTURA:'<path d="M12 3 5 21M12 3l7 18M8.5 12h7M6.8 17h10.4M12 3v18" />',
-    TRANSFORMADOR:'<path d="M8 8h8v9H8zM10 8V5M14 8V5M9 21v-4M15 21v-4M10.5 12.5 13 10l-1 2.5H14l-2.5 2.5 1-2.5Z" />',
-    BYPASS:'<path d="M4 17 14 7M14 7h6M14 7v6M5 21l4-4M17 21l-3-3" />',
+    TRANSFORMADOR:'<path d="M6 10h12v8H6zM8.5 10V6.5M12 10V5M15.5 10V6.5"/><circle cx="8.5" cy="5.4" r="1.1"/><circle cx="12" cy="3.9" r="1.1"/><circle cx="15.5" cy="5.4" r="1.1"/><path d="M8 21v-3M16 21v-3M9.5 14h5"/>',
+    BYPASS:'<path d="M2.5 12h4M17.5 12h4"/><path d="M6.5 12c0-4.4 2.5-6.5 5.5-6.5s5.5 2.1 5.5 6.5"/><path d="m9.8 9.8 4.4 4.4M14.2 9.8l-4.4 4.4"/><circle cx="6.5" cy="12" r="1.1"/><circle cx="17.5" cy="12" r="1.1"/><path d="M12 15.5V20M9 20h6"/>',
     OUTROS:'<path d="M13 2 4 14h6l-1 8 9-12h-6Z" />',
     pin:'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
     route:'<circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.4 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h1" stroke-dasharray="3 3"/>',
@@ -4208,6 +4315,8 @@ Clique fora da imagem ou em Fechar para voltar.
   window.switchTab = function (tabName) {
     const previous = state.activeTab;
     egOriginalSwitchTab(tabName);
+    if (previous !== tabName) window.scrollTo({ top: 0, behavior: "auto" });
+    if (tabName === "new") syncCreateCategoryGrid();
     if (!state.user || previous === tabName) return;
     if (tabName === "home") history.replaceState({ egTab: "home" }, "");
     else history.pushState({ egTab: tabName }, "");
@@ -4284,7 +4393,7 @@ Clique fora da imagem ou em Fechar para voltar.
 <div id="mobileNav" class="hidden md:hidden" aria-label="Navegação principal">
 <button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span>Início</span></button>
 <button type="button" onclick="window.switchTab('map')" id="mnav-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
-<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem">＋<span>Nova</span></button>
+<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem"><span class="eg-plus">＋</span><span>Nova</span></button>
 <button type="button" onclick="window.switchTab('list')" id="mnav-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Demandas</span></button>
 <button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V11M11 20V4M17 20v-7M3 20h18"/></svg><span>Dashboard</span></button>
 </div>
