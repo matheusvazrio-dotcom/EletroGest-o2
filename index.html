@@ -249,6 +249,41 @@ img,canvas,svg{max-width:100%}
   #tab-new>div{padding:1.1rem!important}
 }
 
+
+/* ===== eg-fix-bottom-nav-v4: barra no rodapé, cards sem duplicar, filtros limpos ===== */
+.eg-filters{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.eg-search{flex:1 1 280px;min-width:0}
+.eg-search input{width:100%;min-height:54px;border-radius:1rem;padding-left:2.6rem!important}
+.eg-search span{top:50%!important;transform:translateY(-50%);font-size:1rem}
+.eg-selects{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.eg-selects select{min-height:52px;border-radius:1rem;padding:.7rem 2rem .7rem .9rem;font-weight:700}
+.eg-viewtoggle{min-height:52px}
+.eg-viewtoggle button{min-height:44px;padding:.5rem 1rem}
+.eg-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.eg-actions button{min-height:52px;border-radius:1rem;padding:.7rem 1rem;font-size:.9rem}
+.eg-card-actions{display:grid;grid-template-columns:1.35fr 1fr 1fr auto;gap:.55rem;align-items:stretch}
+.eg-card-actions button{min-height:54px;border-radius:1rem;font-size:.95rem;font-weight:900;padding:.65rem .5rem;white-space:nowrap}
+@media (max-width:1024px){
+  header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  #mobileNav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;z-index:90}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+  main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+  .eg-filters{flex-direction:column;align-items:stretch}
+  .eg-search{flex:none;width:100%}
+  .eg-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .eg-selects select{width:100%;min-width:0}
+  .eg-viewtoggle{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr}
+  .eg-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .eg-actions button{width:100%;justify-content:center}
+  #ordersListCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:640px){
+  #ordersListCards{grid-template-columns:minmax(0,1fr)!important}
+  .eg-selects{grid-template-columns:1fr 1fr}
+  .eg-selects select:nth-of-type(3){grid-column:1/-1}
+  .eg-card-actions{grid-template-columns:1.3fr 1fr 1fr auto}
+  .eg-card-actions button{font-size:.88rem;padding:.6rem .35rem}
+}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -303,13 +338,6 @@ EletroGestão
 </div>
 </div>
 
-<div id="mobileNav" class="hidden md:hidden" aria-label="Navegação principal">
-<button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active">🏠<span>Início</span></button>
-<button type="button" onclick="window.switchTab('map')" id="mnav-map">🗺️<span>Mapa</span></button>
-<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem">＋<span>Nova</span></button>
-<button type="button" onclick="window.switchTab('list')" id="mnav-list">📋<span>Demandas</span></button>
-<button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard">📊<span>Dashboard</span></button>
-</div>
 </header>
 
 <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6 flex flex-col justify-center">
@@ -434,15 +462,15 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" class="eg-chip" data-quick="no_gps" aria-pressed="false" onclick="window.setQuickFilter('no_gps')">Sem GPS</button>
 <button type="button" class="eg-chip" data-quick="no_photo" aria-pressed="false" onclick="window.setQuickFilter('no_photo')">Sem foto</button>
 </div>
-<div class="flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="eg-filters">
 
-<div class="relative w-full md:w-80">
+<div class="relative eg-search">
 <label for="searchInput" class="sr-only">Buscar por OS</label>
 <input type="text" id="searchInput" oninput="window.onSearchInput()" placeholder="Pesquisar OS, Ponto (inclui concluídas)..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs rounded-xl pl-9 pr-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
 <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
 </div>
 
-<div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+<div class="eg-selects">
 <select id="listFilterCategory" aria-label="Filtrar por Categoria" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
 <option value="">Categorias</option>
 <option value="POSTE">POSTE</option>
@@ -467,7 +495,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <option value="oldest">Mais Antigos (Aging)</option>
 </select>
 
-<div class="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-300 dark:border-slate-800">
+<div class="eg-viewtoggle flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-300 dark:border-slate-800">
 <button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
 📇 Cards
 </button>
@@ -477,7 +505,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 </div>
 
-<div class="flex items-center gap-2 w-full md:w-auto justify-end flex-wrap">
+<div class="eg-actions">
 <button type="button" onclick="window.openArchivedModal()" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">
 📂 Arquivo Concluídas (<span id="archivedCountBadge">0</span>)
 </button>
@@ -2885,7 +2913,7 @@ Clique fora da imagem ou em Fechar para voltar.
           ${o.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(o.description)}</p>` : ""}
         </div>
 
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="eg-card-actions pt-3 border-t border-slate-100 dark:border-slate-800">
           ${
             isConcluded
               ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
@@ -2893,8 +2921,6 @@ Clique fora da imagem ou em Fechar para voltar.
           }
           <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="py-2 px-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-black text-xs transition-all">📍 Mapa</button>
           <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs transition-all">🧭 Rota</button>
-          <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="px-3 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-black text-xs transition-all">📍 Mapa</button>
-          <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs transition-all">🧭 Rota</button>
           <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Mover ordem para a lixeira" class="py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
         </div>
       </div>`;
@@ -4179,5 +4205,12 @@ Clique fora da imagem ou em Fechar para voltar.
   });
 })();
 </script>
+<div id="mobileNav" class="hidden md:hidden" aria-label="Navegação principal">
+<button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active">🏠<span>Início</span></button>
+<button type="button" onclick="window.switchTab('map')" id="mnav-map">🗺️<span>Mapa</span></button>
+<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem">＋<span>Nova</span></button>
+<button type="button" onclick="window.switchTab('list')" id="mnav-list">📋<span>Demandas</span></button>
+<button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard">📊<span>Dashboard</span></button>
+</div>
 </body>
 </html>
