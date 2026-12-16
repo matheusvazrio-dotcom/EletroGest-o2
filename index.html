@@ -480,6 +480,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-camada-rede-v11: camada de pontos da rede */
 /* eg-tracado-v12: traçado dos alimentadores PIN */
 /* eg-base-completa-v13: base completa Niterói, um alimentador por vez; CD=triângulo */
+/* eg-tracado-fix-v15: traçado no renderer padrão (overlayPane), sem pane/canvas customizado */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
@@ -4961,16 +4962,14 @@ Clique fora da imagem ou em Fechar para voltar.
       }
     }
   }
-  async function egLinesBuild() {
+  async function egLinesBuild(fit) {
     initMapIfNeeded();
     if (!state.map) return;
     const db = egBase.feeder ? {} : await egLoadLinhas();
     if (egLines.group) { state.map.removeLayer(egLines.group); egLines.group = null; }
-    if (!state.map.getPane("egLinesPane")) {
-      state.map.createPane("egLinesPane");
-      state.map.getPane("egLinesPane").style.zIndex = 350; // abaixo de pins/bolinhas (markerPane=600)
-    }
-    const renderer = L.canvas({ pane: "egLinesPane", padding: 0.5 });
+    // v15: renderer padrão do Leaflet (overlayPane). O canvas em pane customizada
+    // (egLinesPane) não desenhava no aparelho: legenda aparecia, linhas não.
+    const egAllLatLngs = [];
     egLines.group = L.layerGroup();
     if (egBase.feeder && egBase.data) {
       const latlngs = (egBase.data.l || []).map((flat) => {
@@ -4979,9 +4978,10 @@ Clique fora da imagem ou em Fechar para voltar.
         for (let i = 2; i + 1 < flat.length; i += 2) { lat += flat[i]; lng += flat[i + 1]; pts.push([lat / 1e5, lng / 1e5]); }
         return pts;
       });
-      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: "#ffffff", weight: 5, opacity: 0.55, interactive: false }).addTo(egLines.group);
-      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: egFeederColor(egBase.feeder), weight: 2.5, opacity: 0.95, interactive: false }).addTo(egLines.group);
+      L.polyline(latlngs, { color: "#ffffff", weight: 6, opacity: 0.6, interactive: false }).addTo(egLines.group);
+      L.polyline(latlngs, { color: egFeederColor(egBase.feeder), weight: 3.5, opacity: 1, interactive: false }).addTo(egLines.group);
       if (egLines.on) egLines.group.addTo(state.map);
+      if (fit && latlngs.length) { try { state.map.fitBounds(L.latLngBounds(latlngs.flat()), { padding: [30, 30], maxZoom: 16 }); } catch (e) {} }
       const legend = document.getElementById("egLinesLegend");
       if (legend) {
         if (egLines.on) { legend.innerHTML = `<span><i style="background:${egFeederColor(egBase.feeder)}"></i>${escapeHtml(egBase.feeder)}</span>`; legend.classList.remove("hidden"); }
@@ -5009,11 +5009,13 @@ Clique fora da imagem ou em Fechar para voltar.
         }
         return pts;
       });
+      latlngs.forEach((seg) => seg.forEach((p) => egAllLatLngs.push(p)));
       // contorno claro por baixo + linha colorida: distingue rede dupla/tripla
-      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: "#ffffff", weight: 5, opacity: 0.55, interactive: false }).addTo(egLines.group);
-      L.polyline(latlngs, { renderer, pane: "egLinesPane", color: EG_FEEDER_COLORS[n], weight: 2.5, opacity: 0.95, interactive: false }).addTo(egLines.group);
+      L.polyline(latlngs, { color: "#ffffff", weight: 6, opacity: 0.6, interactive: false }).addTo(egLines.group);
+      L.polyline(latlngs, { color: EG_FEEDER_COLORS[n], weight: 3.5, opacity: 1, interactive: false }).addTo(egLines.group);
     }
     if (egLines.on) egLines.group.addTo(state.map);
+    if (fit && egAllLatLngs.length) { try { state.map.fitBounds(L.latLngBounds(egAllLatLngs), { padding: [30, 30], maxZoom: 16 }); } catch (e) {} }
     egLinesSyncUI(visible);
     egSetHint("mapPointHint", "Traçado " + (feeder ? "do PIN" + String(feeder).padStart(2, "0") : "dos PIN01–PIN11, uma cor por alimentador") + " no mapa. Use o filtro de alimentador para isolar um traçado.", "ok");
   }
@@ -5025,7 +5027,7 @@ Clique fora da imagem ou em Fechar para voltar.
       egSetHint("mapPointHint", "Traçado escondido.", "ok");
       return;
     }
-    try { await egLinesBuild(); }
+    try { await egLinesBuild(true); }
     catch (e) { egLines.on = false; egLinesSyncUI(null); egSetHint("mapPointHint", "Traçado indisponível agora (sem conexão no 1º uso).", "warn"); }
   };
   async function egRefreshBaseLayers(fit) {
