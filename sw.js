@@ -1,5 +1,5 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v10";
+const CACHE = "eletrogestao-v11";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./pontos-pin.js"];
 
 self.addEventListener("install", (event) => {
