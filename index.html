@@ -472,6 +472,22 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 #ordersListRowContainer .eg2-badge{font-size:.72rem;padding:.3rem .55rem}
 #ordersListRowContainer .eg2-btn-fisc,#ordersListRowContainer .eg2-btn-icon,#ordersListRowContainer .eg2-btn-trash{min-height:46px}
 .eg-inline-icon{width:18px;height:18px;display:inline-block;vertical-align:-3px}
+
+/* ===== eg-pontos-pin-v7: base de pontos elétricos PIN ===== */
+.eg-point-wrap{position:relative}
+.eg-point-hint{font-size:.72rem;font-weight:700;margin-top:.35rem;min-height:1rem}
+.eg-point-hint.ok{color:#059669}.eg-point-hint.warn{color:#d97706}
+.eg-point-ac{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;background:#fff;border:1px solid #e2e8f0;border-radius:.9rem;box-shadow:0 16px 34px rgba(15,23,42,.22);overflow:hidden}
+.dark .eg-point-ac{background:#0f172a;border-color:#1e293b}
+.eg-point-ac button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem .8rem;font-size:.8rem;font-weight:800;text-align:left}
+.eg-point-ac button:hover{background:#fef3c7}.dark .eg-point-ac button:hover{background:#1e293b}
+.eg-point-ac small{font-weight:700;color:#64748b}
+.eg-base-note{font-size:.68rem;font-weight:700;color:#94a3b8}
+.eg-map-search{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;width:100%}
+.eg-map-search .eg-point-wrap{flex:1;min-width:180px}
+.eg-point-card{background:#fff;border-radius:1.4rem;padding:1rem 1.1rem;box-shadow:0 14px 34px rgba(15,23,42,.28);border:2px solid #0ea5e9}
+.dark .eg-point-card{background:#0f172a}
+.eg-search-pin{width:46px;height:46px;border-radius:9999px;background:#0ea5e9;border:3px solid #fff;box-shadow:0 0 0 6px rgba(14,165,233,.35),0 10px 22px rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -625,6 +641,19 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 </div>
 
+
+<div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 p-3.5 rounded-2xl shadow-sm">
+<div class="eg-map-search">
+<label for="mapPointSearch" class="text-xs font-black uppercase tracking-wider text-sky-700 dark:text-sky-300">Buscar ponto elétrico</label>
+<div class="eg-point-wrap">
+<input type="text" id="mapPointSearch" placeholder="Ex: N761609 ou NI31588" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-sky-500">
+<div id="mapPointAc" class="eg-point-ac hidden"></div>
+</div>
+<button type="button" id="mapPointSearchBtn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black shadow-sm">Localizar</button>
+<span class="eg-base-note">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024)</span>
+</div>
+<div id="mapPointHint" class="eg-point-hint" aria-live="polite"></div>
+</div>
 <div class="eg2-mapwrap bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2 rounded-2xl shadow-sm relative min-h-[500px] h-[calc(100vh-230px)]">
 <div id="map" class="w-full h-full min-h-[480px]"></div>
 <div class="eg2-mapchips" role="group" aria-label="Filtros rápidos do mapa">
@@ -996,7 +1025,12 @@ Ver todas por idade →
 
 <div>
 <label for="pontoEletrico" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Ponto Elétrico</label>
-<input type="text" id="pontoEletrico" placeholder="Ex: PT-4421" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<div class="eg-point-wrap">
+<input type="text" id="pontoEletrico" placeholder="Ex: N761609" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<div id="pontoAc" class="eg-point-ac hidden"></div>
+</div>
+<div id="pontoHint" class="eg-point-hint" aria-live="polite"></div>
+<div class="eg-base-note">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) — coordenada e alimentador preenchem sozinhos.</div>
 </div>
 
 <div>
@@ -1158,7 +1192,11 @@ Ver todas por idade →
 
 <div>
 <label for="editPontoEletrico" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Ponto Elétrico</label>
-<input type="text" id="editPontoEletrico" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<div class="eg-point-wrap">
+<input type="text" id="editPontoEletrico" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<div id="editPontoAc" class="eg-point-ac hidden"></div>
+</div>
+<div id="editPontoHint" class="eg-point-hint" aria-live="polite"></div>
 </div>
 
 <div>
@@ -4346,6 +4384,191 @@ Clique fora da imagem ou em Fechar para voltar.
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("Service worker não registrado:", err)));
   }
+
+
+  // ===== eg-pontos-pin-v7: base de pontos elétricos PIN (KMZ 2024) =====
+  let egPontosPromise = null;
+  let egSearchMarker = null;
+  let egLastPoint = null;
+  function egLoadPontos() {
+    if (window.EG_PONTOS_PIN) return Promise.resolve(window.EG_PONTOS_PIN);
+    if (!egPontosPromise) {
+      egPontosPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "./pontos-pin.js";
+        s.onload = () => resolve(window.EG_PONTOS_PIN || {});
+        s.onerror = () => { egPontosPromise = null; reject(new Error("base de pontos não carregou")); };
+        document.head.appendChild(s);
+      });
+    }
+    return egPontosPromise;
+  }
+  function egDecodePoint(name, e) {
+    const alim = "PIN" + String(e[2]).padStart(2, "0");
+    const base = { name, lat: e[0], lng: e[1], alim, categoria: e[3] };
+    if (e[3] === "CD") { base.potencia = e[4] || ""; }
+    else { const p = String(e[4] || "").split("|"); base.subtipo = p[0] || ""; base.modelo = p[1] || ""; base.estado = p[2] || ""; }
+    return base;
+  }
+  function egPointLabel(pt) {
+    if (pt.categoria === "CD") return "Centro de distribuição" + (pt.potencia && pt.potencia !== "0" ? ` · ${pt.potencia} kVA` : "");
+    const bits = ["Dispositivo"];
+    if (pt.subtipo) bits.push("tipo " + pt.subtipo);
+    if (pt.modelo) bits.push(pt.modelo.replace(/\.0$/, "") + "A");
+    if (pt.estado) bits.push(pt.estado.toLowerCase());
+    return bits.join(" · ");
+  }
+  function egLookupPoint(db, raw) {
+    const q = String(raw || "").toUpperCase().replace(/[\s-]/g, "");
+    if (!q) return null;
+    const variants = [q];
+    if (q.startsWith("NI")) variants.push("N" + q.slice(2), q.slice(2));
+    else if (q.startsWith("N") && /\d/.test(q[1] || "")) variants.push("NI" + q.slice(1), q.slice(1));
+    else if (/^\d/.test(q)) variants.push("NI" + q, "N" + q, "U" + q, "UF" + q);
+    const found = [...new Set(variants)].filter((v) => db[v]);
+    if (found.length === 1) return egDecodePoint(found[0], db[found[0]]);
+    if (found.length > 1) {
+      const coords = new Set(found.map((v) => db[v][0] + "," + db[v][1]));
+      if (coords.size === 1) return egDecodePoint(found[0], db[found[0]]);
+      return { ambiguous: found };
+    }
+    return null;
+  }
+  function egPointSuggestions(db, raw) {
+    const q = String(raw || "").toUpperCase().replace(/[\s-]/g, "");
+    if (q.length < 2) return [];
+    const out = [];
+    for (const name of Object.keys(db)) {
+      if (name.startsWith(q) || name.replace(/^(NI|UF|N|U)/, "").startsWith(q.replace(/^(NI|UF|N|U)/, ""))) {
+        out.push(egDecodePoint(name, db[name]));
+        if (out.length >= 8) break;
+      }
+    }
+    return out;
+  }
+  function egSetHint(id, text, kind) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "eg-point-hint" + (kind ? " " + kind : "");
+  }
+  function egApplyPointToForm(pt, ids, hintId) {
+    const latEl = document.getElementById(ids.lat), lngEl = document.getElementById(ids.lng), alimEl = document.getElementById(ids.alim);
+    if (latEl) latEl.value = pt.lat;
+    if (lngEl) lngEl.value = pt.lng;
+    if (alimEl) alimEl.value = pt.alim;
+    egSetHint(hintId, `Coordenada localizada na base ${pt.alim} · ${egPointLabel(pt)}`, "ok");
+  }
+  function egAttachPointField(inputId, acId, hintId, ids, onPick) {
+    const input = document.getElementById(inputId), ac = document.getElementById(acId);
+    if (!input || input.dataset.egPontos) return;
+    input.dataset.egPontos = "1";
+    const hideAc = () => { if (ac) ac.classList.add("hidden"); };
+    const pick = (pt) => {
+      input.value = pt.name; hideAc();
+      if (onPick) onPick(pt); else egApplyPointToForm(pt, ids, hintId);
+    };
+    input.addEventListener("focus", () => { egLoadPontos().catch(() => {}); });
+    input.addEventListener("input", async () => {
+      const q = input.value.trim();
+      if (!ac || q.length < 2) { hideAc(); return; }
+      try {
+        const db = await egLoadPontos();
+        const sug = egPointSuggestions(db, q);
+        if (!sug.length) { hideAc(); return; }
+        ac.innerHTML = sug.map((pt) => `<button type="button" data-eg-point="${escapeHtml(pt.name)}"><span>${escapeHtml(pt.name)}</span><small>${escapeHtml(pt.alim)} · ${escapeHtml(egPointLabel(pt))}</small></button>`).join("");
+        ac.classList.remove("hidden");
+        ac.querySelectorAll("button").forEach((b) => b.addEventListener("mousedown", (ev) => {
+          ev.preventDefault();
+          const pt = egLookupPoint(db, b.dataset.egPoint);
+          if (pt && !pt.ambiguous) pick(pt);
+        }));
+      } catch (e) { hideAc(); }
+    });
+    input.addEventListener("blur", async () => {
+      setTimeout(hideAc, 150);
+      const q = input.value.trim();
+      if (q.length < 3 || onPick) return;
+      try {
+        const db = await egLoadPontos();
+        const pt = egLookupPoint(db, q);
+        if (pt && !pt.ambiguous) { input.value = pt.name; egApplyPointToForm(pt, ids, hintId); }
+        else if (pt && pt.ambiguous) egSetHint(hintId, "Mais de um ponto com esse número: " + pt.ambiguous.join(", ") + " — digite o nome completo.", "warn");
+        else egSetHint(hintId, "Ponto não encontrado na base PIN — confira o número ou preencha a coordenada manualmente.", "warn");
+      } catch (e) { egSetHint(hintId, "Base de pontos indisponível agora (sem conexão no 1º uso).", "warn"); }
+    });
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && onPick) { ev.preventDefault(); window.egSearchPointOnMap(); }
+    });
+  }
+  window.egSearchPointOnMap = async function () {
+    const input = document.getElementById("mapPointSearch");
+    const q = input ? input.value.trim() : "";
+    if (!q) { egSetHint("mapPointHint", "Digite o número do ponto elétrico.", "warn"); return; }
+    let db;
+    try { db = await egLoadPontos(); }
+    catch (e) { egSetHint("mapPointHint", "Base de pontos indisponível agora (sem conexão no 1º uso).", "warn"); return; }
+    const pt = egLookupPoint(db, q);
+    if (!pt) { egSetHint("mapPointHint", `Ponto ${q.toUpperCase()} não encontrado na base PIN01–PIN11.`, "warn"); return; }
+    if (pt.ambiguous) { egSetHint("mapPointHint", "Mais de um ponto com esse número: " + pt.ambiguous.join(", ") + " — digite o nome completo.", "warn"); return; }
+    egShowPointOnMap(pt);
+  };
+  function egShowPointOnMap(pt) {
+    egLastPoint = pt;
+    const input = document.getElementById("mapPointSearch");
+    if (input) input.value = pt.name;
+    egSetHint("mapPointHint", `${pt.name} · ${pt.alim} · ${egPointLabel(pt)}`, "ok");
+    initMapIfNeeded();
+    if (!state.map) return;
+    if (egSearchMarker) { state.map.removeLayer(egSearchMarker); egSearchMarker = null; }
+    egSearchMarker = L.marker([pt.lat, pt.lng], {
+      zIndexOffset: 2000,
+      icon: L.divIcon({ className: "", html: `<div class="eg-search-pin">◎</div>`, iconSize: [46, 46], iconAnchor: [23, 23] })
+    }).addTo(state.map);
+    state.map.flyTo([pt.lat, pt.lng], 17, { duration: 0.8 });
+    const card = document.getElementById("mapOrderCard");
+    if (card) {
+      card.className = "";
+      card.innerHTML = `<div class="eg-point-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem">
+          <div><div style="font-size:1.25rem;font-weight:900">${escapeHtml(pt.name)}</div>
+          <div style="font-size:.82rem;font-weight:700;color:#64748b">${escapeHtml(pt.alim)} · ${escapeHtml(egPointLabel(pt))}</div>
+          <div style="font-size:.75rem;color:#94a3b8;margin-top:.2rem">${pt.lat}, ${pt.lng}</div></div>
+          <button type="button" aria-label="Fechar" onclick="window.egClosePointCard()" style="min-width:44px;min-height:44px;font-weight:900">✕</button>
+        </div>
+        <button type="button" onclick="window.egNewOrderFromPoint()" style="width:100%;margin-top:.8rem;padding:.85rem;border-radius:.9rem;background:#f59e0b;color:#0f172a;font-weight:900;font-size:.85rem">＋ Nova ordem neste ponto</button>
+      </div>`;
+    }
+  }
+  window.egClosePointCard = function () {
+    document.getElementById("mapOrderCard")?.classList.add("hidden");
+    if (egSearchMarker && state.map) { state.map.removeLayer(egSearchMarker); egSearchMarker = null; }
+  };
+  window.egNewOrderFromPoint = function () {
+    if (!egLastPoint) return;
+    window.switchTab("new");
+    const input = document.getElementById("pontoEletrico");
+    if (input) input.value = egLastPoint.name;
+    egApplyPointToForm(egLastPoint, { lat: "lat", lng: "lng", alim: "alimentador" }, "pontoHint");
+  };
+  const egSwitchTabPontos = window.switchTab;
+  window.switchTab = function (tabName) {
+    if (tabName === "map" || tabName === "new") egLoadPontos().catch(() => {});
+    egSwitchTabPontos(tabName);
+  };
+  const egOpenEditPontos = window.openEditOrderModal;
+  if (typeof egOpenEditPontos === "function") {
+    window.openEditOrderModal = function (...args) {
+      egLoadPontos().catch(() => {});
+      return egOpenEditPontos.apply(this, args);
+    };
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    egAttachPointField("pontoEletrico", "pontoAc", "pontoHint", { lat: "lat", lng: "lng", alim: "alimentador" });
+    egAttachPointField("editPontoEletrico", "editPontoAc", "editPontoHint", { lat: "editLat", lng: "editLng", alim: "editAlimentador" });
+    egAttachPointField("mapPointSearch", "mapPointAc", "mapPointHint", null, (pt) => egShowPointOnMap(pt));
+    document.getElementById("mapPointSearchBtn")?.addEventListener("click", () => window.egSearchPointOnMap());
+  });
 
   document.addEventListener("DOMContentLoaded", () => {
     syncFiscalizarChoices();
