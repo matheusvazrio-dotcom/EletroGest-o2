@@ -294,10 +294,10 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .eg2-caticon{flex:0 0 auto;width:56px;height:56px;border-radius:1rem;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center}
 .dark .eg2-caticon{background:#451a03;color:#fbbf24}
 .eg2-caticon svg{width:30px;height:30px}
-.eg2-os{font-size:.95rem;font-weight:800;color:#64748b;letter-spacing:.02em;line-height:1.15}
-.eg2-os button{font-size:.95rem!important;color:#64748b!important;min-height:0;padding:0}
-.eg2-cat{font-size:1.05rem;font-weight:900;color:#111827;text-transform:uppercase;line-height:1.2}
-.dark .eg2-cat{color:#f8fafc}
+.eg2-os{font-size:1.25rem;font-weight:900;color:#111827;letter-spacing:.01em;line-height:1.15}
+.eg2-os button{font-size:1.25rem!important;font-weight:900!important;color:#111827!important;min-height:0;padding:0}
+.eg2-cat{font-size:1.55rem;font-weight:900;color:#111827;text-transform:uppercase;line-height:1.1;letter-spacing:-.01em}
+.dark .eg2-cat{color:#f8fafc}.dark .eg2-os,.dark .eg2-os button{color:#f8fafc!important}
 .eg2-age{margin-left:auto;flex:0 0 auto;background:#ffe4e6;color:#e11d48;font-weight:900;font-size:1rem;padding:.45rem .85rem;border-radius:999px;white-space:nowrap}
 .eg2-age.eg2-age-ok{background:#d1fae5;color:#047857}.eg2-age.eg2-age-warn{background:#fef3c7;color:#b45309}
 .eg2-title{font-size:1.45rem;line-height:1.22;font-weight:900;color:#111827;margin:.85rem 0 .45rem;letter-spacing:-.01em}
@@ -474,6 +474,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 .eg-inline-icon{width:18px;height:18px;display:inline-block;vertical-align:-3px}
 
 /* ===== eg-pontos-pin-v7: base de pontos elétricos PIN ===== */
+/* eg-cards-simples-v8: categoria+número em destaque, sem descrição no card */
 .eg-point-wrap{position:relative}
 .eg-point-hint{font-size:.72rem;font-weight:700;margin-top:.35rem;min-height:1rem}
 .eg-point-hint.ok{color:#059669}.eg-point-hint.warn{color:#d97706}
@@ -4161,7 +4162,6 @@ Clique fora da imagem ou em Fechar para voltar.
     const isConcluded=o.status==="CONCLUÍDO";
     const isSelected=!isConcluded && state.selectedIds.has(o.id);
     const cat=(o.category||"OUTROS").toUpperCase();
-    const title=o.description || `${cat} — Ponto ${o.pontoEletrico||"—"}`;
     const loc=[o.pontoEletrico?`Ponto ${o.pontoEletrico}`:"", o.alimentador?`Alimentador ${o.alimentador}`:""].filter(Boolean).join(" • ") || "Sem ponto/alimentador informado";
     const ageCls=age>=30?"":age>=14?"eg2-age-warn":"eg2-age-ok";
     const badges=[
@@ -4187,15 +4187,13 @@ Clique fora da imagem ou em Fechar para voltar.
       ${opts.select && !isConcluded?`<input type="checkbox" class="eg2-select" ${isSelected?"checked":""} onchange='window.toggleSelectOrder(${jsString(o.id)})' aria-label="Selecionar ordem para rota">`:""}
       <div class="eg2-head">
         <div class="eg2-caticon">${egIcon(cat)}</div>
-        <div style="min-width:0"><div class="eg2-os">${renderOrderNumberButton(o)}</div><div class="eg2-cat">${escapeHtml(cat)}</div></div>
+        <div style="min-width:0"><div class="eg2-cat">${escapeHtml(cat)}</div><div class="eg2-os">${renderOrderNumberButton(o)}</div></div>
         <span class="eg2-age ${ageCls}">${age} ${age===1?"dia":"dias"}</span>
         ${opts.close?`<button type="button" aria-label="Fechar card da ordem" onclick="document.getElementById('mapOrderCard').classList.add('hidden')" class="eg2-btn-icon" style="min-height:48px;width:48px;font-weight:900">✕</button>`:""}
       </div>
-      <h4 class="eg2-title">${escapeHtml(title)}</h4>
       <div class="eg2-loc">${egIcon("pin")}<span>${escapeHtml(loc)}</span></div>
       <div class="eg2-badges">${badges}</div>
-      ${egChecklistHtml(o)}
-      ${o.scheduledDate?`<div class="eg2-meta">Programada para ${formatDateBR(o.scheduledDate)}${o.orderDate?` • Ordem de ${formatDateBR(o.orderDate)}`:""}</div>`:(o.orderDate?`<div class="eg2-meta">Ordem de ${formatDateBR(o.orderDate)}</div>`:"")}
+      ${o.scheduledDate?`<div class="eg2-meta">Programada para ${formatDateBR(o.scheduledDate)}</div>`:""}
       <div class="eg2-actions ${opts.trash?"has-trash":""}">${mainBtn}</div>
     </article>`;
   }
