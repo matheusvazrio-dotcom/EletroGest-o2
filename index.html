@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT" class="dark">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -140,6 +140,73 @@ tailwind.config = {
   outline: 2px solid #f59e0b;
   outline-offset: 2px;
 }
+
+/* ===== Repaginada EletroGestão (padrão Gestão Financeira) ===== */
+:root{--eg-amber:#f59e0b;--eg-ink:#111827}
+html{scroll-behavior:smooth}
+body{font-size:16px;background:#f6f7f9}
+.dark body{background:#020617}
+button,input,select,textarea,label[for]{min-height:44px}
+button{cursor:pointer}
+input,select,textarea{font-size:16px!important}
+.text-xs{font-size:.875rem!important;line-height:1.25rem!important}
+#syncStatusBadge{font-size:.72rem!important;padding:.3rem .65rem}
+main{width:100%}
+.tab-content{animation:egFade .18s ease-out}
+@keyframes egFade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes egSheet{from{transform:translateY(48px);opacity:.4}to{transform:none;opacity:1}}
+.eg-card{border-left:6px solid #94a3b8!important;border-radius:1.25rem!important}
+.eg-age-ok{color:#047857!important}.eg-age-warn{color:#b45309!important}.eg-age-risk{color:#dc2626!important}
+.eg-chip{flex:0 0 auto;min-height:44px;padding:.55rem 1rem;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:800}
+.dark .eg-chip{background:#0f172a;color:#e2e8f0;border-color:#334155}
+.eg-chip[aria-pressed="true"]{background:#111827;color:#fbbf24;border-color:#111827}
+.eg-quickbar{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem .1rem .6rem;scrollbar-width:none}
+.eg-quickbar::-webkit-scrollbar{display:none}
+.eg-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.45rem 0 .8rem}
+.eg-choice{min-height:56px;border-radius:1rem;border:2px solid #e2e8f0;background:#fff;color:#1f2937;font-weight:900;padding:.65rem}
+.dark .eg-choice{background:#020617;color:#f8fafc;border-color:#334155}
+.eg-choice[aria-pressed="true"]{border-color:var(--eg-amber);background:#fffbeb;color:#92400e;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.dark .eg-choice[aria-pressed="true"]{background:#451a03;color:#fde68a}
+.eg-native-select{position:absolute!important;opacity:0!important;pointer-events:none!important;height:1px!important;min-height:1px!important}
+.eg-home-kpi{text-align:left;width:100%}
+.eg-timeline{border-left:3px solid rgba(245,158,11,.35);margin-left:.45rem;padding-left:1rem}
+.eg-timeline>div{position:relative}
+.eg-timeline>div:before{content:"";position:absolute;left:-1.42rem;top:1rem;width:.72rem;height:.72rem;border-radius:50%;background:var(--eg-amber);border:2px solid #fff;box-shadow:0 0 0 2px rgba(245,158,11,.3)}
+#mapOrderCard{position:absolute;left:.75rem;right:.75rem;bottom:.75rem;z-index:600}
+@media (max-width:767px){
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  header{position:sticky}
+  #mobileNav{position:fixed!important;left:0;right:0;bottom:0;z-index:60;display:none;grid-template-columns:repeat(5,1fr);align-items:end;gap:.15rem;padding:.45rem .45rem calc(.45rem + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e2e8f0;box-shadow:0 -8px 28px rgba(15,23,42,.12)}
+  .dark #mobileNav{background:rgba(2,6,23,.97);border-color:#1e293b}
+  #mobileNav.flex{display:grid!important}
+  #mobileNav button{min-height:52px;border-radius:1rem;font-size:.78rem;font-weight:800;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem}
+  #mobileNav button.eg-active{color:#92400e;background:#fef3c7}
+  .dark #mobileNav button.eg-active{color:#fbbf24;background:#451a03}
+  #mnav-new{width:60px;height:60px;min-height:60px;margin:-24px auto 0;border-radius:50%!important;background:var(--eg-amber)!important;color:#111827!important;font-size:1.45rem!important;box-shadow:0 10px 24px rgba(245,158,11,.45);border:4px solid #fff}
+  .dark #mnav-new{border-color:#020617}
+  #mnav-new span{font-size:.62rem;line-height:1}
+  main{padding:.85rem!important}
+  #tab-list>div:first-child{position:sticky;top:64px;z-index:30}
+  #tab-map{height:calc(100dvh - 150px);display:flex;flex-direction:column}
+  #tab-map.hidden{display:none}
+  #tab-map>div:last-child{flex:1;min-height:0!important;height:auto!important;padding:0!important;overflow:hidden;position:relative}
+  #map{min-height:0!important;height:100%!important;border-radius:1rem}
+  #orderDetailModal,#editOrderModal,#archivedModal,#unmappedModal,#fiscalizarModal,#confirmDeleteModal{align-items:flex-end!important;padding:0!important}
+  #orderDetailModal>div,#editOrderModal>div,#archivedModal>div,#unmappedModal>div,#fiscalizarModal>div,#confirmDeleteModal>div{max-width:none!important;width:100%!important;max-height:93dvh!important;border-radius:1.6rem 1.6rem 0 0!important;animation:egSheet .22s ease-out}
+  #toastContainer{bottom:calc(96px + env(safe-area-inset-bottom))!important;left:1rem;right:1rem;width:auto}
+}
+@media (min-width:1024px){
+  body{padding-left:248px}
+  header{position:fixed!important;left:0;top:0;bottom:0;width:248px;z-index:50;border-right:1px solid #e2e8f0;border-bottom:0!important}
+  header>div:first-child{height:100%;padding:1.25rem 1rem!important}
+  header>div:first-child>div{height:100%!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:1.5rem}
+  #desktopNav{display:flex!important;flex-direction:column;align-items:stretch!important;background:transparent!important;border:0!important;padding:0!important}
+  #desktopNav .nav-btn{min-height:52px;justify-content:flex-start!important;font-size:.95rem!important;border-radius:1rem}
+  header>div:first-child>div>div:last-child{margin-top:auto;flex-wrap:wrap}
+  main{max-width:1180px;margin:0 auto;padding:2rem!important}
+  #mobileNav{display:none!important}
+}
+
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -156,13 +223,14 @@ tailwind.config = {
 <div>
 <h1 class="font-black text-lg tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
 EletroGestão
-<span id="syncStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">🔄 A ligar...</span>
+<span id="syncStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">🔄 Conectando...</span>
 </h1>
 <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Sistema Integrado de Manutenção Elétrica</p>
 </div>
 </div>
 
 <nav id="desktopNav" class="hidden md:flex items-center gap-1 bg-slate-200/60 dark:bg-slate-950/60 p-1 rounded-2xl border border-slate-300/50 dark:border-slate-800/80" aria-label="Navegação Principal">
+<button type="button" onclick="window.switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-800 shadow-sm flex items-center gap-2 justify-center">🏠 Início</button>
 <button type="button" onclick="window.switchTab('map')" id="nav-map" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-2 justify-center">
 🗺️ Mapa Interativo
 </button>
@@ -193,11 +261,12 @@ EletroGestão
 </div>
 </div>
 
-<div id="mobileNav" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/95 px-2 py-1.5 justify-around text-xs font-semibold backdrop-blur-md">
-<button type="button" onclick="window.switchTab('map')" id="mnav-map" class="py-1.5 px-3 text-slate-600 dark:text-slate-400 rounded-xl text-center">🗺️ Mapa</button>
-<button type="button" onclick="window.switchTab('list')" id="mnav-list" class="py-1.5 px-3 text-amber-600 dark:text-amber-400 font-bold rounded-xl bg-slate-100 dark:bg-slate-900 text-center">📋 Lista</button>
-<button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard" class="py-1.5 px-3 text-slate-600 dark:text-slate-400 rounded-xl text-center">📊 Dashboard</button>
-<button type="button" onclick="window.switchTab('new')" id="mnav-new" class="py-1.5 px-3 text-slate-600 dark:text-slate-400 rounded-xl text-center">➕ Criar</button>
+<div id="mobileNav" class="hidden md:hidden" aria-label="Navegação principal">
+<button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active">🏠<span>Início</span></button>
+<button type="button" onclick="window.switchTab('map')" id="mnav-map">🗺️<span>Mapa</span></button>
+<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem">＋<span>Nova</span></button>
+<button type="button" onclick="window.switchTab('list')" id="mnav-list">📋<span>Demandas</span></button>
+<button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard">📊<span>Dashboard</span></button>
 </div>
 </header>
 
@@ -210,12 +279,37 @@ EletroGestão
 <div class="max-w-md space-y-2">
 <h2 class="text-2xl font-black text-slate-900 dark:text-white">Acesso Restrito ao Sistema</h2>
 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-Para visualizar o mapa interativo, gerir demandas, aceder ao dashboard e criar novas ordens de serviço, inicie sessão com a sua conta Google.
+Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e criar novas ordens de serviço, faça login com sua conta Google.
 </p>
 </div>
 <button type="button" onclick="window.handleAuthAction()" class="px-6 py-3.5 rounded-2xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 justify-center">
 <span>🔑</span> <span>Entrar com Conta Google</span>
 </button>
+</div>
+
+
+<!-- TAB 0: INÍCIO -->
+<div id="tab-home" class="tab-content hidden space-y-5">
+  <section class="bg-slate-950 text-white rounded-3xl p-5 sm:p-7 shadow-lg overflow-hidden relative">
+    <div class="absolute -right-8 -top-10 text-[150px] opacity-10 select-none">⚡</div>
+    <p id="homeGreeting" class="text-amber-400 font-black text-sm uppercase tracking-wider">Olá</p>
+    <h2 class="text-2xl sm:text-3xl font-black mt-1">Sua operação de hoje</h2>
+    <p id="homeSyncText" class="text-slate-300 mt-2 text-sm">Sincronizando suas ordens…</p>
+    <div class="flex flex-wrap gap-2 mt-5 relative">
+      <button type="button" onclick="window.switchTab('new')" class="px-5 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black">＋ Nova ordem</button>
+      <button type="button" onclick="window.switchTab('map')" class="px-5 py-3 rounded-2xl bg-white/10 border border-white/20 font-black">🗺️ Abrir mapa</button>
+    </div>
+  </section>
+  <section aria-label="Resumo do dia" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm" onclick="window.filterByDashboard('total')"><span class="text-xs font-black uppercase text-slate-500">Ativas</span><strong id="homeActive" class="block text-4xl mt-2">0</strong><span class="text-sm text-slate-500">ver demandas →</span></button>
+    <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900 rounded-3xl p-5 shadow-sm" onclick="window.setQuickFilter('critical');window.switchTab('list')"><span class="text-xs font-black uppercase text-red-600">Críticas</span><strong id="homeCritical" class="block text-4xl mt-2 text-red-600">0</strong><span class="text-sm text-slate-500">prioridade máxima →</span></button>
+    <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900 rounded-3xl p-5 shadow-sm" onclick="window.filterByDashboard('status','PROGRAMADO','Status: PROGRAMADO')"><span class="text-xs font-black uppercase text-indigo-600">Programadas hoje</span><strong id="homeToday" class="block text-4xl mt-2 text-indigo-600">0</strong><span class="text-sm text-slate-500">ver programação →</span></button>
+    <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 rounded-3xl p-5 shadow-sm" onclick="window.filterByDashboard('oldest_risk')"><span class="text-xs font-black uppercase text-sky-600">Idade média</span><strong id="homeAge" class="block text-4xl mt-2">0d</strong><span class="text-sm text-slate-500">mais antigas →</span></button>
+  </section>
+  <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-3"><div><h3 class="text-lg font-black">🎯 Minha fila de hoje</h3><p class="text-sm text-slate-500">As 5 ordens com maior urgência e tempo em aberto.</p></div><button type="button" class="font-black text-amber-700 dark:text-amber-400" onclick="window.switchTab('list')">Ver todas</button></div>
+    <div id="homeQueue" class="mt-4 space-y-3"></div>
+  </section>
 </div>
 
 <!-- TAB 1: MAPA INTERATIVO -->
@@ -256,7 +350,7 @@ Para visualizar o mapa interativo, gerir demandas, aceder ao dashboard e criar n
 <button type="button" onclick="window.toggleLiveLocation()" id="liveLocationBtn" aria-pressed="false" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition-all flex items-center gap-1.5 justify-center" title="Ativar ou desativar localização ao vivo">
 <span>📍</span> <span id="liveLocationBtnText">Minha Localização</span>
 </button>
-<button type="button" onclick="window.recenterMap()" id="recenterMapBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5 justify-center" title="Recentrar na sua posição ao vivo ou nas ordens">
+<button type="button" onclick="window.recenterMap()" id="recenterMapBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5 justify-center" title="Centralizar na sua posição ao vivo ou nas ordens">
 <span>🎯</span> <span>Centralizar</span>
 </button>
 </div>
@@ -265,7 +359,7 @@ Para visualizar o mapa interativo, gerir demandas, aceder ao dashboard e criar n
 ✨ Limpar Destaque
 </button>
 <span class="text-slate-500 dark:text-slate-400 font-medium">
-A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bold">0</span> pontos georreferenciados
+Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bold">0</span> pontos georreferenciados
 </span>
 <button type="button" onclick="window.openUnmappedModal()" id="unmappedBtn" class="hidden px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 rounded-xl font-bold transition-all flex items-center justify-center">
 ⚠️ <span id="unmappedCountBadge">0</span> sem GPS
@@ -274,7 +368,7 @@ A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2 rounded-2xl shadow-sm relative min-h-[500px] h-[calc(100vh-230px)]">
-<div id="map" class="w-full h-full min-h-[480px]"></div>
+<div id="map" class="w-full h-full min-h-[480px]"></div><div id="mapOrderCard" class="hidden"></div>
 </div>
 </div>
 
@@ -289,6 +383,15 @@ A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" onclick="window.clearDashboardFilters()" class="text-amber-600 hover:underline font-bold text-[11px] ml-2">Limpar Filtros</button>
 </div>
 
+
+<div class="eg-quickbar" aria-label="Filtros rápidos">
+<button type="button" class="eg-chip" data-quick="all" aria-pressed="true" onclick="window.setQuickFilter('all')">Todos</button>
+<button type="button" class="eg-chip" data-quick="pending" aria-pressed="false" onclick="window.setQuickFilter('pending')">Pendentes</button>
+<button type="button" class="eg-chip" data-quick="programmed" aria-pressed="false" onclick="window.setQuickFilter('programmed')">Programadas</button>
+<button type="button" class="eg-chip" data-quick="critical" aria-pressed="false" onclick="window.setQuickFilter('critical')">Críticas</button>
+<button type="button" class="eg-chip" data-quick="no_gps" aria-pressed="false" onclick="window.setQuickFilter('no_gps')">Sem GPS</button>
+<button type="button" class="eg-chip" data-quick="no_photo" aria-pressed="false" onclick="window.setQuickFilter('no_photo')">Sem foto</button>
+</div>
 <div class="flex flex-col md:flex-row items-center justify-between gap-4">
 
 <div class="relative w-full md:w-80">
@@ -323,8 +426,8 @@ A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </select>
 
 <div class="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-300 dark:border-slate-800">
-<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cartões" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
-📇 Cartões
+<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
+📇 Cards
 </button>
 <button type="button" onclick="window.setListViewMode('rowlist')" id="viewModeRowListBtn" aria-label="Visualização em Lista" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center">
 📑 Lista
@@ -336,6 +439,7 @@ A exibir <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" onclick="window.openArchivedModal()" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">
 📂 Arquivo Concluídas (<span id="archivedCountBadge">0</span>)
 </button>
+<button type="button" onclick="window.openArchivedModal('trash')" class="px-3 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">🗑️ Lixeira (<span id="trashCountBadge">0</span>)</button>
 <button type="button" onclick="window.downloadExcel()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">
 📊 Excel
 </button>
@@ -352,10 +456,10 @@ Traçar Rota (<span id="selectedCountBadge">0</span>)
 
 <!-- Pagination Container -->
 <div id="paginationContainer" class="flex items-center justify-between pt-4 pb-2 px-2 text-xs">
-<span id="paginationInfo" class="text-slate-500">A mostrar 0 de 0</span>
+<span id="paginationInfo" class="text-slate-500">Mostrando 0 de 0</span>
 <div class="flex gap-2">
 <button type="button" id="prevPageBtn" onclick="window.changePage(-1)" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 rounded-xl font-bold disabled:opacity-40">Anterior</button>
-<button type="button" id="nextPageBtn" onclick="window.changePage(1)" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 rounded-xl font-bold disabled:opacity-40">Seguinte</button>
+<button type="button" id="nextPageBtn" onclick="window.changePage(1)" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 rounded-xl font-bold disabled:opacity-40">Próxima</button>
 </div>
 </div>
 </div>
@@ -482,7 +586,13 @@ Abrir Ordens Programadas →
 
 </div>
 
-<!-- 3. Gráficos de Acompanhamento (Urgência & Equipa / Categoria) -->
+
+<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm">
+<h3 class="text-sm font-black uppercase tracking-wider flex items-center gap-2"><span>🍩</span> Ordens por status</h3>
+<p class="text-sm text-slate-500 mt-1">Toque numa fatia para filtrar as demandas.</p>
+<div class="h-64 relative flex items-center justify-center mt-3"><canvas id="statusChart" aria-label="Gráfico de rosca de ordens por status"></canvas></div>
+</div>
+<!-- 3. Gráficos de Acompanhamento (Urgência & Equipe / Categoria) -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
@@ -494,7 +604,7 @@ Abrir Ordens Programadas →
 
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
 <div class="flex items-center justify-between">
-<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>👷</span> Distribuição por Equipa Sugerida</h3>
+<h3 class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2"><span>👷</span> Distribuição por Equipe Sugerida</h3>
 <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Clique para filtrar</span>
 </div>
 <div class="h-60 relative flex items-center justify-center"><canvas id="equipeChart"></canvas></div>
@@ -548,13 +658,13 @@ Ver todas por idade →
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl shadow-sm space-y-4">
 <div class="border-b border-slate-200/80 dark:border-slate-800 pb-3 flex items-center justify-between">
 <div>
-<h2 class="text-sm font-black text-amber-600 dark:text-amber-500">📁 Importar Folha de Cálculo em Lote (Excel / CSV)</h2>
-<p class="text-[11px] text-slate-500 dark:text-slate-400">Envie um ficheiro .xlsx, .xls ou .csv com várias demandas.</p>
+<h2 class="text-sm font-black text-amber-600 dark:text-amber-500">📁 Importar Planilha em Lote (Excel / CSV)</h2>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Envie um arquivo .xlsx, .xls ou .csv com várias demandas.</p>
 </div>
 </div>
 <div class="flex flex-col sm:flex-row items-center gap-3">
 <label id="importBtn" class="w-full sm:w-auto flex-1 text-center py-3 px-4 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 cursor-pointer transition-all flex items-center justify-center gap-2">
-<span>📊 Selecionar Folha de Cálculo / CSV</span>
+<span>📊 Selecionar Planilha / CSV</span>
 <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="window.processExcelImport(event)" class="hidden">
 </label>
 </div>
@@ -562,8 +672,8 @@ Ver todas por idade →
 
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl shadow-sm space-y-6">
 <div class="border-b border-slate-200/80 dark:border-slate-800 pb-4">
-<h2 class="text-lg font-black text-amber-600 dark:text-amber-500">➕ Registar Nova Ordem de Manutenção</h2>
-<p class="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo para registar a demanda no sistema.</p>
+<h2 class="text-lg font-black text-amber-600 dark:text-amber-500">➕ Registrar Nova Ordem de Manutenção</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo para registrar a demanda no sistema.</p>
 </div>
 
 <form onsubmit="window.handleCreateOrder(event)" class="space-y-4">
@@ -597,7 +707,7 @@ Ver todas por idade →
 </div>
 
 <div>
-<label for="equipeSugerida" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipa Sugerida</label>
+<label for="equipeSugerida" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipe Sugerida</label>
 <select id="equipeSugerida" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
 <option value="Não definida">Não definida</option>
 <option value="Linha Viva">Linha Viva</option>
@@ -678,7 +788,7 @@ Ver todas por idade →
 
 <div class="pt-4 flex gap-3">
 <button type="submit" id="submitCreateBtn" class="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-black shadow-md hover:shadow-amber-500/20 transition-all uppercase flex items-center justify-center gap-2">
-<span>💾 Guardar Ordem de Serviço</span>
+<span>💾 Salvar Ordem de Serviço</span>
 </button>
 </div>
 </form>
@@ -704,7 +814,7 @@ Ver todas por idade →
 <div class="flex items-center gap-2 flex-wrap">
 <button type="button" onclick="window.closeOrderDetailModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Fechar</button>
 <button type="button" id="detailDeleteBtn" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
-🗑️ Excluir Definitivamente
+🗑️ Mover para a lixeira
 </button>
 </div>
 <div class="flex items-center gap-2 flex-wrap">
@@ -758,7 +868,7 @@ Ver todas por idade →
 </div>
 
 <div>
-<label for="editEquipeSugerida" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipa Sugerida</label>
+<label for="editEquipeSugerida" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipe Sugerida</label>
 <select id="editEquipeSugerida" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
 <option value="Não definida">Não definida</option>
 <option value="Linha Viva">Linha Viva</option>
@@ -808,10 +918,10 @@ Ver todas por idade →
 </div>
 
 <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
-<button type="button" onclick="window.requestPermanentDelete(state.editingOrderId)" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold">🗑️ Excluir Definitivamente</button>
+<button type="button" onclick="window.requestPermanentDelete(state.editingOrderId)" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold">🗑️ Mover para a lixeira</button>
 <div class="flex gap-2">
 <button type="button" onclick="window.closeEditOrderModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
-<button type="submit" id="saveEditOrderBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">💾 Guardar Alterações</button>
+<button type="submit" id="saveEditOrderBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">💾 Salvar Alterações</button>
 </div>
 </div>
 </form>
@@ -822,9 +932,10 @@ Ver todas por idade →
 <div id="archivedModal" role="dialog" aria-modal="true" aria-labelledby="archivedModalTitle" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
 <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-950">
-<h3 id="archivedModalTitle" class="text-sm font-black text-emerald-600 dark:text-emerald-400">📂 Arquivo de Ordens Concluídas</h3>
+<h3 id="archivedModalTitle" class="text-sm font-black text-emerald-600 dark:text-emerald-400">📂 Arquivo e Lixeira</h3>
 <button type="button" onclick="window.closeArchivedModal()" aria-label="Fechar" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">✕</button>
 </div>
+<div class="px-5 pt-4 flex gap-2"><button type="button" id="archiveTabConcluded" onclick="window.openArchivedModal('concluded')" class="eg-chip" aria-pressed="true">✅ Concluídas</button><button type="button" id="archiveTabTrash" onclick="window.openArchivedModal('trash')" class="eg-chip" aria-pressed="false">🗑️ Lixeira</button></div>
 <div class="p-5 space-y-3 max-h-[65vh] overflow-y-auto" id="archivedModalList"></div>
 <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end bg-slate-50 dark:bg-slate-950">
 <button type="button" onclick="window.closeArchivedModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-bold">Fechar</button>
@@ -855,8 +966,8 @@ Ver todas por idade →
 </div>
 <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
 <div>
-<label for="fiscalizarStatusSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Novo Status</label>
-<select id="fiscalizarStatusSelect" onchange="window.toggleFiscalizarScheduledFields()" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500">
+<label for="fiscalizarStatusSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Novo Status</label><div id="fiscalizarStatusChoices" class="eg-choice-grid" role="group" aria-label="Escolher novo status"></div>
+<select id="fiscalizarStatusSelect" class="eg-native-select" tabindex="-1" aria-hidden="true" onchange="window.toggleFiscalizarScheduledFields()">
 <option value="PENDENTE">PENDENTE</option>
 <option value="PROGRAMADO">PROGRAMADO</option>
 <option value="PARCIAL">PARCIAL</option>
@@ -890,8 +1001,8 @@ Ver todas por idade →
 </div>
 
 <div>
-<label for="fiscalizarUrgenciaSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Nível de Urgência</label>
-<select id="fiscalizarUrgenciaSelect" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500">
+<label for="fiscalizarUrgenciaSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Nível de Urgência</label><div id="fiscalizarUrgenciaChoices" class="eg-choice-grid" role="group" aria-label="Escolher nível de urgência"></div>
+<select id="fiscalizarUrgenciaSelect" class="eg-native-select w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500">
 <option value="Não Avaliada">Não Avaliada</option>
 <option value="Baixa">Baixa (Manutenção Preventiva)</option>
 <option value="Média">Média (Acompanhar)</option>
@@ -903,7 +1014,7 @@ Ver todas por idade →
 <div>
 <label for="fiscalizarPhotoInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Foto da Vistoria (Opcional - Compactada &lt; 50KB)</label>
 <input type="file" id="fiscalizarPhotoInput" accept="image/*" onchange="window.processFiscalizarPhoto(event)" class="w-full text-slate-500 dark:text-slate-400 text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-600 dark:file:text-amber-400 cursor-pointer">
-<div id="photoCompressStatus" class="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-semibold hidden">⌛ A processar e otimizar imagem...</div>
+<div id="photoCompressStatus" class="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-semibold hidden">⌛ Processando e otimizando imagem...</div>
 <img id="fiscalizarPhotoPreview" onclick="window.openPhotoLightbox(this.src, 'Vistoria')" alt="Pré-visualização da foto da vistoria" class="hidden mt-2 w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-800 cursor-zoom-in">
 </div>
 
@@ -915,7 +1026,7 @@ Ver todas por idade →
 
 <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-950">
 <button type="button" onclick="window.closeFiscalizarModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
-<button type="button" id="saveFiscalizarBtn" onclick="window.saveFiscalizar()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">Guardar Vistoria</button>
+<button type="button" id="saveFiscalizarBtn" onclick="window.saveFiscalizar()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">Salvar Vistoria</button>
 </div>
 </div>
 </div>
@@ -925,21 +1036,21 @@ Ver todas por idade →
 <div class="bg-white dark:bg-slate-900 border border-red-500/30 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
 <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-red-500/5">
 <h3 id="confirmDeleteTitle" class="text-sm font-black text-red-600 dark:text-red-400 flex items-center gap-2">
-<span>⚠️</span> Confirmar Exclusão Definitiva
+<span>⚠️</span> Confirmar envio para a lixeira
 </h3>
 <button type="button" onclick="window.closeConfirmDeleteModal()" aria-label="Fechar confirmação" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">✕</button>
 </div>
 <div class="p-5 space-y-3 text-xs">
 <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
-Tem certeza de que deseja excluir <b>definitivamente</b> a ordem <span id="deleteOrderLabel" class="font-black text-red-600 dark:text-red-400"></span>?
+Tem certeza de que deseja mover para a <b>lixeira</b> a ordem <span id="deleteOrderLabel" class="font-black text-red-600 dark:text-red-400"></span>?
 </p>
 <p class="text-[11px] text-red-600 dark:text-red-400 font-semibold bg-red-500/10 border border-red-500/20 rounded-xl p-3">
-Esta ação remove o registo permanentemente da base de dados e não poderá ser desfeita.
+Esta ação remove o registro permanentemente da banco de dados e não poderá ser desfeita.
 </p>
 </div>
 <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-950">
 <button type="button" onclick="window.closeConfirmDeleteModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
-<button type="button" id="confirmPermanentDeleteBtn" onclick="window.confirmPermanentDelete()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-xs shadow-sm transition-all">🗑️ Sim, Excluir Definitivamente</button>
+<button type="button" id="confirmPermanentDeleteBtn" onclick="window.confirmPermanentDelete()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-xs shadow-sm transition-all">🗑️ Sim, Mover para a lixeira</button>
 </div>
 </div>
 </div>
@@ -999,6 +1110,9 @@ Clique fora da imagem ou em Fechar para voltar.
     }
     auth = firebase.auth();
     db = firebase.firestore();
+    db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+      console.warn("Persistência offline do Firestore indisponível:", err && err.code);
+    });
     firebaseReady = true;
   } catch (err) {
     console.error("Erro ao inicializar Firebase:", err);
@@ -1008,8 +1122,11 @@ Clique fora da imagem ou em Fechar para voltar.
     user: null,
     orders: [],
     selectedIds: new Set(),
-    activeTab: "list",
-    listViewMode: "rowlist",
+    activeTab: "home",
+    quickFilter: "all",
+    archiveView: "concluded",
+    pendingWrites: false,
+    listViewMode: "cards",
     currentPage: 1,
     pageSize: 12,
     dashFilter: null,
@@ -1034,7 +1151,8 @@ Clique fora da imagem ou em Fechar para voltar.
     charts: {
       urgencia: null,
       category: null,
-      equipe: null
+      equipe: null,
+      status: null
     },
     detailOrderId: null,
     editingOrderId: null,
@@ -1077,8 +1195,8 @@ Clique fora da imagem ou em Fechar para voltar.
 
   function nowFormattedBR() {
     const now = new Date();
-    const datePart = now.toLocaleDateString("pt-PT");
-    const timePart = now.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const datePart = now.toLocaleDateString("pt-BR");
+    const timePart = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     return `${datePart}, ${timePart}`;
   }
 
@@ -1111,13 +1229,13 @@ Clique fora da imagem ou em Fechar para voltar.
   function formatDateBR(val) {
     const d = parseDateValue(val);
     if (!d) return "—";
-    return d.toLocaleDateString("pt-PT");
+    return d.toLocaleDateString("pt-BR");
   }
 
   function formatDateTimeBR(val) {
     const d = parseDateValue(val);
     if (!d) return "—";
-    return `${d.toLocaleDateString("pt-PT")} ${d.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}`;
+    return `${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
   }
 
   function getAgeDays(order) {
@@ -1161,7 +1279,7 @@ Clique fora da imagem ou em Fechar para voltar.
       if (d.createdAt || d.orderDate) {
         entries.push({
           date: d.createdAt ? formatDateTimeBR(d.createdAt) : formatDateBR(d.orderDate),
-          message: `Ordem registada (${d.origem || "OSM"}) com status ${String(d.status || "PENDENTE").toUpperCase()}`,
+          message: `Ordem registrada (${d.origem || "OSM"}) com status ${String(d.status || "PENDENTE").toUpperCase()}`,
           author: d.createdByEmail || ""
         });
       }
@@ -1204,6 +1322,8 @@ Clique fora da imagem ou em Fechar para voltar.
       fiscalizadaBy: d.fiscalizadaBy ?? "",
       photoBase64: d.photoBase64 ?? d.foto ?? d.photo ?? null,
       checklist: d.checklist ?? null,
+      deletedAt: d.deletedAt ?? null,
+      deletedBy: d.deletedBy ?? "",
       history: normalizeHistory(d.history, d),
       createdAt: d.createdAt ?? null,
       updatedAt: d.updatedAt ?? null
@@ -1281,19 +1401,19 @@ Clique fora da imagem ou em Fechar para voltar.
 
   window.handleAuthAction = async function () {
     if (!firebaseReady || !auth) {
-      showToast("Firebase não inicializado. Verifique a ligação ou o domínio.", "error");
+      showToast("Firebase não inicializado. Verifique a conexão ou o domínio.", "error");
       return;
     }
 
     if (authInProgress) return;
     authInProgress = true;
-    updateSyncBadge("⏳ A autenticar...", "syncing");
+    updateSyncBadge("⏳ Autenticando...", "syncing");
 
     try {
       if (state.user) {
         stopLiveLocationTracking(false);
         await auth.signOut();
-        showToast("Sessão encerrada.", "info");
+        showToast("Você saiu da conta.", "info");
         return;
       }
 
@@ -1301,7 +1421,7 @@ Clique fora da imagem ou em Fechar para voltar.
       provider.setCustomParameters({ prompt: "select_account" });
 
       await auth.signInWithPopup(provider);
-      showToast("Sessão iniciada com sucesso!", "success");
+      showToast("Login realizado com sucesso!", "success");
     } catch (err) {
       console.error("Erro de autenticação:", err);
       updateSyncBadge("⚠️ Erro Login", "error");
@@ -1329,7 +1449,7 @@ Clique fora da imagem ou em Fechar para voltar.
             <span>🔑</span> <span id="userAuthBtnText">Entrar com Google</span>
           </button>`;
       }
-      updateSyncBadge("🔒 A aguardar login", "syncing");
+      updateSyncBadge("🔒 A asalvar login", "syncing");
       return;
     }
 
@@ -1339,7 +1459,7 @@ Clique fora da imagem ou em Fechar para voltar.
       mobileNav.classList.add("flex");
     }
 
-    const displayName = state.user.displayName || state.user.email || "Utilizador";
+    const displayName = state.user.displayName || state.user.email || "Usuário";
     const firstName = displayName.split(" ")[0];
     const photoUrl = state.user.photoURL;
 
@@ -1352,7 +1472,7 @@ Clique fora da imagem ou em Fechar para voltar.
               : ""
           }
           <span class="text-xs font-bold text-slate-700 dark:text-slate-200 hidden lg:inline max-w-[140px] truncate">${escapeHtml(firstName)}</span>
-          <button type="button" onclick="window.handleAuthAction()" id="userAuthBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1.5" title="Terminar sessão">
+          <button type="button" onclick="window.handleAuthAction()" id="userAuthBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1.5" title="Sair">
             <span>🚪</span> <span class="hidden sm:inline">Sair</span>
           </button>
         </div>`;
@@ -1373,7 +1493,7 @@ Clique fora da imagem ou em Fechar para voltar.
     state.activeCollectionRef = legacyRef;
     if (!legacyRef) return;
 
-    updateSyncBadge("🔄 A sincronizar...", "syncing");
+    updateSyncBadge("🔄 Sincronizando...", "syncing");
 
     const legacyMap = new Map();
     const currentMap = new Map();
@@ -1383,13 +1503,17 @@ Clique fora da imagem ou em Fechar para voltar.
       state.orders = Array.from(merged.values());
 
       const activeIds = new Set(
-        state.orders.filter((o) => o.status !== "CONCLUÍDO").map((o) => o.id)
+        state.orders.filter((o) => !isTrashed(o) && o.status !== "CONCLUÍDO").map((o) => o.id)
       );
       for (const id of state.selectedIds) {
         if (!activeIds.has(id)) state.selectedIds.delete(id);
       }
 
-      updateSyncBadge("🟢 Ao Vivo", "online");
+      if (!navigator.onLine) updateSyncBadge("📴 Offline — alterações na fila", "error");
+      else if (state.pendingWrites) updateSyncBadge("⏳ Aguardando sincronizar", "syncing");
+      else updateSyncBadge("🟢 Ao vivo", "online");
+      const homeSync = document.getElementById("homeSyncText");
+      if (homeSync) homeSync.textContent = !navigator.onLine ? "Você está offline. Pode continuar trabalhando; as alterações entram na fila." : state.pendingWrites ? "Há alterações aguardando sincronização." : "Tudo sincronizado em tempo real.";
       refreshAllViews();
       if (state.detailOrderId && !document.getElementById("orderDetailModal")?.classList.contains("hidden")) {
         renderOrderDetailContent(state.detailOrderId);
@@ -1398,6 +1522,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
     const unsubLegacy = legacyRef.onSnapshot(
       (snapshot) => {
+        state.pendingWrites = Boolean(snapshot.metadata && snapshot.metadata.hasPendingWrites);
         legacyMap.clear();
         snapshot.docs.forEach((doc) => {
           legacyMap.set(doc.id, normalizeOrderDoc(doc, LEGACY_USER_DOC_ID));
@@ -1417,6 +1542,7 @@ Clique fora da imagem ou em Fechar para voltar.
       if (currentRef) {
         unsubCurrent = currentRef.onSnapshot(
           (snapshot) => {
+            state.pendingWrites = state.pendingWrites || Boolean(snapshot.metadata && snapshot.metadata.hasPendingWrites);
             currentMap.clear();
             snapshot.docs.forEach((doc) => {
               currentMap.set(doc.id, normalizeOrderDoc(doc, user.uid));
@@ -1441,7 +1567,7 @@ Clique fora da imagem ou em Fechar para voltar.
     }
     state.activeTab = tabName;
 
-    const tabs = ["map", "list", "dashboard", "new"];
+    const tabs = ["home", "map", "list", "dashboard", "new"];
     tabs.forEach((t) => {
       const content = document.getElementById(`tab-${t}`);
       if (content) content.classList.toggle("hidden", t !== tabName);
@@ -1458,18 +1584,12 @@ Clique fora da imagem ou em Fechar para voltar.
       }
 
       const mobBtn = document.getElementById(`mnav-${t}`);
-      if (mobBtn) {
-        if (t === tabName) {
-          mobBtn.className =
-            "py-1.5 px-3 text-amber-600 dark:text-amber-400 font-bold rounded-xl bg-slate-100 dark:bg-slate-900 text-center";
-        } else {
-          mobBtn.className =
-            "py-1.5 px-3 text-slate-600 dark:text-slate-400 rounded-xl text-center";
-        }
-      }
+      if (mobBtn) mobBtn.classList.toggle("eg-active", t === tabName);
     });
 
-    if (tabName === "map") {
+    if (tabName === "home") {
+      renderHome();
+    } else if (tabName === "map") {
       initMapIfNeeded();
       window.renderMap(false);
       window.ensureMapLocationOnOpen();
@@ -1495,8 +1615,10 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
   function refreshAllViews() {
-    const activeOrders = state.orders.filter((o) => o.status !== "CONCLUÍDO");
-    const archivedOrders = state.orders.filter((o) => o.status === "CONCLUÍDO");
+    const activeOrders = state.orders.filter((o) => !isTrashed(o) && o.status !== "CONCLUÍDO");
+    const archivedOrders = state.orders.filter((o) => !isTrashed(o) && o.status === "CONCLUÍDO");
+    const trashBadge = document.getElementById("trashCountBadge");
+    if (trashBadge) trashBadge.textContent = String(state.orders.filter(isTrashed).length);
 
     const navCount = document.getElementById("navDemandCount");
     if (navCount) navCount.textContent = String(activeOrders.length);
@@ -1506,6 +1628,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
     updateSelectedCountBadge();
 
+    if (state.activeTab === "home") renderHome();
     if (state.activeTab === "list") renderOrdersList();
     if (state.activeTab === "map") window.renderMap(false);
     if (state.activeTab === "dashboard") renderDashboard();
@@ -1554,7 +1677,7 @@ Clique fora da imagem ou em Fechar para voltar.
     }
   };
 
-  // EXCLUSÃO DEFINITIVA COM MENSAGEM DE CONFIRMAÇÃO
+  // LIXEIRA (SOFT-DELETE) COM CONFIRMAÇÃO
   window.requestPermanentDelete = function (orderId) {
     if (!orderId) return;
     const order = state.orders.find((o) => o.id === orderId);
@@ -1574,25 +1697,29 @@ Clique fora da imagem ou em Fechar para voltar.
   window.confirmPermanentDelete = async function () {
     const orderId = state.pendingDeleteOrderId;
     if (!orderId) return;
+    const order = state.orders.find((o) => o.id === orderId);
     const docRef = getDocRefForOrder(orderId);
     if (!docRef) return;
-
     const btn = document.getElementById("confirmPermanentDeleteBtn");
     if (btn) btn.disabled = true;
-
     try {
-      await docRef.delete();
+      const nextHistory = Array.isArray(order?.history) ? [...order.history] : [];
+      nextHistory.push({ date: nowFormattedBR(), message: "Ordem movida para a lixeira", author: state.user?.email || state.user?.uid || "" });
+      await docRef.update({
+        deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        deletedBy: state.user?.email || state.user?.uid || "",
+        history: nextHistory,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
       state.selectedIds.delete(orderId);
-      if (state.highlightedOrderId === orderId) {
-        state.highlightedOrderId = null;
-      }
+      if (state.highlightedOrderId === orderId) state.highlightedOrderId = null;
       updateSelectedCountBadge();
       window.closeConfirmDeleteModal();
       if (state.detailOrderId === orderId) window.closeOrderDetailModal();
       if (state.editingOrderId === orderId) window.closeEditOrderModal();
-      showToast("Ordem excluída definitivamente.", "success");
+      showToast("Ordem movida para a lixeira. Você pode restaurá-la quando quiser.", "success");
     } catch (err) {
-      showToast("Erro ao excluir ordem: " + err.message, "error");
+      showToast("Erro ao mover ordem para a lixeira: " + err.message, "error");
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -1630,14 +1757,14 @@ Clique fora da imagem ou em Fechar para voltar.
               (h) => `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
             <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-400">
-              <span>${escapeHtml(h.date || "Registo do sistema")}</span>
+              <span>${escapeHtml(h.date || "Registro do sistema")}</span>
               ${h.author ? `<span class="truncate max-w-[180px]">${escapeHtml(h.author)}</span>` : ""}
             </div>
             <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(h.message || "")}</div>
           </div>`
             )
             .join("")
-        : `<p class="text-xs text-slate-500">Sem registos no histórico desta ordem.</p>`;
+        : `<p class="text-xs text-slate-500">Sem registros no histórico desta ordem.</p>`;
 
     const photoTitle = `${order.osProject || order.id} — Foto da Vistoria`;
     const photoFileBase = `OS_${order.osProject || order.id}_vistoria`;
@@ -1680,7 +1807,7 @@ Clique fora da imagem ou em Fechar para voltar.
           <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.alimentador || "—")}</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Equipa Sugerida</div>
+          <div class="text-[10px] font-bold uppercase text-slate-400">Equipe Sugerida</div>
           <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.equipeSugerida || "Não definida")}</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
@@ -1723,7 +1850,7 @@ Clique fora da imagem ou em Fechar para voltar.
       <div class="space-y-2 text-xs">
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
           <div class="text-[10px] font-bold uppercase text-slate-400 mb-1">Descrição Detalhada</div>
-          <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(order.description || "Sem descrição registada.")}</p>
+          <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(order.description || "Sem descrição registrada.")}</p>
         </div>
 
         ${
@@ -1740,7 +1867,7 @@ Clique fora da imagem ou em Fechar para voltar.
         <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
           <span>🕒</span> Histórico da Ordem
         </h4>
-        <div class="space-y-2">${historyHtml}</div>
+        <div class="space-y-2 eg-timeline">${historyHtml}</div>
       </div>
     `;
 
@@ -1883,7 +2010,7 @@ Clique fora da imagem ou em Fechar para voltar.
       window.closeEditOrderModal();
       window.openOrderDetailModal(targetOrderId);
     } catch (err) {
-      showToast("Erro ao guardar edição: " + err.message, "error");
+      showToast("Erro ao salvar edição: " + err.message, "error");
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -2036,7 +2163,7 @@ Clique fora da imagem ou em Fechar para voltar.
     }
 
     state.liveLocation.active = true;
-    updateLiveLocationButtonUI(true, "A localizar...");
+    updateLiveLocationButtonUI(true, "Localizando...");
 
     if (state.liveLocation.watchId !== null) {
       navigator.geolocation.clearWatch(state.liveLocation.watchId);
@@ -2134,15 +2261,15 @@ Clique fora da imagem ou em Fechar para voltar.
     if (state.liveLocation.active && state.liveLocation.lastCoords) {
       const { lat, lng } = state.liveLocation.lastCoords;
       state.map.setView([lat, lng], Math.max(state.map.getZoom(), 16));
-      showToast("Mapa recentrado na sua localização ao vivo.", "info");
+      showToast("Mapa centralizado na sua localização ao vivo.", "info");
       return;
     }
 
     if (state.lastMapBounds.length > 0) {
       state.map.fitBounds(state.lastMapBounds, { padding: [35, 35], maxZoom: 16 });
-      showToast("Mapa recentrado nas ordens filtradas.", "info");
+      showToast("Mapa centralizado nas ordens filtradas.", "info");
     } else {
-      showToast("Nenhuma coordenada disponível para recentrar.", "warn");
+      showToast("Nenhuma coordenada disponível para centralizar.", "warn");
     }
   };
 
@@ -2207,6 +2334,7 @@ Clique fora da imagem ou em Fechar para voltar.
       }
     }, 180);
 
+    window.showMapOrderCard(order.id);
     showToast(`Ordem ${order.osProject || order.id} destacada no mapa.`, "success");
   };
 
@@ -2251,7 +2379,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const catFilter = document.getElementById("mapFilterCategory")?.value || "";
     const statusFilter = document.getElementById("mapFilterStatus")?.value || "";
 
-    const activeOrders = state.orders.filter((o) => o.status !== "CONCLUÍDO");
+    const activeOrders = state.orders.filter((o) => !isTrashed(o) && o.status !== "CONCLUÍDO");
     const filteredActive = activeOrders.filter((o) => {
       if (state.highlightedOrderId && o.id === state.highlightedOrderId) return true;
       if (catFilter && o.category !== catFilter) return false;
@@ -2348,6 +2476,7 @@ Clique fora da imagem ou em Fechar para voltar.
       `;
 
       marker.bindPopup(popupContent);
+      marker.on("click", () => window.showMapOrderCard(order.id));
       state.clusterGroup.addLayer(marker);
     });
 
@@ -2364,7 +2493,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const statusFilter = document.getElementById("mapFilterStatus")?.value || "";
 
     const unmapped = state.orders.filter((o) => {
-      if (o.status === "CONCLUÍDO") return false;
+      if (isTrashed(o) || o.status === "CONCLUÍDO") return false;
       if (catFilter && o.category !== catFilter) return false;
       if (statusFilter && o.status !== statusFilter) return false;
       return !hasValidCoords(o);
@@ -2404,9 +2533,10 @@ Clique fora da imagem ou em Fechar para voltar.
     const sort = document.getElementById("listSortOrder")?.value || "recent";
 
     const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || state.dashFilter?.value === "CONCLUÍDO";
+    const visibleOrders = state.orders.filter((o) => !isTrashed(o));
     let list = includeConcluded
-      ? [...state.orders]
-      : state.orders.filter((o) => o.status !== "CONCLUÍDO");
+      ? [...visibleOrders]
+      : visibleOrders.filter((o) => o.status !== "CONCLUÍDO");
 
     if (search) {
       list = list.filter((o) => {
@@ -2441,6 +2571,8 @@ Clique fora da imagem ou em Fechar para voltar.
         list = list.filter((o) => o.status === "PENDENTE");
       } else if (type === "fiscalizadas") {
         list = list.filter((o) => Boolean(o.fiscalizadaAt || (o.urgencia && o.urgencia !== "Não Avaliada") || o.fiscalizarObs));
+      } else if (type === "critical") {
+        list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
       } else if (type === "emergencias") {
         list = list.filter((o) => o.urgencia === "Emergência" || o.origem === "EMERGÊNCIA");
       } else if (type === "no_gps") {
@@ -2606,6 +2738,7 @@ Clique fora da imagem ou em Fechar para voltar.
   function renderOrdersList() {
     if (!state.user) return;
     renderActiveFilterChips();
+    updateQuickChips();
 
     const filtered = getFilteredOrders();
     const totalItems = filtered.length;
@@ -2659,7 +2792,7 @@ Clique fora da imagem ou em Fechar para voltar.
     if (infoEl) {
       const showStart = totalItems === 0 ? 0 : startIdx + 1;
       const showEnd = Math.min(totalItems, startIdx + pageItems.length);
-      infoEl.textContent = `A mostrar ${showStart}–${showEnd} de ${totalItems} (Pág. ${state.currentPage}/${totalPages})`;
+      infoEl.textContent = `Mostrando ${showStart}–${showEnd} de ${totalItems} (Pág. ${state.currentPage}/${totalPages})`;
     }
     if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
     if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
@@ -2679,7 +2812,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const age = getAgeDays(o);
 
     return `
-      <div class="bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 transition-all">
+      <div style="border-left-color:${urgencyStripeColor(o.urgencia)}" class="eg-card bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 transition-all">
         <div class="space-y-2">
           <div class="flex items-start justify-between gap-2">
             <label class="flex items-center gap-2 ${isConcluded ? "" : "cursor-pointer"}">
@@ -2695,14 +2828,14 @@ Clique fora da imagem ou em Fechar para voltar.
 
           <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
             <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(o.category || "OUTROS")}</span>
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">⏱️ ${age}d</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-black ${ageClass(age)}">⏱️ ${age}d</span>
             <span class="px-2 py-0.5 rounded-md border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
             ${renderGpsBadge(o)}
           </div>
 
           <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
             <div><b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")}</div>
-            <div><b>Equipa:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}</div>
+            <div><b>Equipe:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}</div>
             ${o.scheduledDate ? `<div class="text-indigo-600 dark:text-indigo-400 font-semibold"><b>Programado para:</b> ${formatDateBR(o.scheduledDate)}</div>` : ""}
             ${o.completionDate ? `<div class="text-emerald-600 dark:text-emerald-400 font-semibold"><b>Concluída em:</b> ${formatDateBR(o.completionDate)}</div>` : ""}
           </div>
@@ -2716,7 +2849,11 @@ Clique fora da imagem ou em Fechar para voltar.
               ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
               : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>`
           }
-          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Excluir ordem definitivamente" class="py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
+          <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="py-2 px-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-black text-xs transition-all">📍 Mapa</button>
+          <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs transition-all">🧭 Rota</button>
+          <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="px-3 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-black text-xs transition-all">📍 Mapa</button>
+          <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs transition-all">🧭 Rota</button>
+          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Mover ordem para a lixeira" class="py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
         </div>
       </div>`;
   }
@@ -2727,7 +2864,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const age = getAgeDays(o);
 
     return `
-      <div class="bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+      <div style="border-left-color:${urgencyStripeColor(o.urgencia)}" class="eg-card bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
         <div class="flex items-start sm:items-center gap-3 min-w-0">
           ${
             isConcluded
@@ -2740,11 +2877,11 @@ Clique fora da imagem ou em Fechar para voltar.
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(o.category || "OUTROS")}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
-              <span class="text-[11px] font-bold text-slate-500">⏱️ ${age}d</span>
+              <span class="text-[11px] font-black ${ageClass(age)}">⏱️ ${age}d</span>
               ${renderGpsBadge(o)}
             </div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              <b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")} • <b>Equipa:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}
+              <b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")} • <b>Equipe:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}
               ${o.description ? ` • <span>${escapeHtml(o.description)}</span>` : ""}
             </div>
           </div>
@@ -2756,7 +2893,7 @@ Clique fora da imagem ou em Fechar para voltar.
               ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
               : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>`
           }
-          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Excluir ordem definitivamente" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
+          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Mover ordem para a lixeira" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
         </div>
       </div>`;
   }
@@ -2794,34 +2931,57 @@ Clique fora da imagem ou em Fechar para voltar.
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  window.openArchivedModal = function () {
-    const archived = state.orders.filter((o) => o.status === "CONCLUÍDO");
+  window.openArchivedModal = function (view = "concluded") {
+    state.archiveView = view === "trash" ? "trash" : "concluded";
+    const isTrash = state.archiveView === "trash";
+    const items = state.orders.filter((o) => isTrash ? isTrashed(o) : (!isTrashed(o) && o.status === "CONCLUÍDO"));
     const listEl = document.getElementById("archivedModalList");
-
+    const titleEl = document.getElementById("archivedModalTitle");
+    if (titleEl) titleEl.textContent = isTrash ? "🗑️ Lixeira" : "📂 Arquivo de Ordens Concluídas";
+    document.getElementById("archiveTabConcluded")?.setAttribute("aria-pressed", String(!isTrash));
+    document.getElementById("archiveTabTrash")?.setAttribute("aria-pressed", String(isTrash));
     if (listEl) {
-      if (!archived.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Nenhuma ordem concluída arquivada no momento.</p>`;
+      if (!items.length) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">${isTrash ? "A lixeira está vazia." : "Nenhuma ordem concluída arquivada no momento."}</p>`;
       } else {
-        listEl.innerHTML = archived
-          .map(
-            (o) => `
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="text-xs">${renderOrderNumberButton(o)} <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">(${escapeHtml(o.category || "")})</span></div>
-              <div class="text-[11px] text-slate-500">Ponto: ${escapeHtml(o.pontoEletrico || "—")} • Alimentador: ${escapeHtml(o.alimentador || "—")} • Data: ${formatDateBR(o.orderDate)}</div>
-              ${o.fiscalizarObs ? `<div class="text-[11px] text-slate-600 dark:text-slate-300">Obs: ${escapeHtml(o.fiscalizarObs)}</div>` : ""}
+        listEl.innerHTML = items.map((o) => `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div>${renderOrderNumberButton(o)} <span class="text-xs font-bold text-amber-700 dark:text-amber-400">(${escapeHtml(o.category || "")})</span></div>
+              <div class="text-sm text-slate-500">Ponto: ${escapeHtml(o.pontoEletrico || "—")} • Alimentador: ${escapeHtml(o.alimentador || "—")} • Data: ${formatDateBR(o.orderDate)}</div>
+              ${isTrash ? `<div class="text-sm text-red-600 dark:text-red-400 font-semibold">Na lixeira desde ${formatDateTimeBR(o.deletedAt)}${o.deletedBy ? ` • por ${escapeHtml(o.deletedBy)}` : ""}</div>` : ""}
+              ${o.fiscalizarObs ? `<div class="text-sm text-slate-600 dark:text-slate-300">Obs: ${escapeHtml(o.fiscalizarObs)}</div>` : ""}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold">Reabrir</button>
-              <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Excluir ordem definitivamente" class="px-2.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold">🗑️</button>
+            <div class="flex items-center gap-2 shrink-0">
+              ${isTrash
+                ? `<button type="button" onclick='window.restoreOrder(${jsString(o.id)})' class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">↩️ Restaurar</button>`
+                : `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-black">Reabrir</button>
+                   <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Mover ordem para a lixeira" class="px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold">🗑️</button>`}
             </div>
-          </div>`
-          )
-          .join("");
+          </div>`).join("");
       }
     }
-
     document.getElementById("archivedModal")?.classList.remove("hidden");
+  };
+
+  window.restoreOrder = async function (orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    const docRef = getDocRefForOrder(orderId);
+    if (!docRef) return;
+    const nextHistory = Array.isArray(order?.history) ? [...order.history] : [];
+    nextHistory.push({ date: nowFormattedBR(), message: "Ordem restaurada da lixeira", author: state.user?.email || state.user?.uid || "" });
+    try {
+      await docRef.update({
+        deletedAt: firebase.firestore.FieldValue.delete(),
+        deletedBy: firebase.firestore.FieldValue.delete(),
+        history: nextHistory,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast("Ordem restaurada.", "success");
+      setTimeout(() => window.openArchivedModal("trash"), 350);
+    } catch (err) {
+      showToast("Erro ao restaurar ordem: " + err.message, "error");
+    }
   };
 
   window.closeArchivedModal = function () {
@@ -2850,7 +3010,7 @@ Clique fora da imagem ou em Fechar para voltar.
       showToast("Ordem reaberta como PENDENTE.", "success");
       const archivedModal = document.getElementById("archivedModal");
       if (archivedModal && !archivedModal.classList.contains("hidden")) {
-        window.openArchivedModal();
+        window.openArchivedModal(state.archiveView);
       }
     } catch (err) {
       showToast("Erro ao reabrir ordem: " + err.message, "error");
@@ -2861,7 +3021,7 @@ Clique fora da imagem ou em Fechar para voltar.
   function renderDashboard() {
     if (!state.user || typeof Chart === "undefined") return;
 
-    const allOrders = state.orders;
+    const allOrders = state.orders.filter((o) => !isTrashed(o));
     const active = allOrders.filter((o) => o.status !== "CONCLUÍDO");
     const concluded = allOrders.filter((o) => o.status === "CONCLUÍDO");
     const pending = active.filter((o) => o.status === "PENDENTE");
@@ -3051,12 +3211,13 @@ Clique fora da imagem ou em Fechar para voltar.
       if (!topFeeders.length) {
         feedersEl.innerHTML = `<p class="text-xs text-slate-500">Nenhuma ordem ativa.</p>`;
       } else {
+        const maxFeeder = Math.max(1, ...topFeeders.map(([, c]) => c));
         feedersEl.innerHTML = topFeeders
           .map(
             ([feeder, count]) => `
-            <button type="button" onclick='window.filterByDashboard("alimentador", ${jsString(feeder)}, ${jsString("Alimentador: " + feeder)})' class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-slate-200/70 dark:border-slate-800 text-xs transition-all">
-              <span class="font-bold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(feeder)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-300">${count}</span>
+            <button type="button" onclick='window.filterByDashboard("alimentador", ${jsString(feeder)}, ${jsString("Alimentador: " + feeder)})' class="w-full text-left px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-slate-200/70 dark:border-slate-800 text-xs transition-all">
+              <span class="flex items-center justify-between gap-2"><span class="font-bold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(feeder)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-300">${count}</span></span>
+              <span class="block h-2.5 mt-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full rounded-full bg-amber-500" style="width:${Math.round((count / maxFeeder) * 100)}%"></span></span>
             </button>`
           )
           .join("");
@@ -3150,6 +3311,24 @@ Clique fora da imagem ou em Fechar para voltar.
       if (!urgLabels.includes(k)) urgLabels.push(k);
     });
 
+    const statusLabels = ["Pendente", "Programado", "Parcial", "Concluído"];
+    const statusValues = [pending.length, programmed.length, partial.length, concluded.length];
+    const statusKeys = ["PENDENTE", "PROGRAMADO", "PARCIAL", "CONCLUÍDO"];
+    makeOrUpdateChart("status", "statusChart", {
+      type: "doughnut",
+      data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: ["#f43f5e", "#6366f1", "#f59e0b", "#10b981"], borderWidth: 3 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: "58%",
+        plugins: { legend: { position: "bottom", labels: { color: textColor, font: { size: 13, weight: "bold" }, padding: 16 } } },
+        onClick: (_e, elements) => {
+          if (!elements.length) return;
+          const key = statusKeys[elements[0].index];
+          if (key === "CONCLUÍDO") window.openArchivedModal("concluded");
+          else window.filterByDashboard("status", key, `Status: ${key}`);
+        }
+      }
+    });
+
     makeOrUpdateChart("urgencia", "urgenciaChart", {
       type: "bar",
       data: {
@@ -3209,7 +3388,7 @@ Clique fora da imagem ou em Fechar para voltar.
         onClick: (_e, elements) => {
           if (!elements.length) return;
           const lbl = eqLabels[elements[0].index];
-          window.filterByDashboard("equipe", lbl, `Equipa: ${lbl}`);
+          window.filterByDashboard("equipe", lbl, `Equipe: ${lbl}`);
         }
       }
     });
@@ -3255,7 +3434,7 @@ Clique fora da imagem ou em Fechar para voltar.
       showToast("Geolocalização não suportada neste navegador.", "error");
       return;
     }
-    showToast("A obter localização GPS...", "info");
+    showToast("Obtendo localização GPS...", "info");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const latEl = document.getElementById("lat");
@@ -3274,7 +3453,7 @@ Clique fora da imagem ou em Fechar para voltar.
   window.handleCreateOrder = async function (event) {
     event.preventDefault();
     if (!state.user || !state.activeCollectionRef) {
-      showToast("Inicie sessão para registar uma ordem.", "warn");
+      showToast("Faça login para registrar uma ordem.", "warn");
       return;
     }
 
@@ -3355,10 +3534,10 @@ Clique fora da imagem ou em Fechar para voltar.
       event.target.reset();
       document.getElementById("orderDate").value = new Date().toISOString().split("T")[0];
       window.toggleCreateScheduledFields();
-      showToast("Ordem de serviço registada com sucesso!", "success");
+      showToast("Ordem de serviço registrada com sucesso!", "success");
       window.switchTab("list");
     } catch (err) {
-      showToast("Erro ao guardar ordem: " + err.message, "error");
+      showToast("Erro ao salvar ordem: " + err.message, "error");
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -3440,7 +3619,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const statusDiv = document.getElementById("photoCompressStatus");
     const preview = document.getElementById("fiscalizarPhotoPreview");
     if (statusDiv) {
-      statusDiv.textContent = "⌛ A processar e otimizar imagem...";
+      statusDiv.textContent = "⌛ Processando e otimizando imagem...";
       statusDiv.classList.remove("hidden");
     }
 
@@ -3537,7 +3716,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const nextHistory = Array.isArray(order.history) ? [...order.history] : [];
     nextHistory.push({
       date: nowFormattedBR(),
-      message: `Fiscalização registada — Status: ${newStatus}, Urgência: ${urgencia}${fiscalizarObs ? ` • Obs: ${fiscalizarObs}` : ""}`,
+      message: `Fiscalização registrada — Status: ${newStatus}, Urgência: ${urgencia}${fiscalizarObs ? ` • Obs: ${fiscalizarObs}` : ""}`,
       author: state.user?.email || state.user?.uid || ""
     });
 
@@ -3573,7 +3752,7 @@ Clique fora da imagem ou em Fechar para voltar.
       window.closeFiscalizarModal();
       window.openOrderDetailModal(targetOrderId);
     } catch (err) {
-      showToast("Erro ao guardar vistoria: " + err.message, "error");
+      showToast("Erro ao salvar vistoria: " + err.message, "error");
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -3583,7 +3762,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const file = event.target.files?.[0];
     if (!file) return;
     if (typeof XLSX === "undefined" || !state.activeCollectionRef || !db) {
-      showToast("Biblioteca de folhas de cálculo ou ligação indisponível.", "error");
+      showToast("Biblioteca de folhas de cálculo ou conexão indisponível.", "error");
       return;
     }
 
@@ -3596,7 +3775,7 @@ Clique fora da imagem ou em Fechar para voltar.
         const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
 
         if (!rows.length) {
-          showToast("A folha de cálculo está vazia.", "warn");
+          showToast("A planilha está vazia.", "warn");
           return;
         }
 
@@ -3631,7 +3810,7 @@ Clique fora da imagem ou em Fechar para voltar.
             osProject: finalOs,
             origem: pick(row, ["origem"]) || "OSM",
             category: (pick(row, ["categoria", "category"]) || "OUTROS").toUpperCase(),
-            equipeSugerida: pick(row, ["equipa", "equipe", "equipe sugerida"]) || "Não definida",
+            equipeSugerida: pick(row, ["equipe", "equipe", "equipe sugerida"]) || "Não definida",
             alimentador: pick(row, ["alimentador", "circuito", "sub"]),
             pontoEletrico,
             orderDate: pick(row, ["data", "data da ordem"]) || new Date().toISOString().split("T")[0],
@@ -3643,7 +3822,7 @@ Clique fora da imagem ou em Fechar para voltar.
             history: [
               {
                 date: nowFormattedBR(),
-                message: `Ordem importada via folha de cálculo (${file.name})`,
+                message: `Ordem importada via planilha (${file.name})`,
                 author: state.user?.email || state.user?.uid || ""
               }
             ],
@@ -3663,7 +3842,7 @@ Clique fora da imagem ou em Fechar para voltar.
         showToast(`${importedCount} ordem(ns) importada(s) com sucesso!`, "success");
         window.switchTab("list");
       } catch (err) {
-        showToast("Erro ao importar folha de cálculo: " + err.message, "error");
+        showToast("Erro ao importar planilha: " + err.message, "error");
       } finally {
         event.target.value = "";
       }
@@ -3683,7 +3862,7 @@ Clique fora da imagem ou em Fechar para voltar.
       "Categoria": o.category || "",
       "Status": o.status || "",
       "Urgência": o.urgencia || "Não Avaliada",
-      "Equipa Sugerida": o.equipeSugerida || "Não definida",
+      "Equipe Sugerida": o.equipeSugerida || "Não definida",
       "Alimentador": o.alimentador || "",
       "Ponto Elétrico": o.pontoEletrico || "",
       "Data da Ordem": formatDateBR(o.orderDate),
@@ -3708,9 +3887,218 @@ Clique fora da imagem ou em Fechar para voltar.
     showToast("Folha de cálculo Excel exportada!", "success");
   };
 
+
+  // ===== Repaginada: início, filtros rápidos, voltar, offline =====
+  function isTrashed(order) { return Boolean(order && order.deletedAt); }
+  function urgencyStripeColor(u) {
+    return u === "Emergência" ? "#dc2626" : u === "Alta" ? "#f97316" : u === "Média" ? "#f59e0b" : u === "Baixa" ? "#0ea5e9" : "#94a3b8";
+  }
+  function ageClass(age) { return age >= 30 ? "eg-age-risk" : age >= 14 ? "eg-age-warn" : "eg-age-ok"; }
+  function priorityScore(o) {
+    const w = { "Emergência": 1000, "Alta": 700, "Média": 400, "Baixa": 150, "Não Avaliada": 250 };
+    return (w[o.urgencia] ?? 250) + getAgeDays(o) * 4 + (o.origem === "EMERGÊNCIA" ? 300 : 0);
+  }
+  function renderHome() {
+    if (!state.user) return;
+    const visible = state.orders.filter((o) => !isTrashed(o));
+    const active = visible.filter((o) => o.status !== "CONCLUÍDO");
+    const critical = active.filter((o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA");
+    const today = toInputDateValue(new Date());
+    const scheduledToday = active.filter((o) => o.status === "PROGRAMADO" && toInputDateValue(o.scheduledDate) === today);
+    const avgAge = active.length ? Math.round(active.reduce((sum, o) => sum + getAgeDays(o), 0) / active.length) : 0;
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+    const firstName = String(state.user.displayName || state.user.email || "").split(/[\s@]/)[0];
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+    set("homeGreeting", firstName ? `${greeting}, ${firstName}` : greeting);
+    set("homeActive", active.length); set("homeCritical", critical.length);
+    set("homeToday", scheduledToday.length); set("homeAge", `${avgAge}d`);
+    const queue = document.getElementById("homeQueue");
+    if (!queue) return;
+    const top = active.slice().sort((a, b) => priorityScore(b) - priorityScore(a)).slice(0, 5);
+    queue.innerHTML = top.length ? top.map((o) => `
+      <article style="border-left-color:${urgencyStripeColor(o.urgencia)}" class="eg-card border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-base">${renderOrderNumberButton(o)}</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-black border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-black border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
+          <span class="font-black ${ageClass(getAgeDays(o))}">⏱️ ${getAgeDays(o)}d</span>
+        </div>
+        <p class="text-sm text-slate-500 mt-1">${escapeHtml(o.category || "OUTROS")} • Ponto ${escapeHtml(o.pontoEletrico || "—")} • ${escapeHtml(o.alimentador || "Sem alimentador")}</p>
+        ${o.description ? `<p class="text-sm mt-1 line-clamp-2">${escapeHtml(o.description)}</p>` : ""}
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="py-3 rounded-xl bg-amber-500 text-slate-950 font-black">🔍 Fiscalizar</button>
+          <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="py-3 rounded-xl bg-emerald-600 text-white font-black">🧭 Rota</button>
+          <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="py-3 rounded-xl bg-sky-600 text-white font-black">📍 Mapa</button>
+        </div>
+      </article>`).join("")
+      : `<p class="text-center text-slate-500 py-8">Nenhuma ordem ativa. Bom trabalho! 🎉</p>`;
+  }
+  function updateQuickChips() {
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.quick === state.quickFilter));
+    });
+  }
+  window.setQuickFilter = function (kind) {
+    state.quickFilter = kind;
+    const statusSel = document.getElementById("listFilterStatus");
+    if (kind === "all") { state.dashFilter = null; if (statusSel) statusSel.value = ""; }
+    else if (kind === "pending") { state.dashFilter = { type: "pendentes", label: "Pendentes" }; if (statusSel) statusSel.value = "PENDENTE"; }
+    else if (kind === "programmed") { state.dashFilter = { type: "status", value: "PROGRAMADO", label: "Programadas" }; if (statusSel) statusSel.value = "PROGRAMADO"; }
+    else if (kind === "critical") { state.dashFilter = { type: "critical", label: "Críticas" }; if (statusSel) statusSel.value = ""; }
+    else if (kind === "no_gps") { state.dashFilter = { type: "no_gps", label: "Sem GPS" }; if (statusSel) statusSel.value = ""; }
+    else if (kind === "no_photo") { state.dashFilter = { type: "no_photo", label: "Sem foto" }; if (statusSel) statusSel.value = ""; }
+    state.currentPage = 1;
+    updateQuickChips();
+    if (state.activeTab === "list") renderOrdersList();
+  };
+  window.routeToOrder = function (orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order || !hasValidCoords(order)) { showToast("Esta ordem ainda não tem coordenadas GPS para traçar rota.", "warn"); return; }
+    const destination = encodeURIComponent(`${Number(order.lat)},${Number(order.lng)}`);
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`, "_blank", "noopener,noreferrer");
+  };
+  window.showMapOrderCard = function (orderId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    const card = document.getElementById("mapOrderCard");
+    if (!order || !card) return;
+    card.className = "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl p-4";
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0"><div class="text-base">${renderOrderNumberButton(order)}</div>
+        <p class="text-sm text-slate-500 truncate">${escapeHtml(order.category || "OUTROS")} • Ponto ${escapeHtml(order.pontoEletrico || "—")} • ${escapeHtml(order.alimentador || "Sem alimentador")}</p></div>
+        <button type="button" aria-label="Fechar card da ordem" onclick="document.getElementById('mapOrderCard').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-black">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-2"><span class="px-2.5 py-1 rounded-full text-xs font-black border ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status)}</span><span class="px-2.5 py-1 rounded-full text-xs font-black border ${getUrgencyBadgeClass(order.urgencia)}">${escapeHtml(order.urgencia || "Não Avaliada")}</span><span class="font-black ${ageClass(getAgeDays(order))}">⏱️ ${getAgeDays(order)}d</span></div>
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <button type="button" onclick='window.openFiscalizarModal(${jsString(order.id)})' class="py-3 rounded-xl bg-amber-500 text-slate-950 font-black">Fiscalizar</button>
+        <button type="button" onclick='window.routeToOrder(${jsString(order.id)})' class="py-3 rounded-xl bg-emerald-600 text-white font-black">Rota</button>
+        <button type="button" onclick='window.openOrderDetailModal(${jsString(order.id)})' class="py-3 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black">Detalhes</button>
+      </div>`;
+  };
+
+  // Fiscalizar: cartões grandes sincronizados com os selects originais
+  function buildChoiceCards(selectId, containerId) {
+    const select = document.getElementById(selectId);
+    const box = document.getElementById(containerId);
+    if (!select || !box) return;
+    box.innerHTML = Array.from(select.options).map((opt) => `
+      <button type="button" class="eg-choice" data-choice-for="${selectId}" data-value="${escapeHtml(opt.value)}" aria-pressed="${String(select.value === opt.value)}">${escapeHtml(opt.textContent)}</button>`).join("");
+    box.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+      select.value = btn.dataset.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      syncChoiceCards(selectId, containerId);
+    }));
+  }
+  function syncChoiceCards(selectId, containerId) {
+    const select = document.getElementById(selectId);
+    document.querySelectorAll(`#${containerId} button`).forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(Boolean(select) && btn.dataset.value === select.value));
+    });
+  }
+  function syncFiscalizarChoices() {
+    buildChoiceCards("fiscalizarStatusSelect", "fiscalizarStatusChoices");
+    buildChoiceCards("fiscalizarUrgenciaSelect", "fiscalizarUrgenciaChoices");
+  }
+
+  // Voltar do Android: fecha card/modal do topo; sem card, volta ao Início
+  const egOriginalSwitchTab = window.switchTab;
+  const egModalStack = [];
+  let egExpectedPops = 0;
+  let egPendingBackTimer = null;
+  const egModalPairs = [
+    ["orderDetailModal", "openOrderDetailModal", "closeOrderDetailModal"],
+    ["editOrderModal", "openEditOrderModal", "closeEditOrderModal"],
+    ["archivedModal", "openArchivedModal", "closeArchivedModal"],
+    ["unmappedModal", "openUnmappedModal", "closeUnmappedModal"],
+    ["fiscalizarModal", "openFiscalizarModal", "closeFiscalizarModal"],
+    ["confirmDeleteModal", "requestPermanentDelete", "closeConfirmDeleteModal"],
+    ["photoLightboxModal", "openPhotoLightbox", "closePhotoLightbox"]
+  ];
+  const egOriginalClosers = {};
+  function egScheduleBacks() {
+    if (egPendingBackTimer) clearTimeout(egPendingBackTimer);
+    egPendingBackTimer = setTimeout(() => {
+      egPendingBackTimer = null;
+      if (egExpectedPops > 0) { egExpectedPops -= 1; history.back(); }
+    }, 90);
+  }
+  function egModalOpened(id) {
+    if (egModalStack.includes(id)) return;
+    if (egExpectedPops > 0 && egModalStack.length) {
+      // Troca de card (ex.: ficha -> fiscalizar): reaproveita a entrada do histórico.
+      if (egPendingBackTimer) clearTimeout(egPendingBackTimer);
+      egPendingBackTimer = null;
+      egExpectedPops -= 1;
+      egModalStack[egModalStack.length - 1] = id;
+      history.replaceState({ egModal: id }, "");
+      return;
+    }
+    egModalStack.push(id);
+    history.pushState({ egModal: id }, "");
+  }
+  function egModalClosed(id) {
+    const idx = egModalStack.indexOf(id);
+    if (idx < 0) return;
+    egModalStack.splice(idx, 1);
+    egExpectedPops += 1;
+    egScheduleBacks();
+  }
+  egModalPairs.forEach(([id, openName, closeName]) => {
+    const originalOpen = window[openName];
+    const originalClose = window[closeName];
+    if (typeof originalOpen !== "function" || typeof originalClose !== "function") return;
+    egOriginalClosers[id] = originalClose;
+    window[openName] = function (...args) {
+      const result = originalOpen.apply(this, args);
+      if (!document.getElementById(id)?.classList.contains("hidden")) egModalOpened(id);
+      if (id === "fiscalizarModal") syncFiscalizarChoices();
+      return result;
+    };
+    window[closeName] = function (...args) {
+      const wasOpen = !document.getElementById(id)?.classList.contains("hidden");
+      const result = originalClose.apply(this, args);
+      if (wasOpen) egModalClosed(id);
+      return result;
+    };
+  });
+  window.switchTab = function (tabName) {
+    const previous = state.activeTab;
+    egOriginalSwitchTab(tabName);
+    if (!state.user || previous === tabName) return;
+    if (tabName === "home") history.replaceState({ egTab: "home" }, "");
+    else history.pushState({ egTab: tabName }, "");
+  };
+  try { history.replaceState({ egTab: "home" }, ""); } catch (e) {}
+  window.addEventListener("popstate", () => {
+    if (egExpectedPops > 0) {
+      egExpectedPops -= 1;
+      if (egExpectedPops > 0) egScheduleBacks();
+      return;
+    }
+    if (egModalStack.length) {
+      const top = egModalStack.pop();
+      if (egOriginalClosers[top]) egOriginalClosers[top]();
+      return;
+    }
+    if (state.user && state.activeTab !== "home") egOriginalSwitchTab("home");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !egModalStack.length) return;
+    const top = egModalStack[egModalStack.length - 1];
+    const pair = egModalPairs.find(([id]) => id === top);
+    if (pair && typeof window[pair[2]] === "function") window[pair[2]]();
+  });
+  window.addEventListener("offline", () => updateSyncBadge("📴 Offline — alterações na fila", "error"));
+  window.addEventListener("online", () => updateSyncBadge(state.pendingWrites ? "⏳ Aguardando sincronizar" : "🟢 Ao vivo", state.pendingWrites ? "syncing" : "online"));
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("Service worker não registrado:", err)));
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    syncFiscalizarChoices();
     const savedTheme = localStorage.getItem("eletrogestao_theme");
-    const prefersDark = savedTheme ? savedTheme === "dark" : true;
+    const prefersDark = savedTheme ? savedTheme === "dark" : false;
     applyTheme(prefersDark);
 
     document.addEventListener("keydown", (e) => {

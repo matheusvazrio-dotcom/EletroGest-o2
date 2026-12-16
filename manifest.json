@@ -1,16 +1,20 @@
 {
-  "name": "EletroGestão",
-  "short_name": "EletroGestão",
-  "start_url": "./index.html",
+  "background_color": "#f6f7f9",
+  "description": "Ordens de manutenção elétrica em campo, com mapa, fiscalização e funcionamento offline.",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#f59e0b",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/1043/1043444.png",
+      "purpose": "any maskable",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "https://cdn-icons-png.flaticon.com/512/1043/1043444.png",
+      "type": "image/png"
     }
-  ]
+  ],
+  "lang": "pt-BR",
+  "name": "EletroGestão",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "EletroGestão",
+  "start_url": "./index.html",
+  "theme_color": "#f59e0b"
 }
