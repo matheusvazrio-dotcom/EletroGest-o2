@@ -1,5 +1,5 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v4";
+const CACHE = "eletrogestao-v5";
 const APP_SHELL = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {

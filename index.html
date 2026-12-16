@@ -284,6 +284,120 @@ img,canvas,svg{max-width:100%}
   .eg-card-actions{grid-template-columns:1.3fr 1fr 1fr auto}
   .eg-card-actions button{font-size:.88rem;padding:.6rem .35rem}
 }
+
+/* ===== eg-fidelity-v5: mesmo nível do protótipo aprovado ===== */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.eg2-card{position:relative;background:#fff;border:1px solid #e8ebf0;border-radius:1.6rem;padding:1.15rem 1.15rem 1.15rem 1.35rem;box-shadow:0 6px 22px rgba(15,23,42,.06);overflow:hidden;text-align:left;width:100%}
+.dark .eg2-card{background:#0f172a;border-color:#1e293b}
+.eg2-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--eg2-stripe,#94a3b8)}
+.eg2-head{display:flex;align-items:flex-start;gap:.8rem}
+.eg2-caticon{flex:0 0 auto;width:56px;height:56px;border-radius:1rem;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center}
+.dark .eg2-caticon{background:#451a03;color:#fbbf24}
+.eg2-caticon svg{width:30px;height:30px}
+.eg2-os{font-size:.95rem;font-weight:800;color:#64748b;letter-spacing:.02em;line-height:1.15}
+.eg2-os button{font-size:.95rem!important;color:#64748b!important;min-height:0;padding:0}
+.eg2-cat{font-size:1.05rem;font-weight:900;color:#111827;text-transform:uppercase;line-height:1.2}
+.dark .eg2-cat{color:#f8fafc}
+.eg2-age{margin-left:auto;flex:0 0 auto;background:#ffe4e6;color:#e11d48;font-weight:900;font-size:1rem;padding:.45rem .85rem;border-radius:999px;white-space:nowrap}
+.eg2-age.eg2-age-ok{background:#d1fae5;color:#047857}.eg2-age.eg2-age-warn{background:#fef3c7;color:#b45309}
+.eg2-title{font-size:1.45rem;line-height:1.22;font-weight:900;color:#111827;margin:.85rem 0 .45rem;letter-spacing:-.01em}
+.dark .eg2-title{color:#f8fafc}
+.eg2-loc{display:flex;align-items:center;gap:.4rem;color:#475569;font-size:1.02rem;font-weight:600}
+.dark .eg2-loc{color:#cbd5e1}
+.eg2-loc svg{width:20px;height:20px;flex:0 0 auto;color:#64748b}
+.eg2-badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
+.eg2-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.5rem .9rem;border-radius:999px;font-size:.92rem;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.eg2-b-feeder{background:#111827;color:#fbbf24}
+.eg2-b-pendente{background:#ffe4e6;color:#e11d48}.eg2-b-programado{background:#dbeafe;color:#1d4ed8}
+.eg2-b-parcial{background:#ede9fe;color:#6d28d9}.eg2-b-concluido{background:#d1fae5;color:#047857}
+.eg2-b-emergencia{background:#dc2626;color:#fff}.eg2-b-alta{background:#ffedd5;color:#c2410c}
+.eg2-b-media{background:#fef3c7;color:#b45309}.eg2-b-baixa{background:#e0f2fe;color:#0369a1}
+.eg2-b-na{background:#e2e8f0;color:#475569}.eg2-b-team{background:#f1f5f9;color:#334155}
+.dark .eg2-b-team{background:#1e293b;color:#e2e8f0}
+.eg2-b-nophoto{background:#fff;color:#64748b;border:2px dashed #cbd5e1}
+.dark .eg2-b-nophoto{background:transparent}
+.eg2-b-today{background:#f59e0b;color:#111827}
+.eg2-b-gps{background:#d1fae5;color:#047857}.eg2-b-nogps{background:#fef3c7;color:#b45309}
+.eg2-check{display:flex;flex-wrap:wrap;gap:1.1rem;margin-top:.9rem;font-size:1.02rem;font-weight:800;color:#334155}
+.dark .eg2-check{color:#e2e8f0}
+.eg2-check span{display:inline-flex;align-items:center;gap:.4rem}
+.eg2-check i{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.85rem;font-weight:900;color:#fff;background:#059669}
+.eg2-check .off{color:#94a3b8}.eg2-check .off i{background:#e2e8f0;color:#94a3b8}
+.eg2-actions{display:grid;grid-template-columns:1fr 64px 64px;gap:.65rem;margin-top:1rem}
+.eg2-actions.has-trash{grid-template-columns:1fr 64px 64px 52px}
+.eg2-btn-fisc{min-height:60px;border-radius:1.1rem;background:#f59e0b;color:#111827;font-size:1.12rem;font-weight:900;display:flex;align-items:center;justify-content:center;gap:.55rem;box-shadow:0 8px 20px rgba(245,158,11,.35)}
+.eg2-btn-fisc svg{width:24px;height:24px}
+.eg2-btn-icon{min-height:60px;border-radius:1.1rem;background:#f1f5f9;color:#334155;display:flex;align-items:center;justify-content:center}
+.dark .eg2-btn-icon{background:#1e293b;color:#e2e8f0}
+.eg2-btn-icon svg{width:26px;height:26px}
+.eg2-btn-trash{min-height:60px;border-radius:1.1rem;background:#fff1f2;color:#e11d48;display:flex;align-items:center;justify-content:center}
+.eg2-btn-trash svg{width:22px;height:22px}
+.eg2-select{position:absolute;top:1rem;right:1rem;width:26px;height:26px;accent-color:#f59e0b;z-index:2}
+.eg2-card.has-select .eg2-age{margin-right:2rem}
+.eg2-meta{margin-top:.6rem;color:#64748b;font-size:.95rem;font-weight:600}
+#homeQueue .eg2-card,#ordersListCards .eg2-card,#ordersListRowContainer .eg2-card{margin-bottom:0}
+#ordersListRowContainer{display:flex;flex-direction:column;gap:1rem}
+#priorityWatchlistContainer{display:flex;flex-direction:column;gap:1rem;border:0}
+#priorityWatchlistContainer>div{border:0!important}
+/* Mapa protótipo */
+.eg2-mapwrap{position:relative}
+.eg2-mapchips{position:absolute;top:.8rem;left:.8rem;right:.8rem;z-index:650;display:flex;gap:.55rem;overflow-x:auto;padding-bottom:.2rem;scrollbar-width:none}
+.eg2-mapchips::-webkit-scrollbar{display:none}
+.eg2-mapchip{flex:0 0 auto;min-height:54px;padding:.7rem 1.15rem;border-radius:999px;background:#fff;color:#111827;font-size:1.05rem;font-weight:900;box-shadow:0 6px 18px rgba(15,23,42,.18);display:inline-flex;gap:.45rem;align-items:center}
+.eg2-mapchip b{color:#b45309}
+.eg2-mapchip[aria-pressed="true"]{background:#111827;color:#fff}
+.eg2-mapchip[aria-pressed="true"] b{color:#fbbf24}
+.eg2-legend{position:absolute;left:.8rem;top:4.6rem;z-index:650;background:rgba(255,255,255,.96);border-radius:1.1rem;padding:.8rem 1rem;box-shadow:0 6px 18px rgba(15,23,42,.16);font-weight:800;color:#111827;font-size:.98rem;display:flex;flex-direction:column;gap:.4rem}
+.eg2-legend span{display:flex;align-items:center;gap:.55rem}
+.eg2-legend i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.eg2-pin{width:40px;height:40px;position:relative;filter:drop-shadow(0 4px 6px rgba(15,23,42,.35))}
+.eg2-pin svg{width:40px;height:40px}
+#mapOrderCard{left:.8rem;right:.8rem;bottom:.8rem;z-index:660;max-height:62%;overflow-y:auto;border-radius:1.6rem}
+#mapOrderCard .eg2-card{box-shadow:0 14px 34px rgba(15,23,42,.25)}
+.leaflet-popup{display:none!important}
+/* Nova ordem bottom sheet */
+.eg2-catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:.5rem 0 1rem}
+.eg2-catbtn{min-height:104px;border:2px solid #e2e8f0;border-radius:1.25rem;background:#fff;color:#111827;font-weight:900;font-size:.95rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.7rem .3rem;text-transform:uppercase;word-break:break-word}
+.dark .eg2-catbtn{background:#020617;color:#f8fafc;border-color:#334155}
+.eg2-catbtn svg{width:34px;height:34px;color:#b45309}
+.eg2-catbtn[aria-pressed="true"]{border-color:#f59e0b;background:#fffbeb;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+.dark .eg2-catbtn[aria-pressed="true"]{background:#451a03}
+@media (max-width:1024px){
+  #tab-new>div:last-child{border-radius:1.8rem 1.8rem 0 0!important;position:relative;padding-top:2rem!important}
+  #tab-new>div:last-child:before{content:"";position:absolute;top:.7rem;left:50%;transform:translateX(-50%);width:56px;height:6px;border-radius:999px;background:#cbd5e1}
+  #tab-new h2{font-size:1.6rem!important;color:#111827!important}
+  .dark #tab-new h2{color:#f8fafc!important}
+  #tab-new label[for]{font-size:1.08rem!important;text-transform:none!important;color:#111827!important}
+  .dark #tab-new label[for]{color:#f8fafc!important}
+  .eg2-newfooter{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:1fr 1.6fr;gap:.7rem;background:rgba(255,255,255,.96);padding:.7rem 0}
+  .dark .eg2-newfooter{background:rgba(2,6,23,.96)}
+  #submitCreateBtn{position:static!important}
+  .eg2-cancelbtn{min-height:60px;border-radius:1.15rem;background:#f1f5f9;color:#111827;font-size:1.05rem;font-weight:900}
+  .dark .eg2-cancelbtn{background:#1e293b;color:#f8fafc}
+}
+/* Dashboard protótipo */
+.eg2-dashgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (max-width:640px){.eg2-dashgrid{grid-template-columns:1fr}}
+.eg2-status-legend{display:flex;flex-direction:column;gap:.9rem}
+.eg2-status-legend button{display:flex;align-items:center;gap:.7rem;font-size:1.12rem;font-weight:800;color:#111827;text-align:left;min-height:48px}
+.dark .eg2-status-legend button{color:#f8fafc}
+.eg2-status-legend i{width:22px;height:22px;border-radius:.45rem;flex:0 0 auto}
+.eg2-status-legend b{margin-left:auto;font-size:1.25rem}
+.eg2-feeder{display:grid;grid-template-columns:86px 1fr 34px;align-items:center;gap:.8rem;width:100%;text-align:left;min-height:52px}
+.eg2-feeder .nm{font-weight:900;font-size:1.05rem;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dark .eg2-feeder .nm{color:#f8fafc}
+.eg2-feeder .bar{height:26px;border-radius:999px;background:#eef1f5;overflow:hidden}
+.dark .eg2-feeder .bar{background:#1e293b}
+.eg2-feeder .fill{display:block;height:100%;border-radius:999px;background:#f59e0b}
+.eg2-feeder.top .fill{background:#dc2626}
+.eg2-feeder .ct{font-weight:900;font-size:1.2rem;text-align:right}
+/* Navegação com ícones desenhados */
+#mobileNav button svg{width:26px;height:26px}
+#mobileNav button{font-size:.8rem}
+#mnav-new{font-size:1.6rem!important}
+.eg2-navsvg{width:20px;height:20px;display:inline-block;vertical-align:-4px}
+h3.eg2-h{font-size:1.35rem!important;font-weight:900}
+@media (max-width:480px){.eg2-title{font-size:1.28rem}.eg2-actions{grid-template-columns:1fr 56px 56px}.eg2-actions.has-trash{grid-template-columns:1fr 56px 56px 46px}.eg2-legend{font-size:.88rem;padding:.65rem .8rem}}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -437,8 +551,20 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 </div>
 
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2 rounded-2xl shadow-sm relative min-h-[500px] h-[calc(100vh-230px)]">
-<div id="map" class="w-full h-full min-h-[480px]"></div><div id="mapOrderCard" class="hidden"></div>
+<div class="eg2-mapwrap bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2 rounded-2xl shadow-sm relative min-h-[500px] h-[calc(100vh-230px)]">
+<div id="map" class="w-full h-full min-h-[480px]"></div>
+<div class="eg2-mapchips" role="group" aria-label="Filtros rápidos do mapa">
+<button type="button" class="eg2-mapchip" data-mapquick="all" aria-pressed="true" onclick="window.setMapQuickFilter('all')">Todos <b id="mapChipAll">0</b></button>
+<button type="button" class="eg2-mapchip" data-mapquick="critical" aria-pressed="false" onclick="window.setMapQuickFilter('critical')">Críticas <b id="mapChipCritical">0</b></button>
+<button type="button" class="eg2-mapchip" data-mapquick="today" aria-pressed="false" onclick="window.setMapQuickFilter('today')">De hoje <b id="mapChipToday">0</b></button>
+</div>
+<div class="eg2-legend" aria-label="Legenda de urgência">
+<span><i style="background:#dc2626"></i>Crítica</span>
+<span><i style="background:#f97316"></i>Alta</span>
+<span><i style="background:#f59e0b"></i>Média</span>
+<span><i style="background:#64748b"></i>Baixa</span>
+</div>
+<div id="mapOrderCard" class="hidden"></div>
 </div>
 </div>
 
@@ -658,9 +784,12 @@ Abrir Ordens Programadas →
 
 
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm">
-<h3 class="text-sm font-black uppercase tracking-wider flex items-center gap-2"><span>🍩</span> Ordens por status</h3>
+<h3 class="eg2-h flex items-center gap-2">Por status</h3>
 <p class="text-sm text-slate-500 mt-1">Toque numa fatia para filtrar as demandas.</p>
-<div class="h-64 relative flex items-center justify-center mt-3"><canvas id="statusChart" aria-label="Gráfico de rosca de ordens por status"></canvas></div>
+<div class="eg2-dashgrid mt-3">
+<div class="h-72 relative flex items-center justify-center"><canvas id="statusChart" aria-label="Gráfico de rosca de ordens por status"></canvas><div style="position:absolute;text-align:center;pointer-events:none"><div id="statusChartTotal" style="font-size:2.6rem;font-weight:900;line-height:1">0</div><div style="font-weight:800;color:#64748b;letter-spacing:.08em">ORDENS</div></div></div>
+<div id="statusLegend" class="eg2-status-legend"></div>
+</div>
 </div>
 <!-- 3. Gráficos de Acompanhamento (Urgência & Equipe / Categoria) -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -696,7 +825,7 @@ Abrir Ordens Programadas →
 </h3>
 <div id="dataHealthMetrics" class="grid grid-cols-2 gap-3"></div>
 <div class="space-y-2 pt-1">
-<div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Principais Alimentadores (Ativas)</div>
+<div class="eg2-h" style="margin:.4rem 0 .8rem">Ativas por alimentador</div>
 <div id="topFeedersList" class="space-y-2"></div>
 </div>
 </div>
@@ -763,8 +892,9 @@ Ver todas por idade →
 </select>
 </div>
 
-<div>
+<div class="sm:col-span-2">
 <label for="category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Categoria *</label>
+<div class="eg2-catgrid" id="createCategoryGrid" role="group" aria-label="Escolher categoria"></div>
 <select id="category" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
 <option value="POSTE">POSTE</option>
 <option value="PODA">PODA</option>
@@ -852,13 +982,14 @@ Ver todas por idade →
 </button>
 
 <div>
-<label for="description" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Descrição Detalhada</label>
+<label for="description" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">O que foi encontrado?</label>
 <textarea id="description" rows="3" placeholder="Descreva o problema encontrado no local..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></textarea>
 </div>
 
-<div class="pt-4 flex gap-3">
+<div class="pt-4 eg2-newfooter">
+<button type="button" class="eg2-cancelbtn" onclick="window.switchTab('home')">Cancelar</button>
 <button type="submit" id="submitCreateBtn" class="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-black shadow-md hover:shadow-amber-500/20 transition-all uppercase flex items-center justify-center gap-2">
-<span>💾 Salvar Ordem de Serviço</span>
+<span>Criar ordem</span>
 </button>
 </div>
 </form>
@@ -2450,10 +2581,19 @@ Clique fora da imagem ou em Fechar para voltar.
     const statusFilter = document.getElementById("mapFilterStatus")?.value || "";
 
     const activeOrders = state.orders.filter((o) => !isTrashed(o) && o.status !== "CONCLUÍDO");
+    const mapQuick = state.mapQuick || "all";
+    const isCritical = (o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA";
+    const setChip = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+    setChip("mapChipAll", activeOrders.filter(hasValidCoords).length);
+    setChip("mapChipCritical", activeOrders.filter((o) => hasValidCoords(o) && isCritical(o)).length);
+    setChip("mapChipToday", activeOrders.filter((o) => hasValidCoords(o) && egIsToday(o)).length);
+    document.querySelectorAll("[data-mapquick]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mapquick === mapQuick)));
     const filteredActive = activeOrders.filter((o) => {
       if (state.highlightedOrderId && o.id === state.highlightedOrderId) return true;
       if (catFilter && o.category !== catFilter) return false;
       if (statusFilter && o.status !== statusFilter) return false;
+      if (mapQuick === "critical" && !isCritical(o)) return false;
+      if (mapQuick === "today" && !egIsToday(o)) return false;
       return true;
     });
 
@@ -2498,54 +2638,17 @@ Clique fora da imagem ou em Fechar para voltar.
           ? "#6366f1"
           : "#f59e0b";
 
-      const marker = isHighlighted
-        ? L.marker([lat, lng], {
-            orderId: order.id,
-            icon: L.divIcon({
-              className: "",
-              html: `<div class="highlighted-order-pin"><div class="highlighted-order-ring"></div><div class="highlighted-order-core"></div></div>`,
-              iconSize: [28, 28],
-              iconAnchor: [14, 14]
-            }),
-            zIndexOffset: 1000
-          })
-        : L.circleMarker([lat, lng], {
-            orderId: order.id,
-            radius: 9,
-            fillColor: markerColor,
-            color: "#0f172a",
-            weight: 2,
-            opacity: 1,
-            fillOpacity: 0.9
-          });
-
-      const photoTitle = `${order.osProject || order.id} — Foto da Vistoria`;
-      const photoFileBase = `OS_${order.osProject || order.id}_vistoria`;
-      const photoHtml = order.photoBase64
-        ? `<img src="${escapeHtml(order.photoBase64)}" onclick='window.openPhotoLightbox(${jsString(order.photoBase64)}, ${jsString(photoTitle)}, ${jsString(photoFileBase)})' alt="Vistoria" class="w-full h-24 object-cover rounded-lg mb-2 cursor-zoom-in">`
-        : "";
-
-      const popupContent = `
-        <div class="min-w-[215px] space-y-1.5 text-xs">
-          ${photoHtml}
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm">${renderOrderNumberButton(order)}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status || "PENDENTE")}</span>
-          </div>
-          ${isHighlighted ? `<div class="text-[10px] font-black text-amber-600 dark:text-amber-400">✨ Ordem destacada via GPS</div>` : ""}
-          <div class="text-[11px] opacity-80">
-            <div><b>Categoria:</b> ${escapeHtml(order.category || "—")} | <b>Ponto:</b> ${escapeHtml(order.pontoEletrico || "—")}</div>
-            <div><b>Alimentador:</b> ${escapeHtml(order.alimentador || "—")} | <b>Idade:</b> ${getAgeDays(order)}d</div>
-          </div>
-          ${order.description ? `<p class="text-[11px] opacity-90 line-clamp-2">${escapeHtml(order.description)}</p>` : ""}
-          <div class="pt-1.5 flex items-center justify-between gap-2 border-t border-slate-200/30">
-            <button type="button" onclick='window.openOrderDetailModal(${jsString(order.id)})' class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[11px]">Detalhes</button>
-            <button type="button" onclick='window.toggleSelectOrder(${jsString(order.id)})' class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold text-[11px]">${state.selectedIds.has(order.id) ? "✓ Na Rota" : "+ Rota"}</button>
-          </div>
-        </div>
-      `;
-
-      marker.bindPopup(popupContent);
+      const pinColor = order.urgencia === "Emergência" ? "#dc2626" : order.urgencia === "Alta" ? "#f97316" : order.urgencia === "Média" ? "#f59e0b" : order.urgencia === "Baixa" ? "#64748b" : "#94a3b8";
+      const marker = L.marker([lat, lng], {
+        orderId: order.id,
+        zIndexOffset: isHighlighted ? 1000 : 0,
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="eg2-pin" style="${isHighlighted ? "transform:scale(1.25)" : ""}"><svg viewBox="0 0 40 40"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/><path d="M22.5 7 13 21h6l-1.5 8L27 15h-6Z" fill="#ffffff"/></svg></div>`,
+          iconSize: [40, 40],
+          iconAnchor: [20, 38]
+        })
+      });
       marker.on("click", () => window.showMapOrderCard(order.id));
       state.clusterGroup.addLayer(marker);
     });
@@ -2556,6 +2659,11 @@ Clique fora da imagem ou em Fechar para voltar.
       state.map.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
       state.hasFittedMapOnce = true;
     }
+  };
+
+  window.setMapQuickFilter = function (kind) {
+    state.mapQuick = kind;
+    window.renderMap();
   };
 
   window.openUnmappedModal = function () {
@@ -2876,95 +2984,9 @@ Clique fora da imagem ou em Fechar para voltar.
     return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">⚠️ Sem GPS</span>`;
   }
 
-  function buildOrderCardHtml(o) {
-    const isConcluded = o.status === "CONCLUÍDO";
-    const isSelected = !isConcluded && state.selectedIds.has(o.id);
-    const age = getAgeDays(o);
+  function buildOrderCardHtml(o) { return buildRichOrderCard(o, { select: true, trash: true }); }
 
-    return `
-      <div style="border-left-color:${urgencyStripeColor(o.urgencia)}" class="eg-card bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 transition-all">
-        <div class="space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <label class="flex items-center gap-2 ${isConcluded ? "" : "cursor-pointer"}">
-              ${
-                isConcluded
-                  ? `<span class="text-xs" title="Ordem concluída/arquivada">✅</span>`
-                  : `<input type="checkbox" ${isSelected ? "checked" : ""} onchange='window.toggleSelectOrder(${jsString(o.id)})' class="w-4 h-4 accent-amber-500 rounded">`
-              }
-              <span class="text-sm">${renderOrderNumberButton(o)}</span>
-            </label>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(o.category || "OUTROS")}</span>
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-black ${ageClass(age)}">⏱️ ${age}d</span>
-            <span class="px-2 py-0.5 rounded-md border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
-            ${renderGpsBadge(o)}
-          </div>
-
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
-            <div><b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")}</div>
-            <div><b>Equipe:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}</div>
-            ${o.scheduledDate ? `<div class="text-indigo-600 dark:text-indigo-400 font-semibold"><b>Programado para:</b> ${formatDateBR(o.scheduledDate)}</div>` : ""}
-            ${o.completionDate ? `<div class="text-emerald-600 dark:text-emerald-400 font-semibold"><b>Concluída em:</b> ${formatDateBR(o.completionDate)}</div>` : ""}
-          </div>
-
-          ${o.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(o.description)}</p>` : ""}
-        </div>
-
-        <div class="eg-card-actions pt-3 border-t border-slate-100 dark:border-slate-800">
-          ${
-            isConcluded
-              ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
-              : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>`
-          }
-          <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="py-2 px-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-black text-xs transition-all">📍 Mapa</button>
-          <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-xs transition-all">🧭 Rota</button>
-          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Mover ordem para a lixeira" class="py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
-        </div>
-      </div>`;
-  }
-
-  function buildOrderRowHtml(o) {
-    const isConcluded = o.status === "CONCLUÍDO";
-    const isSelected = !isConcluded && state.selectedIds.has(o.id);
-    const age = getAgeDays(o);
-
-    return `
-      <div style="border-left-color:${urgencyStripeColor(o.urgencia)}" class="eg-card bg-white dark:bg-slate-900 border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/20" : isConcluded ? "border-emerald-500/30 opacity-90" : "border-slate-200/80 dark:border-slate-800"} rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
-        <div class="flex items-start sm:items-center gap-3 min-w-0">
-          ${
-            isConcluded
-              ? `<span class="text-xs mt-1 sm:mt-0 shrink-0" title="Ordem concluída/arquivada">✅</span>`
-              : `<input type="checkbox" ${isSelected ? "checked" : ""} onchange='window.toggleSelectOrder(${jsString(o.id)})' class="w-4 h-4 accent-amber-500 rounded mt-1 sm:mt-0 shrink-0 cursor-pointer">`
-          }
-          <div class="min-w-0 space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm">${renderOrderNumberButton(o)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(o.category || "OUTROS")}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
-              <span class="text-[11px] font-black ${ageClass(age)}">⏱️ ${age}d</span>
-              ${renderGpsBadge(o)}
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              <b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")} • <b>Equipe:</b> ${escapeHtml(o.equipeSugerida || "Não definida")} • <b>Data:</b> ${formatDateBR(o.orderDate)}
-              ${o.description ? ` • <span>${escapeHtml(o.description)}</span>` : ""}
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          ${
-            isConcluded
-              ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-black text-xs transition-all">↩️ Reabrir</button>`
-              : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs transition-all">🔍 Fiscalizar</button>`
-          }
-          <button type="button" onclick='window.requestPermanentDelete(${jsString(o.id)})' title="Mover ordem para a lixeira" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs transition-all">🗑️</button>
-        </div>
-      </div>`;
-  }
+  function buildOrderRowHtml(o) { return buildRichOrderCard(o, { select: true, trash: true }); }
 
   window.deleteOrder = function (orderId) {
     window.requestPermanentDelete(orderId);
@@ -3274,7 +3296,7 @@ Clique fora da imagem ou em Fechar para voltar.
       });
       const topFeeders = Array.from(feederCounts.entries())
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 4);
+        .slice(0, 5);
 
       if (!topFeeders.length) {
         feedersEl.innerHTML = `<p class="text-xs text-slate-500">Nenhuma ordem ativa.</p>`;
@@ -3282,10 +3304,11 @@ Clique fora da imagem ou em Fechar para voltar.
         const maxFeeder = Math.max(1, ...topFeeders.map(([, c]) => c));
         feedersEl.innerHTML = topFeeders
           .map(
-            ([feeder, count]) => `
-            <button type="button" onclick='window.filterByDashboard("alimentador", ${jsString(feeder)}, ${jsString("Alimentador: " + feeder)})' class="w-full text-left px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-slate-200/70 dark:border-slate-800 text-xs transition-all">
-              <span class="flex items-center justify-between gap-2"><span class="font-bold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(feeder)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-300">${count}</span></span>
-              <span class="block h-2.5 mt-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full rounded-full bg-amber-500" style="width:${Math.round((count / maxFeeder) * 100)}%"></span></span>
+            ([feeder, count], idx) => `
+            <button type="button" onclick='window.filterByDashboard("alimentador", ${jsString(feeder)}, ${jsString("Alimentador: " + feeder)})' class="eg2-feeder ${idx === 0 ? "top" : ""}">
+              <span class="nm">${escapeHtml(feeder)}</span>
+              <span class="bar"><span class="fill" style="width:${Math.round((count / maxFeeder) * 100)}%"></span></span>
+              <span class="ct">${count}</span>
             </button>`
           )
           .join("");
@@ -3315,32 +3338,7 @@ Clique fora da imagem ou em Fechar para voltar.
       if (!ranked.length) {
         watchlistEl.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Nenhuma ordem ativa para acompanhar no momento.</p>`;
       } else {
-        watchlistEl.innerHTML = ranked
-          .map(
-            (o) => `
-            <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="min-w-0 space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm">${renderOrderNumberButton(o)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "PENDENTE")}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
-                  <span class="text-[11px] font-bold text-slate-500">⏱️ ${getAgeDays(o)}d</span>
-                </div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  <b>Categoria:</b> ${escapeHtml(o.category || "—")} • <b>Ponto:</b> ${escapeHtml(o.pontoEletrico || "—")} • <b>Alimentador:</b> ${escapeHtml(o.alimentador || "—")}
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                ${
-                  hasValidCoords(o)
-                    ? `<button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs">📍 Mapa</button>`
-                    : ""
-                }
-                <button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs">🔍 Fiscalizar</button>
-              </div>
-            </div>`
-          )
-          .join("");
+        watchlistEl.innerHTML = ranked.map((o) => buildRichOrderCard(o)).join("");
       }
     }
 
@@ -3384,10 +3382,10 @@ Clique fora da imagem ou em Fechar para voltar.
     const statusKeys = ["PENDENTE", "PROGRAMADO", "PARCIAL", "CONCLUÍDO"];
     makeOrUpdateChart("status", "statusChart", {
       type: "doughnut",
-      data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: ["#f43f5e", "#6366f1", "#f59e0b", "#10b981"], borderWidth: 3 }] },
+      data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: ["#dc2626", "#2563eb", "#7c3aed", "#059669"], borderWidth: 3 }] },
       options: {
         responsive: true, maintainAspectRatio: false, cutout: "58%",
-        plugins: { legend: { position: "bottom", labels: { color: textColor, font: { size: 13, weight: "bold" }, padding: 16 } } },
+        plugins: { legend: { display: false } },
         onClick: (_e, elements) => {
           if (!elements.length) return;
           const key = statusKeys[elements[0].index];
@@ -3396,6 +3394,15 @@ Clique fora da imagem ou em Fechar para voltar.
         }
       }
     });
+
+    const statusTotalEl = document.getElementById("statusChartTotal");
+    if (statusTotalEl) statusTotalEl.textContent = String(allOrders.length);
+    const statusLegendEl = document.getElementById("statusLegend");
+    if (statusLegendEl) {
+      const statusColors = ["#dc2626", "#2563eb", "#7c3aed", "#059669"];
+      statusLegendEl.innerHTML = statusLabels.map((label, i) => `
+        <button type="button" onclick="window.egStatusLegendClick('${statusKeys[i]}')"><i style="background:${statusColors[i]}"></i>${label}<b>${statusValues[i]}</b></button>`).join("");
+    }
 
     makeOrUpdateChart("urgencia", "urgenciaChart", {
       type: "bar",
@@ -3489,6 +3496,11 @@ Clique fora da imagem ou em Fechar para voltar.
       }
     });
   }
+
+  window.egStatusLegendClick = function (key) {
+    if (key === "CONCLUÍDO") window.openArchivedModal("concluded");
+    else window.filterByDashboard("status", key, `Status: ${key}`);
+  };
 
   window.toggleCreateScheduledFields = function () {
     const statusVal = document.getElementById("status")?.value;
@@ -3966,6 +3978,82 @@ Clique fora da imagem ou em Fechar para voltar.
     const w = { "Emergência": 1000, "Alta": 700, "Média": 400, "Baixa": 150, "Não Avaliada": 250 };
     return (w[o.urgencia] ?? 250) + getAgeDays(o) * 4 + (o.origem === "EMERGÊNCIA" ? 300 : 0);
   }
+
+  // ===== eg-fidelity-v5: ícones SVG e card rico padrão protótipo =====
+  const EG_ICONS = {
+    POSTE:'<path d="M12 3v18M6 7h12M8 21h8" />',
+    PODA:'<path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7Zm0 0c0-4-3-7-8-7 0 5 3 8 8 7Z" />',
+    CABO:'<path d="M3 9c4-4 6 4 9 0s5 4 9 0M3 16c4-4 6 4 9 0s5 4 9 0" />',
+    ESTRUTURA:'<path d="M12 3 5 21M12 3l7 18M8.5 12h7M6.8 17h10.4M12 3v18" />',
+    TRANSFORMADOR:'<path d="M8 8h8v9H8zM10 8V5M14 8V5M9 21v-4M15 21v-4M10.5 12.5 13 10l-1 2.5H14l-2.5 2.5 1-2.5Z" />',
+    BYPASS:'<path d="M4 17 14 7M14 7h6M14 7v6M5 21l4-4M17 21l-3-3" />',
+    OUTROS:'<path d="M13 2 4 14h6l-1 8 9-12h-6Z" />',
+    pin:'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
+    route:'<circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.4 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h1" stroke-dasharray="3 3"/>',
+    clipboard:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9.5 13l2 2 3.5-4"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    home:'<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/>',
+    map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/>',
+    list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',
+    chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+    bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6Z"/>'
+  };
+  function egIcon(name, cls) {
+    const body = EG_ICONS[name] || EG_ICONS.OUTROS;
+    return `<svg class="${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+  function egUrgencyKey(u){return u==="Emergência"?"emergencia":u==="Alta"?"alta":u==="Média"?"media":u==="Baixa"?"baixa":"na";}
+  function egStatusKey(st){return st==="PROGRAMADO"?"programado":st==="PARCIAL"?"parcial":st==="CONCLUÍDO"?"concluido":"pendente";}
+  function egIsToday(o){return o.status==="PROGRAMADO" && o.scheduledDate && toInputDateValue(o.scheduledDate)===toInputDateValue(new Date());}
+  function egChecklistHtml(o){
+    const c=o.checklist||{};
+    const item=(ok,label)=>`<span class="${ok?"":"off"}"><i>${ok?"✓":"✕"}</i>${label}</span>`;
+    return `<div class="eg2-check">${item(Boolean(c.croqui),"Croqui")}${item(Boolean(c.apr),"Pré-APR")}${item(Boolean(c.sgm),"SGM")}</div>`;
+  }
+  function buildRichOrderCard(o, opts){
+    opts=opts||{};
+    const age=getAgeDays(o);
+    const isConcluded=o.status==="CONCLUÍDO";
+    const isSelected=!isConcluded && state.selectedIds.has(o.id);
+    const cat=(o.category||"OUTROS").toUpperCase();
+    const title=o.description || `${cat} — Ponto ${o.pontoEletrico||"—"}`;
+    const loc=[o.pontoEletrico?`Ponto ${o.pontoEletrico}`:"", o.alimentador?`Alimentador ${o.alimentador}`:""].filter(Boolean).join(" • ") || "Sem ponto/alimentador informado";
+    const ageCls=age>=30?"":age>=14?"eg2-age-warn":"eg2-age-ok";
+    const badges=[
+      o.alimentador?`<span class="eg2-badge eg2-b-feeder">${escapeHtml(o.alimentador)}</span>`:"",
+      `<span class="eg2-badge eg2-b-${egStatusKey(o.status)}">${escapeHtml(o.status||"PENDENTE")}</span>`,
+      `<span class="eg2-badge eg2-b-${egUrgencyKey(o.urgencia)}">${escapeHtml((o.urgencia||"Não Avaliada").toUpperCase())}</span>`,
+      o.equipeSugerida && o.equipeSugerida!=="Não definida"?`<span class="eg2-badge eg2-b-team">${escapeHtml(o.equipeSugerida)}</span>`:"",
+      o.photoBase64?"":`<span class="eg2-badge eg2-b-nophoto">Sem foto</span>`,
+      egIsToday(o)?`<span class="eg2-badge eg2-b-today">Hoje</span>`:"",
+      hasValidCoords(o)?"":`<span class="eg2-badge eg2-b-nogps">Sem GPS</span>`
+    ].join("");
+    const mainBtn = opts.mapCard
+      ? `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Fiscalizar</button>
+         <button type="button" aria-label="Abrir ficha da ordem" title="Ficha" onclick='window.openOrderDetailModal(${jsString(o.id)})' class="eg2-btn-icon" style="font-size:.95rem;font-weight:900;width:auto;padding:0 .4rem">Ficha</button>
+         <button type="button" aria-label="Traçar rota" title="Rota" onclick='window.routeToOrder(${jsString(o.id)})' class="eg2-btn-icon">${egIcon("route")}</button>`
+      : `${isConcluded
+          ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Reabrir</button>`
+          : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Fiscalizar</button>`}
+         <button type="button" aria-label="Traçar rota" title="Rota" onclick='window.routeToOrder(${jsString(o.id)})' class="eg2-btn-icon">${egIcon("route")}</button>
+         <button type="button" aria-label="Ver no mapa" title="Mapa" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="eg2-btn-icon">${egIcon("pin")}</button>
+         ${opts.trash?`<button type="button" aria-label="Mover para a lixeira" title="Mover para a lixeira" onclick='window.requestPermanentDelete(${jsString(o.id)})' class="eg2-btn-trash">${egIcon("trash")}</button>`:""}`;
+    return `<article class="eg2-card ${opts.select?"has-select":""}" style="--eg2-stripe:${urgencyStripeColor(o.urgencia)}">
+      ${opts.select && !isConcluded?`<input type="checkbox" class="eg2-select" ${isSelected?"checked":""} onchange='window.toggleSelectOrder(${jsString(o.id)})' aria-label="Selecionar ordem para rota">`:""}
+      <div class="eg2-head">
+        <div class="eg2-caticon">${egIcon(cat)}</div>
+        <div style="min-width:0"><div class="eg2-os">${renderOrderNumberButton(o)}</div><div class="eg2-cat">${escapeHtml(cat)}</div></div>
+        <span class="eg2-age ${ageCls}">${age} ${age===1?"dia":"dias"}</span>
+        ${opts.close?`<button type="button" aria-label="Fechar card da ordem" onclick="document.getElementById('mapOrderCard').classList.add('hidden')" class="eg2-btn-icon" style="min-height:48px;width:48px;font-weight:900">✕</button>`:""}
+      </div>
+      <h4 class="eg2-title">${escapeHtml(title)}</h4>
+      <div class="eg2-loc">${egIcon("pin")}<span>${escapeHtml(loc)}</span></div>
+      <div class="eg2-badges">${badges}</div>
+      ${egChecklistHtml(o)}
+      ${o.scheduledDate?`<div class="eg2-meta">Programada para ${formatDateBR(o.scheduledDate)}${o.orderDate?` • Ordem de ${formatDateBR(o.orderDate)}`:""}</div>`:(o.orderDate?`<div class="eg2-meta">Ordem de ${formatDateBR(o.orderDate)}</div>`:"")}
+      <div class="eg2-actions ${opts.trash?"has-trash":""}">${mainBtn}</div>
+    </article>`;
+  }
   function renderHome() {
     if (!state.user) return;
     const visible = state.orders.filter((o) => !isTrashed(o));
@@ -3984,22 +4072,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const queue = document.getElementById("homeQueue");
     if (!queue) return;
     const top = active.slice().sort((a, b) => priorityScore(b) - priorityScore(a)).slice(0, 5);
-    queue.innerHTML = top.length ? top.map((o) => `
-      <article style="border-left-color:${urgencyStripeColor(o.urgencia)}" class="eg-card border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 shadow-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-base">${renderOrderNumberButton(o)}</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-black border ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-black border ${getUrgencyBadgeClass(o.urgencia)}">${escapeHtml(o.urgencia || "Não Avaliada")}</span>
-          <span class="font-black ${ageClass(getAgeDays(o))}">⏱️ ${getAgeDays(o)}d</span>
-        </div>
-        <p class="text-sm text-slate-500 mt-1">${escapeHtml(o.category || "OUTROS")} • Ponto ${escapeHtml(o.pontoEletrico || "—")} • ${escapeHtml(o.alimentador || "Sem alimentador")}</p>
-        ${o.description ? `<p class="text-sm mt-1 line-clamp-2">${escapeHtml(o.description)}</p>` : ""}
-        <div class="grid grid-cols-3 gap-2 mt-3">
-          <button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="py-3 rounded-xl bg-amber-500 text-slate-950 font-black">🔍 Fiscalizar</button>
-          <button type="button" onclick='window.routeToOrder(${jsString(o.id)})' class="py-3 rounded-xl bg-emerald-600 text-white font-black">🧭 Rota</button>
-          <button type="button" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="py-3 rounded-xl bg-sky-600 text-white font-black">📍 Mapa</button>
-        </div>
-      </article>`).join("")
+    queue.innerHTML = top.length ? top.map((o) => buildRichOrderCard(o)).join("")
       : `<p class="text-center text-slate-500 py-8">Nenhuma ordem ativa. Bom trabalho! 🎉</p>`;
   }
   function updateQuickChips() {
@@ -4030,19 +4103,8 @@ Clique fora da imagem ou em Fechar para voltar.
     const order = state.orders.find((o) => o.id === orderId);
     const card = document.getElementById("mapOrderCard");
     if (!order || !card) return;
-    card.className = "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl p-4";
-    card.innerHTML = `
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0"><div class="text-base">${renderOrderNumberButton(order)}</div>
-        <p class="text-sm text-slate-500 truncate">${escapeHtml(order.category || "OUTROS")} • Ponto ${escapeHtml(order.pontoEletrico || "—")} • ${escapeHtml(order.alimentador || "Sem alimentador")}</p></div>
-        <button type="button" aria-label="Fechar card da ordem" onclick="document.getElementById('mapOrderCard').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-black">✕</button>
-      </div>
-      <div class="flex flex-wrap gap-2 mt-2"><span class="px-2.5 py-1 rounded-full text-xs font-black border ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status)}</span><span class="px-2.5 py-1 rounded-full text-xs font-black border ${getUrgencyBadgeClass(order.urgencia)}">${escapeHtml(order.urgencia || "Não Avaliada")}</span><span class="font-black ${ageClass(getAgeDays(order))}">⏱️ ${getAgeDays(order)}d</span></div>
-      <div class="grid grid-cols-3 gap-2 mt-3">
-        <button type="button" onclick='window.openFiscalizarModal(${jsString(order.id)})' class="py-3 rounded-xl bg-amber-500 text-slate-950 font-black">Fiscalizar</button>
-        <button type="button" onclick='window.routeToOrder(${jsString(order.id)})' class="py-3 rounded-xl bg-emerald-600 text-white font-black">Rota</button>
-        <button type="button" onclick='window.openOrderDetailModal(${jsString(order.id)})' class="py-3 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black">Detalhes</button>
-      </div>`;
+    card.className = "";
+    card.innerHTML = buildRichOrderCard(order, { mapCard: true, close: true });
   };
 
   // Fiscalizar: cartões grandes sincronizados com os selects originais
@@ -4063,6 +4125,19 @@ Clique fora da imagem ou em Fechar para voltar.
     document.querySelectorAll(`#${containerId} button`).forEach((btn) => {
       btn.setAttribute("aria-pressed", String(Boolean(select) && btn.dataset.value === select.value));
     });
+  }
+  function syncCreateCategoryGrid() {
+    const select = document.getElementById("category");
+    const grid = document.getElementById("createCategoryGrid");
+    if (!select || !grid) return;
+    select.classList.add("eg-native-select");
+    grid.innerHTML = Array.from(select.options).map((opt) => `
+      <button type="button" class="eg2-catbtn" data-cat="${escapeHtml(opt.value)}" aria-pressed="${String(select.value === opt.value)}">${egIcon(opt.value)}<span>${escapeHtml(opt.textContent)}</span></button>`).join("");
+    grid.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+      select.value = btn.dataset.cat;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      syncCreateCategoryGrid();
+    }));
   }
   function syncFiscalizarChoices() {
     buildChoiceCards("fiscalizarStatusSelect", "fiscalizarStatusChoices");
@@ -4165,6 +4240,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
   document.addEventListener("DOMContentLoaded", () => {
     syncFiscalizarChoices();
+    syncCreateCategoryGrid();
     const savedTheme = localStorage.getItem("eletrogestao_theme");
     const prefersDark = savedTheme ? savedTheme === "dark" : false;
     applyTheme(prefersDark);
@@ -4206,11 +4282,11 @@ Clique fora da imagem ou em Fechar para voltar.
 })();
 </script>
 <div id="mobileNav" class="hidden md:hidden" aria-label="Navegação principal">
-<button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active">🏠<span>Início</span></button>
-<button type="button" onclick="window.switchTab('map')" id="mnav-map">🗺️<span>Mapa</span></button>
+<button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span>Início</span></button>
+<button type="button" onclick="window.switchTab('map')" id="mnav-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
 <button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem">＋<span>Nova</span></button>
-<button type="button" onclick="window.switchTab('list')" id="mnav-list">📋<span>Demandas</span></button>
-<button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard">📊<span>Dashboard</span></button>
+<button type="button" onclick="window.switchTab('list')" id="mnav-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Demandas</span></button>
+<button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V11M11 20V4M17 20v-7M3 20h18"/></svg><span>Dashboard</span></button>
 </div>
 </body>
 </html>
