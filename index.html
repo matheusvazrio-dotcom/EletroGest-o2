@@ -475,6 +475,12 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 
 /* ===== eg-pontos-pin-v7: base de pontos elétricos PIN ===== */
 /* eg-cards-simples-v8: categoria+número em destaque, sem descrição no card */
+/* eg-comandos-v9: editar alcançável, equipe no fiscalizar */
+#editOrderModal>div>form{min-height:0!important}
+#editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
+#fiscalizarModal>div{display:flex;flex-direction:column}
+#fiscalizarModal>div>div:nth-child(2){min-height:0}
+#fiscalizarModal .eg-fisc-footer{flex:0 0 auto;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 .eg-point-wrap{position:relative}
 .eg-point-hint{font-size:.72rem;font-weight:700;margin-top:.35rem;min-height:1rem}
 .eg-point-hint.ok{color:#059669}.eg-point-hint.warn{color:#d97706}
@@ -1016,6 +1022,8 @@ Ver todas por idade →
 <option value="Não definida">Não definida</option>
 <option value="Linha Viva">Linha Viva</option>
 <option value="Linha Morta">Linha Morta</option>
+<option value="Leve">Leve</option>
+<option value="Pesada">Pesada</option>
 </select>
 </div>
 
@@ -1183,6 +1191,8 @@ Ver todas por idade →
 <option value="Não definida">Não definida</option>
 <option value="Linha Viva">Linha Viva</option>
 <option value="Linha Morta">Linha Morta</option>
+<option value="Leve">Leve</option>
+<option value="Pesada">Pesada</option>
 </select>
 </div>
 
@@ -1231,8 +1241,8 @@ Ver todas por idade →
 <textarea id="editDescription" rows="3" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500"></textarea>
 </div>
 
-<div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
-<button type="button" onclick="window.requestPermanentDelete(state.editingOrderId)" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold">🗑️ Mover para a lixeira</button>
+<div class="eg-edit-footer pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
+<button type="button" onclick="window.egDeleteEditingOrder()" class="px-3.5 py-2 bg-red-600/15 hover:bg-red-600/25 text-red-600 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold">🗑️ Mover para a lixeira</button>
 <div class="flex gap-2">
 <button type="button" onclick="window.closeEditOrderModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
 <button type="submit" id="saveEditOrderBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">💾 Salvar Alterações</button>
@@ -1327,6 +1337,17 @@ Ver todas por idade →
 </div>
 
 <div>
+<label for="fiscalizarEquipeSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipe Sugerida</label>
+<select id="fiscalizarEquipeSelect" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500">
+<option value="Não definida">Não definida</option>
+<option value="Linha Viva">Linha Viva</option>
+<option value="Linha Morta">Linha Morta</option>
+<option value="Leve">Leve</option>
+<option value="Pesada">Pesada</option>
+</select>
+</div>
+
+<div>
 <label for="fiscalizarPhotoInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Foto da Vistoria (Opcional - Compactada &lt; 50KB)</label>
 <input type="file" id="fiscalizarPhotoInput" accept="image/*" onchange="window.processFiscalizarPhoto(event)" class="w-full text-slate-500 dark:text-slate-400 text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-600 dark:file:text-amber-400 cursor-pointer">
 <div id="photoCompressStatus" class="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-semibold hidden">⌛ Processando e otimizando imagem...</div>
@@ -1339,7 +1360,7 @@ Ver todas por idade →
 </div>
 </div>
 
-<div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-950">
+<div class="eg-fisc-footer p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-950">
 <button type="button" onclick="window.closeFiscalizarModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
 <button type="button" id="saveFiscalizarBtn" onclick="window.saveFiscalizar()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">Salvar Vistoria</button>
 </div>
@@ -2222,6 +2243,22 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("orderDetailModal")?.classList.add("hidden");
   };
 
+  // eg-comandos-v9: preserva valor atual mesmo se não estiver nas opções
+  function egEnsureSelectValue(id, value) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const v = value === null || value === undefined || value === "" ? sel.options[0]?.value : String(value);
+    if (v !== undefined && ![...sel.options].some((o) => o.value === v)) {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    }
+    if (v !== undefined) sel.value = v;
+  }
+  window.egDeleteEditingOrder = function () {
+    if (state.editingOrderId) window.requestPermanentDelete(state.editingOrderId);
+  };
+
   // MODAL DE EDIÇÃO DA ORDEM
   window.openEditOrderModal = function (orderId) {
     const order = state.orders.find((o) => o.id === orderId);
@@ -2233,13 +2270,13 @@ Clique fora da imagem ou em Fechar para voltar.
     if (titleEl) titleEl.textContent = `✏️ Editar Ordem: ${order.osProject || order.id}`;
 
     document.getElementById("editOsProject").value = order.osProject || "";
-    document.getElementById("editOrigem").value = order.origem || "OSM";
-    document.getElementById("editCategory").value = order.category || "OUTROS";
-    document.getElementById("editEquipeSugerida").value = order.equipeSugerida || "Não definida";
+    egEnsureSelectValue("editOrigem", order.origem || "OSM");
+    egEnsureSelectValue("editCategory", order.category || "OUTROS");
+    egEnsureSelectValue("editEquipeSugerida", order.equipeSugerida || "Não definida");
     document.getElementById("editAlimentador").value = order.alimentador || "";
     document.getElementById("editPontoEletrico").value = order.pontoEletrico || "";
     document.getElementById("editOrderDate").value = toInputDateValue(order.orderDate);
-    document.getElementById("editStatus").value = order.status || "PENDENTE";
+    egEnsureSelectValue("editStatus", order.status || "PENDENTE");
     document.getElementById("editLat").value = order.lat !== null && order.lat !== undefined ? order.lat : "";
     document.getElementById("editLng").value = order.lng !== null && order.lng !== undefined ? order.lng : "";
     document.getElementById("editDescription").value = order.description || "";
@@ -2258,7 +2295,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const targetOrderId = state.editingOrderId;
     const order = state.orders.find((o) => o.id === targetOrderId);
     const docRef = getDocRefForOrder(targetOrderId);
-    if (!order || !docRef) return;
+    if (!order || !docRef) { showToast("Não foi possível localizar a ordem para editar. Feche e abra a ficha novamente.", "error"); return; }
 
     const osProject = document.getElementById("editOsProject")?.value.trim();
     if (!osProject) {
@@ -3796,6 +3833,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
     const urgSel = document.getElementById("fiscalizarUrgenciaSelect");
     if (urgSel) urgSel.value = order.urgencia || "Não Avaliada";
+    egEnsureSelectValue("fiscalizarEquipeSelect", order.equipeSugerida || "Não definida");
 
     const obsInput = document.getElementById("fiscalizarObsInput");
     if (obsInput) obsInput.value = order.fiscalizarObs || "";
@@ -3912,7 +3950,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const targetOrderId = state.fiscalizingOrderId;
     const order = state.orders.find((o) => o.id === targetOrderId);
     const docRef = getDocRefForOrder(targetOrderId);
-    if (!order || !docRef) return;
+    if (!order || !docRef) { showToast("Não foi possível localizar a ordem para fiscalizar. Feche e abra a ficha novamente.", "error"); return; }
 
     const newStatus = document.getElementById("fiscalizarStatusSelect")?.value || "PENDENTE";
     const scheduledDate =
@@ -3924,6 +3962,7 @@ Clique fora da imagem ou em Fechar para voltar.
     }
 
     const urgencia = document.getElementById("fiscalizarUrgenciaSelect")?.value || "Não Avaliada";
+    const equipeSugerida = document.getElementById("fiscalizarEquipeSelect")?.value || order.equipeSugerida || "Não definida";
     const fiscalizarObs = document.getElementById("fiscalizarObsInput")?.value.trim() || "";
     const completionDate =
       newStatus === "CONCLUÍDO"
@@ -3942,7 +3981,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const nextHistory = Array.isArray(order.history) ? [...order.history] : [];
     nextHistory.push({
       date: nowFormattedBR(),
-      message: `Fiscalização registrada — Status: ${newStatus}, Urgência: ${urgencia}${fiscalizarObs ? ` • Obs: ${fiscalizarObs}` : ""}`,
+      message: `Fiscalização registrada — Status: ${newStatus}, Urgência: ${urgencia}, Equipe: ${equipeSugerida}${fiscalizarObs ? ` • Obs: ${fiscalizarObs}` : ""}`,
       author: state.user?.email || state.user?.uid || ""
     });
 
@@ -3956,6 +3995,7 @@ Clique fora da imagem ou em Fechar para voltar.
         completionDate,
         checklist,
         urgencia,
+        equipeSugerida,
         fiscalizarObs,
         history: nextHistory,
         fiscalizadaAt: firebase.firestore.FieldValue.serverTimestamp(),
