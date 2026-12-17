@@ -822,6 +822,66 @@ main{justify-content:flex-start!important}
   #tab-map:fullscreen,#tab-map.eg-map-fullscreen{height:100dvh!important;min-height:0;margin:0}
   #tab-map:fullscreen>.eg2-mapwrap,#tab-map.eg-map-fullscreen>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}
 }
+
+/* ===== eg-menu-lateral-v26 + eg-correcoes-v26 ===== */
+#tab-map{position:relative;height:calc(100dvh - 64px - 3rem)!important;min-height:420px;display:flex;flex-direction:column;gap:0!important}
+#tab-map.hidden{display:none!important}
+#tab-map>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important;overflow:hidden;position:relative;padding:0!important}
+#tab-map>.eg2-mapwrap>#map{height:100%!important;min-height:0!important;width:100%}
+@media (max-width:1024px){#tab-map{height:calc(100dvh - 64px - var(--eg-nav-h) - .75rem)!important}}
+#tab-map .eg-map-tools{display:none!important}
+#egMapMenuBtn{position:absolute;top:.6rem;right:.6rem;z-index:760;width:52px;height:52px;border-radius:9999px;border:2px solid #cbd5e1;background:rgba(255,255,255,.97);color:#0f172a;font-size:1.35rem;font-weight:900;box-shadow:0 8px 22px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center}
+.dark #egMapMenuBtn{background:rgba(15,23,42,.97);border-color:#334155;color:#f8fafc}
+#egMapMenuBtn .eg-corr-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:9999px;background:#f59e0b;color:#0f172a;font-size:.7rem;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 .3rem;border:2px solid #fff}
+#egDrawerBackdrop{position:absolute;inset:0;z-index:770;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+#egDrawerBackdrop.open{opacity:1;pointer-events:auto}
+#egMapDrawer{position:absolute;top:0;left:0;bottom:0;z-index:780;width:min(360px,88vw);background:#fff;color:#0f172a;box-shadow:18px 0 44px rgba(15,23,42,.35);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;border-radius:0 1.4rem 1.4rem 0;overflow:hidden}
+.dark #egMapDrawer{background:#0f172a;color:#f8fafc}
+#egMapDrawer.open{transform:translateX(0)}
+.eg-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.9rem 1rem;border-bottom:1px solid #e2e8f0;flex:0 0 auto}
+.dark .eg-drawer-head{border-color:#1e293b}
+.eg-drawer-head b{font-size:1.05rem;font-weight:900}
+.eg-drawer-head button{min-width:44px;min-height:44px;border-radius:9999px;background:#f1f5f9;font-weight:900}
+.dark .eg-drawer-head button{background:#1e293b;color:#f8fafc}
+.eg-drawer-body{flex:1 1 auto;overflow-y:auto;padding:.4rem 1rem 1.2rem;-webkit-overflow-scrolling:touch}
+.eg-drawer-sec{padding:.85rem 0;border-bottom:1px solid #eef2f7}
+.dark .eg-drawer-sec{border-color:#1e293b}
+.eg-drawer-sec:last-child{border-bottom:0}
+.eg-drawer-sec>h3{font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0f766e;margin:0 0 .6rem}
+.dark .eg-drawer-sec>h3{color:#5eead4}
+.eg-drawer-sec .eg-drawer-btns{display:flex;flex-direction:column;gap:.5rem}
+.eg-drawer-sec .eg-drawer-btns>button{width:100%;min-height:48px;text-align:left}
+#egMapDrawer .eg-map-filters,#egMapDrawer .eg-map-panel{position:static!important;display:block!important;box-shadow:none!important;border:0!important;padding:0!important;background:transparent!important;max-height:none!important;overflow:visible!important}
+#egMapDrawer .eg-map-filters{display:flex!important;flex-direction:column;align-items:stretch!important;gap:.55rem}
+#egMapDrawer .eg-map-filters>div{display:flex;flex-wrap:wrap;gap:.5rem;width:100%}
+#egMapDrawer select{min-height:46px;flex:1}
+#egMapDrawer .eg2-mapchips{position:static!important;display:flex;gap:.45rem;flex-wrap:wrap;overflow:visible;padding:0;margin-top:.6rem;mask-image:none;-webkit-mask-image:none}
+#egMapDrawer .eg-picker-panel{position:static;max-height:none;box-shadow:none;margin-top:.5rem}
+#egMapDrawer .eg-map-search{display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+#egMapDrawer .eg-map-search .eg-point-wrap{min-width:0;width:100%}
+#egMapDrawer .eg-map-search>button{width:100%;min-height:48px}
+#egMapDrawer #egLegendPanel{position:static!important;display:block;width:100%;box-shadow:none;border:0;padding:0;background:transparent;margin-top:.6rem}
+#egMapDrawer #locationPermissionBanner{margin-bottom:.6rem}
+.eg-corr-item{border:2px solid #fde68a;background:#fffbeb;border-radius:1rem;padding:.6rem .7rem;margin-bottom:.5rem;font-size:.8rem}
+.dark .eg-corr-item{background:#451a03;border-color:#92400e}
+.eg-corr-item b{font-size:.88rem}
+.eg-corr-item small{display:block;color:#78716c;font-weight:700;margin-top:.15rem}
+.dark .eg-corr-item small{color:#d6d3d1}
+.eg-corr-item button{margin-top:.45rem;min-height:40px;padding:.4rem .8rem;border-radius:9999px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-weight:900;font-size:.75rem}
+.eg-drawer-note{font-size:.74rem;font-weight:700;color:#64748b;line-height:1.45}
+#egPointEditor{position:absolute;inset:0;z-index:790;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center}
+#egPointEditor.open{display:flex}
+.eg-editor-card{background:#fff;color:#0f172a;width:min(520px,100%);max-height:92%;overflow-y:auto;border-radius:1.4rem 1.4rem 0 0;padding:1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(15,23,42,.35)}
+.dark .eg-editor-card{background:#0f172a;color:#f8fafc}
+.eg-editor-card h3{font-size:1.1rem;font-weight:900;margin:0}
+.eg-editor-card label{display:block;font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#64748b;margin:.8rem 0 .3rem}
+.eg-editor-card input,.eg-editor-card select{width:100%;min-height:48px;border:2px solid #cbd5e1;border-radius:.9rem;padding:.6rem .8rem;font-size:16px;font-weight:700;background:#f8fafc;color:#0f172a}
+.dark .eg-editor-card input,.dark .eg-editor-card select{background:#020617;border-color:#334155;color:#f8fafc}
+.eg-editor-actions{display:flex;gap:.5rem;margin-top:1.1rem;flex-wrap:wrap}
+.eg-editor-actions button{flex:1;min-height:52px;border-radius:.95rem;font-weight:900;font-size:.9rem;padding:.7rem}
+#tab-map:fullscreen,#tab-map.eg-map-fullscreen{height:100dvh!important}
+#tab-map:fullscreen>.eg2-mapwrap,#tab-map.eg-map-fullscreen>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}
+
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -4913,10 +4973,12 @@ Clique fora da imagem ou em Fechar para voltar.
     if (e[3] === "CD") { base.potencia = e[4] || ""; }
     else { const p = String(e[4] || "").split("|"); base.subtipo = p[0] || ""; base.modelo = p[1] || ""; base.estado = p[2] || "";
       if (base.subtipo && !/^\d+$/.test(base.subtipo)) { base.modelo = base.subtipo; base.estado = p[1] || ""; base.subtipo = ""; } }
+    if (typeof egCorrFor === "function") { const c = egCorrFor(name, alim); if (c) { base.corrigido = c; base.grupo = (c.after && c.after.group) || base.grupo; } }
     return base;
   }
   // Grupo do dispositivo pelos códigos do KMZ: 26=fusível, 23=faca, 36/44=religador; modelo como reserva
   function egPointGroup(pt) {
+    if (pt.grupo) return pt.grupo;
     if (pt.categoria === "CD") return "transformador";
     const t = String(pt.subtipo || "").trim();
     const m = String(pt.modelo || "").toUpperCase();
@@ -5068,11 +5130,16 @@ Clique fora da imagem ou em Fechar para voltar.
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem">
           <div><div style="font-size:1.25rem;font-weight:900">${escapeHtml(pt.name)}</div>
           <div style="font-size:.82rem;font-weight:700;color:#64748b">${escapeHtml(pt.alim)} · ${escapeHtml(egPointLabel(pt))}</div>
-          <div style="font-size:.75rem;color:#94a3b8;margin-top:.2rem">${pt.lat}, ${pt.lng}</div></div>
+          <div style="font-size:.75rem;color:#94a3b8;margin-top:.2rem">${pt.lat}, ${pt.lng}</div>
+          ${pt.corrigido ? `<div style="margin-top:.35rem"><span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:9999px;padding:.18rem .55rem;font-size:.68rem;font-weight:900">✎ corrigido por você</span></div>` : ""}</div>
           <button type="button" aria-label="Fechar" onclick="window.egClosePointCard()" style="min-width:44px;min-height:44px;font-weight:900">✕</button>
         </div>
         <button type="button" onclick="window.egExploreAroundLastPoint()" style="width:100%;margin-top:.55rem;padding:.8rem;border-radius:.9rem;background:#e0f2fe;color:#0369a1;border:2px solid #38bdf8;font-weight:900;font-size:.85rem">◎ Ver pontos ao redor</button>
         <button type="button" onclick="window.egNewOrderFromPoint()" style="width:100%;margin-top:.8rem;padding:.85rem;border-radius:.9rem;background:#f59e0b;color:#0f172a;font-weight:900;font-size:.85rem">⚡ Cadastrar defeito aqui</button>
+        <div style="display:flex;gap:.5rem;margin-top:.55rem">
+          <button type="button" onclick="window.egOpenPointEditor()" style="flex:1;padding:.8rem;border-radius:.9rem;background:#fff7ed;color:#9a3412;border:2px solid #fb923c;font-weight:900;font-size:.85rem">✎ Corrigir ponto</button>
+          ${pt.corrigido ? `<button type="button" onclick="window.egUndoCorrection()" style="flex:1;padding:.8rem;border-radius:.9rem;background:#fff;color:#475569;border:2px solid #cbd5e1;font-weight:900;font-size:.85rem">Desfazer correção</button>` : ""}
+        </div>
       </div>`;
     }
   }
@@ -5688,6 +5755,512 @@ Clique fora da imagem ou em Fechar para voltar.
         document.exitFullscreen().then(done).catch(done);
       } else done();
     };
+  });
+
+
+  // ===== eg-menu-lateral-v26 + eg-correcoes-v26: menu lateral do mapa e
+  // edição de pontos em campo (camada de correções sobre a base KMZ) =====
+  const egCorrections = new Map(); // chave ALIM__NOME -> documento
+  let egCorrUnsub = null, egCorrUid = null;
+  function egCorrKey(name, alim) { return String(alim || "").toUpperCase() + "__" + String(name || "").toUpperCase(); }
+  function egCorrFor(name, alim) { return egCorrections.get(egCorrKey(name, alim)) || null; }
+  function egCorrDocId(name, alim) { return egCorrKey(name, alim).replace(/[^A-Z0-9_-]/g, "_"); }
+  function egCorrUidNow() { return (state.user && state.user.uid) || (auth && auth.currentUser && auth.currentUser.uid) || null; }
+  function egCorrCollection() {
+    const uid = egCorrUidNow();
+    if (!db || !uid) return null;
+    return db.collection("artifacts").doc(ARTIFACT_APP_ID).collection("users")
+      .doc(uid).collection("point_corrections");
+  }
+  function egGroupLabelOf(g) { return EG_GROUP_LABEL[g] || "Dispositivo"; }
+  function egSnapshotOf(pt) {
+    return { group: egPointGroup(pt), label: egPointLabel(pt), modelo: pt.modelo || "",
+      estado: pt.estado || "", potencia: pt.potencia || "", categoria: pt.categoria || "", subtipo: pt.subtipo || "" };
+  }
+  function egEncodeCorrected(c) {
+    const a = c.after || {};
+    if (a.group === "transformador") return [c.lat, c.lng, c.alim, "CD", String(a.potencia || "")];
+    const code = { fusivel: "26", faca: "23", religador: "36", ctl: "36", generico: "" }[a.group] ?? "";
+    let modelo = String(a.modelo || "");
+    if (a.group === "ctl" && !/^CTL\b/i.test(modelo)) modelo = modelo ? "CTL " + modelo : "CTL";
+    return [c.lat, c.lng, c.alim, "DISP", code + "|" + modelo + "|" + String(a.estado || "")];
+  }
+  function egApplyCorrections(rawDb) {
+    if (!egCorrections.size) return rawDb;
+    const out = Object.assign({}, rawDb);
+    const scope = egBase.selected.length ? egBase.selected
+      : Array.from({ length: 11 }, (_, i) => "PIN" + String(i + 1).padStart(2, "0"));
+    for (const c of egCorrections.values()) {
+      const e = out[c.name];
+      const eAlim = e ? (typeof e[2] === "string" ? e[2] : "PIN" + String(e[2]).padStart(2, "0")) : null;
+      if (c.kind === "remove") { if (e && eAlim === c.alim) delete out[c.name]; }
+      else if (c.kind === "add") { if (!e && scope.includes(c.alim)) out[c.name] = egEncodeCorrected(c); }
+      else if (e && eAlim === c.alim) out[c.name] = egEncodeCorrected(c);
+    }
+    return out;
+  }
+  const egLoadPontosBase = egLoadPontos;
+  egLoadPontos = async function () { return egApplyCorrections(await egLoadPontosBase()); };
+  async function egRefreshAfterCorrections() {
+    egRenderCorrectionsList();
+    if (egNetLayer.on) { try { await egNetLayerBuild(); } catch (e) {} }
+    if (egExplore.center) egExploreAt(egExplore.center.lat, egExplore.center.lng, true);
+    if (egLastPoint && !document.getElementById("mapOrderCard")?.classList.contains("hidden")) {
+      try {
+        const db2 = await egLoadPontos();
+        const pt = egLookupPoint(db2, egLastPoint.name);
+        if (pt && !pt.ambiguous && pt.alim === egLastPoint.alim) egShowPointOnMap(pt);
+        else window.egClosePointCard();
+      } catch (e) {}
+    }
+  }
+  function egSubscribeCorrections() {
+    const uid = egCorrUidNow();
+    if (uid === egCorrUid) return;
+    if (egCorrUnsub) { egCorrUnsub(); egCorrUnsub = null; }
+    egCorrUid = uid || null;
+    egCorrections.clear();
+    egRenderCorrectionsList();
+    const col = egCorrCollection();
+    if (!col) return;
+    egCorrUnsub = col.onSnapshot((snap) => {
+      egCorrections.clear();
+      snap.docs.forEach((d) => { const v = d.data() || {}; v.id = d.id; egCorrections.set(egCorrKey(v.name, v.alim), v); });
+      egRefreshAfterCorrections();
+    }, (err) => console.warn("Correções de pontos:", err && err.message));
+  }
+  if (auth) auth.onAuthStateChanged(() => setTimeout(egSubscribeCorrections, 0));
+
+  // ----- menu lateral (drawer) do Mapa -----
+  function egDrawerSection(title) {
+    const sec = document.createElement("section");
+    sec.className = "eg-drawer-sec";
+    sec.innerHTML = "<h3>" + title + "</h3>";
+    return sec;
+  }
+  function egBuildMapDrawer() {
+    const tab = document.getElementById("tab-map");
+    const wrap = tab && tab.querySelector(".eg2-mapwrap");
+    if (!tab || !wrap || document.getElementById("egMapDrawer")) return;
+    const menuBtn = document.createElement("button");
+    menuBtn.type = "button"; menuBtn.id = "egMapMenuBtn";
+    menuBtn.setAttribute("aria-label", "Abrir menu do mapa");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.innerHTML = "☰";
+    menuBtn.onclick = () => window.egToggleMapDrawer();
+    wrap.appendChild(menuBtn);
+    const backdrop = document.createElement("div");
+    backdrop.id = "egDrawerBackdrop";
+    backdrop.onclick = () => window.egToggleMapDrawer(false);
+    wrap.appendChild(backdrop);
+    const drawer = document.createElement("aside");
+    drawer.id = "egMapDrawer";
+    drawer.setAttribute("aria-label", "Menu do mapa");
+    drawer.innerHTML = `<div class="eg-drawer-head"><b>Menu do mapa</b>
+      <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
+      <div class="eg-drawer-body"></div>`;
+    wrap.appendChild(drawer);
+    const body = drawer.querySelector(".eg-drawer-body");
+
+    const secCamadas = egDrawerSection("Camadas");
+    const btnsCamadas = document.createElement("div"); btnsCamadas.className = "eg-drawer-btns";
+    ["egLayerBtn", "egLinesBtn"].forEach((id) => { const b = document.getElementById(id); if (b) btnsCamadas.appendChild(b); });
+    secCamadas.appendChild(btnsCamadas);
+    const legend = document.getElementById("egLegendPanel");
+    if (legend) { legend.classList.remove("hidden"); secCamadas.appendChild(legend); }
+    body.appendChild(secCamadas);
+
+    const secAlim = egDrawerSection("Alimentadores");
+    const panel = tab.querySelector(".eg-map-panel");
+    const feederRow = panel && panel.querySelector(".eg-feeder-row");
+    if (feederRow) secAlim.appendChild(feederRow);
+    body.appendChild(secAlim);
+
+    const secBusca = egDrawerSection("Buscar ponto elétrico");
+    if (panel) secBusca.appendChild(panel); // sobrou busca + dica no painel
+    body.appendChild(secBusca);
+
+    const secExplorar = egDrawerSection("Explorar região");
+    const btnsExplorar = document.createElement("div"); btnsExplorar.className = "eg-drawer-btns";
+    const exploreBtn = document.getElementById("egExploreBtn");
+    if (exploreBtn) btnsExplorar.appendChild(exploreBtn);
+    secExplorar.appendChild(btnsExplorar);
+    secExplorar.insertAdjacentHTML("beforeend",
+      `<p class="eg-drawer-note" style="margin-top:.5rem">Ligue e toque no mapa para ver os pontos elétricos ao redor, com raio de 100 m a 1 km.</p>`);
+    body.appendChild(secExplorar);
+
+    const secFiltros = egDrawerSection("Filtros das ordens");
+    const filters = tab.querySelector(".eg-map-filters");
+    if (filters) secFiltros.appendChild(filters);
+    const chips = wrap.querySelector(".eg2-mapchips");
+    if (chips) secFiltros.appendChild(chips);
+    body.appendChild(secFiltros);
+
+    const secLoc = egDrawerSection("Localização e tela");
+    const banner = document.getElementById("locationPermissionBanner");
+    if (banner) secLoc.appendChild(banner);
+    const btnsLoc = document.createElement("div"); btnsLoc.className = "eg-drawer-btns";
+    ["liveLocationBtn", "recenterMapBtn", "egFullscreenBtn"].forEach((id) => {
+      const b = document.getElementById(id); if (b) btnsLoc.appendChild(b);
+    });
+    secLoc.appendChild(btnsLoc);
+    body.appendChild(secLoc);
+
+    const secCorr = egDrawerSection("Correções de pontos");
+    secCorr.innerHTML += `
+      <div class="eg-drawer-btns">
+        <button type="button" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-black shadow-sm" onclick="window.egStartAddPoint()">＋ Adicionar ponto aqui</button>
+      </div>
+      <p class="eg-drawer-note" style="margin:.55rem 0">Equipamento instalado ou trocado em campo: corrija pelo card do ponto (“Corrigir ponto”) ou adicione um ponto novo tocando no mapa (toque longo também funciona). As correções valem na hora, sincronizam entre tablet e celular e ficam por cima da base oficial.</p>
+      <div id="egCorrectionsList"></div>
+      <div class="eg-drawer-btns" style="margin-top:.6rem">
+        <button type="button" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm" onclick="window.egExportCorrections('json')">⬇ Exportar correções (JSON)</button>
+        <button type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-teal-600 text-teal-700 dark:text-teal-300 text-xs font-black shadow-sm" onclick="window.egExportCorrections('csv')">⬇ Exportar correções (CSV)</button>
+      </div>
+      <p class="eg-drawer-note" style="margin-top:.5rem">Envie o arquivo para o Max: com a sua aprovação, as correções entram de forma definitiva na base. Exportar não apaga nada daqui.</p>`;
+    body.appendChild(secCorr);
+    egRenderCorrectionsList();
+  }
+  window.egToggleMapDrawer = function (force) {
+    const drawer = document.getElementById("egMapDrawer");
+    const backdrop = document.getElementById("egDrawerBackdrop");
+    const btn = document.getElementById("egMapMenuBtn");
+    if (!drawer) return;
+    const open = typeof force === "boolean" ? force : !drawer.classList.contains("open");
+    drawer.classList.toggle("open", open);
+    if (backdrop) backdrop.classList.toggle("open", open);
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+    if (!open && typeof window.egClosePickers === "function") window.egClosePickers();
+  };
+  // Ações que voltam ao mapa fecham o menu
+  const egToggleExploreDrawer = window.egToggleExplore;
+  window.egToggleExplore = function () { window.egToggleMapDrawer(false); return egToggleExploreDrawer.apply(this, arguments); };
+  const egSearchDrawer = window.egSearchPointOnMap;
+  window.egSearchPointOnMap = async function () {
+    const r = await egSearchDrawer.apply(this, arguments);
+    if (egLastPoint) window.egToggleMapDrawer(false);
+    return r;
+  };
+  const egFullscreenDrawer = window.egToggleMapFullscreen;
+  window.egToggleMapFullscreen = function () { window.egToggleMapDrawer(false); return egFullscreenDrawer.apply(this, arguments); };
+  const egRecenterDrawer = window.recenterMap;
+  if (typeof egRecenterDrawer === "function") window.recenterMap = function () {
+    window.egToggleMapDrawer(false); return egRecenterDrawer.apply(this, arguments);
+  };
+
+  // ----- lista e exportação das correções -----
+  function egCorrDescribe(c) {
+    const before = c.before ? c.before.label : "— (não existia)";
+    const after = c.kind === "remove" ? "removido do mapa"
+      : egGroupLabelOf(c.after && c.after.group) +
+        (c.after && c.after.modelo ? " · " + c.after.modelo : "") +
+        (c.after && c.after.group === "transformador" && c.after.potencia ? " · " + c.after.potencia + " kVA" : "") +
+        (c.after && c.after.estado ? " · " + String(c.after.estado).toLowerCase() : "");
+    return { before, after };
+  }
+  function egRenderCorrectionsList() {
+    const btn = document.getElementById("egMapMenuBtn");
+    if (btn) {
+      let badge = btn.querySelector(".eg-corr-badge");
+      if (egCorrections.size) {
+        if (!badge) { badge = document.createElement("span"); badge.className = "eg-corr-badge"; btn.appendChild(badge); }
+        badge.textContent = egCorrections.size;
+        badge.title = egCorrections.size + " correção(ões) de ponto pendente(s)";
+      } else if (badge) badge.remove();
+    }
+    const list = document.getElementById("egCorrectionsList");
+    if (!list) return;
+    const items = [...egCorrections.values()].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    if (!items.length) {
+      list.innerHTML = `<p class="eg-drawer-note">Nenhuma correção pendente.</p>`;
+      return;
+    }
+    list.innerHTML = items.map((c) => {
+      const d = egCorrDescribe(c);
+      const when = c.createdAt ? new Date(c.createdAt).toLocaleString("pt-BR") : "";
+      return `<div class="eg-corr-item"><b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.alim)}
+        <small>${escapeHtml(d.before)} → ${escapeHtml(d.after)}</small>
+        <small>${escapeHtml(when)}</small>
+        <button type="button" onclick="window.egUndoCorrectionById('${escapeHtml(c.id || "")}')">Desfazer</button></div>`;
+    }).join("");
+  }
+  window.egExportCorrections = async function (format) {
+    const items = [...egCorrections.values()]
+      .map((c) => { const v = Object.assign({}, c);
+        if (v.updatedAt && typeof v.updatedAt.toDate === "function") v.updatedAt = v.updatedAt.toDate().toISOString();
+        return v; })
+      .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+    if (!items.length) { showToast("Nenhuma correção para exportar.", "warn"); return; }
+    const stamp = new Date().toISOString().slice(0, 10);
+    let blob, filename;
+    if (format === "csv") {
+      const head = ["id","nome","alimentador","lat","lng","tipo_mudanca","antes","depois","grupo_antes","grupo_depois","modelo_antes","modelo_depois","estado_antes","estado_depois","potencia_antes","potencia_depois","data"];
+      const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const lines = items.map((c) => { const d = egCorrDescribe(c); return [
+        c.id || "", c.name, c.alim, c.lat, c.lng, c.kind, d.before, d.after,
+        c.before?.group || "", c.after?.group || "", c.before?.modelo || "", c.after?.modelo || "",
+        c.before?.estado || "", c.after?.estado || "", c.before?.potencia || "", c.after?.potencia || "",
+        c.createdAt || ""].map(esc).join(";"); });
+      blob = new Blob(["\ufeff" + head.join(";") + "\n" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      filename = "correcoes-pontos-" + stamp + ".csv";
+    } else {
+      const payload = { app: "EletroGestão", tipo: "correcoes-de-pontos", exportadoEm: new Date().toISOString(),
+        total: items.length, correcoes: items };
+      blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      filename = "correcoes-pontos-" + stamp + ".json";
+    }
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Correções de pontos — EletroGestão" }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(items.length + " correção(ões) exportada(s). Envie o arquivo para o Max.", "success");
+  };
+
+  // ----- editor de ponto (corrigir / adicionar / remover) -----
+  let egEditorState = null; // {mode:'edit'|'add', pt, lat, lng}
+  let egAddPointMode = false;
+  function egEnsurePointEditor() {
+    if (document.getElementById("egPointEditor")) return;
+    const wrap = document.querySelector("#tab-map .eg2-mapwrap");
+    if (!wrap) return;
+    const el = document.createElement("div");
+    el.id = "egPointEditor";
+    el.innerHTML = `<div class="eg-editor-card" role="dialog" aria-label="Corrigir ponto elétrico">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem">
+        <div><h3 id="egEditorTitle">Corrigir ponto</h3>
+        <div id="egEditorSub" style="font-size:.8rem;font-weight:700;color:#64748b;margin-top:.15rem"></div></div>
+        <button type="button" aria-label="Fechar" onclick="window.egClosePointEditor()" style="min-width:44px;min-height:44px;font-weight:900;border-radius:9999px;background:#f1f5f9">✕</button>
+      </div>
+      <label for="egEditorName">Nome do ponto</label>
+      <input id="egEditorName" type="text" autocomplete="off" placeholder="Ex.: NI31588">
+      <label for="egEditorAlim">Alimentador</label>
+      <input id="egEditorAlim" type="text" autocomplete="off" placeholder="Ex.: PIN10" style="text-transform:uppercase">
+      <label for="egEditorGroup">Tipo de equipamento</label>
+      <select id="egEditorGroup" onchange="window.egEditorGroupChanged()">
+        <option value="fusivel">Chave fusível</option>
+        <option value="faca">Chave faca</option>
+        <option value="religador">Religador</option>
+        <option value="ctl">CTL</option>
+        <option value="transformador">Transformador</option>
+        <option value="generico">Outro dispositivo</option>
+      </select>
+      <div id="egEditorModeloWrap">
+        <label for="egEditorModelo">Modelo / elo</label>
+        <input id="egEditorModelo" type="text" autocomplete="off" placeholder="Ex.: elo 10K, 400, RG DAT, CTL">
+      </div>
+      <div id="egEditorPotenciaWrap" class="hidden">
+        <label for="egEditorPotencia">Potência (kVA)</label>
+        <input id="egEditorPotencia" type="number" inputmode="numeric" placeholder="Ex.: 75">
+      </div>
+      <label for="egEditorEstado">Estado</label>
+      <select id="egEditorEstado">
+        <option value="">Não informar</option>
+        <option value="FECHADO">Fechado</option>
+        <option value="ABERTO">Aberto</option>
+      </select>
+      <label>Coordenada</label>
+      <div id="egEditorCoords" style="font-size:.85rem;font-weight:800"></div>
+      <div style="display:flex;gap:.5rem;margin-top:.55rem;flex-wrap:wrap">
+        <button type="button" onclick="window.egEditorUseGps()" style="flex:1;min-height:46px;border-radius:.9rem;border:2px solid #38bdf8;background:#e0f2fe;color:#0369a1;font-weight:900;font-size:.82rem">📍 Usar meu GPS</button>
+        <button type="button" onclick="window.egEditorUseCenter()" style="flex:1;min-height:46px;border-radius:.9rem;border:2px solid #cbd5e1;background:#fff;color:#334155;font-weight:900;font-size:.82rem">◎ Centro do mapa</button>
+      </div>
+      <div class="eg-editor-actions">
+        <button type="button" id="egEditorRemoveBtn" onclick="window.egRemovePointFromEditor()" style="background:#fff1f2;color:#e11d48;border:2px solid #fda4af">Remover ponto</button>
+        <button type="button" onclick="window.egClosePointEditor()" style="background:#f1f5f9;color:#334155">Cancelar</button>
+        <button type="button" onclick="window.egSavePointEditor()" style="background:#f59e0b;color:#0f172a">Salvar correção</button>
+      </div>
+    </div>`;
+    el.addEventListener("click", (ev) => { if (ev.target === el) window.egClosePointEditor(); });
+    wrap.appendChild(el);
+  }
+  window.egEditorGroupChanged = function () {
+    const g = document.getElementById("egEditorGroup")?.value;
+    document.getElementById("egEditorPotenciaWrap")?.classList.toggle("hidden", g !== "transformador");
+    document.getElementById("egEditorModeloWrap")?.classList.toggle("hidden", g === "transformador");
+  };
+  function egEditorSyncCoords() {
+    const el = document.getElementById("egEditorCoords");
+    if (el && egEditorState) el.textContent = egEditorState.lat.toFixed(6) + ", " + egEditorState.lng.toFixed(6);
+  }
+  function egOpenEditor(state) {
+    egEnsurePointEditor();
+    egEditorState = state;
+    const pt = state.pt || {};
+    document.getElementById("egEditorTitle").textContent = state.mode === "add" ? "Adicionar ponto" : "Corrigir ponto";
+    document.getElementById("egEditorSub").textContent = state.mode === "add"
+      ? "Equipamento novo, que ainda não está na base oficial."
+      : (pt.name + " · " + pt.alim + " · hoje na base: " + (pt.corrigido && pt.corrigido.before ? pt.corrigido.before.label : egPointLabel(pt)));
+    const nameEl = document.getElementById("egEditorName");
+    nameEl.value = pt.name || "";
+    nameEl.readOnly = state.mode !== "add";
+    const alimEl = document.getElementById("egEditorAlim");
+    alimEl.value = pt.alim || (egBase.selected[0] || "PIN01");
+    alimEl.readOnly = state.mode !== "add";
+    document.getElementById("egEditorGroup").value = pt.name ? egPointGroup(pt) : "fusivel";
+    document.getElementById("egEditorModelo").value = pt.modelo || "";
+    document.getElementById("egEditorPotencia").value = pt.potencia || "";
+    const est = String(pt.estado || "").toUpperCase();
+    document.getElementById("egEditorEstado").value = est.startsWith("ABERT") ? "ABERTO" : est.startsWith("FECHAD") ? "FECHADO" : "";
+    document.getElementById("egEditorRemoveBtn").style.display = state.mode === "add" ? "none" : "";
+    window.egEditorGroupChanged();
+    egEditorSyncCoords();
+    document.getElementById("egPointEditor").classList.add("open");
+  }
+  window.egOpenPointEditor = function () {
+    if (!egLastPoint) return;
+    egOpenEditor({ mode: "edit", pt: egLastPoint, lat: egLastPoint.lat, lng: egLastPoint.lng });
+  };
+  window.egClosePointEditor = function () {
+    document.getElementById("egPointEditor")?.classList.remove("open");
+    egEditorState = null;
+  };
+  window.egEditorUseCenter = function () {
+    if (!egEditorState || !state.map) return;
+    const c = state.map.getCenter();
+    egEditorState.lat = c.lat; egEditorState.lng = c.lng;
+    egEditorSyncCoords();
+  };
+  window.egEditorUseGps = function () {
+    if (!navigator.geolocation) { showToast("GPS indisponível neste aparelho.", "warn"); return; }
+    navigator.geolocation.getCurrentPosition((pos) => {
+      if (!egEditorState) return;
+      egEditorState.lat = pos.coords.latitude; egEditorState.lng = pos.coords.longitude;
+      egEditorSyncCoords();
+      showToast("Coordenada do GPS aplicada.", "success");
+    }, () => showToast("Não consegui pegar o GPS. Confira a permissão de localização.", "error"),
+    { enableHighAccuracy: true, timeout: 12000 });
+  };
+  async function egSaveCorrection(doc) {
+    const col = egCorrCollection();
+    if (!col) { showToast("Faça login para salvar correções.", "error"); return false; }
+    doc.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+    // Sem await do servidor: offline, a escrita fica na fila do Firestore e o
+    // snapshot local já aplica a correção na hora.
+    col.doc(doc.id).set(doc, { merge: true }).catch((err) => {
+      console.warn("Salvar correção:", err && err.message);
+      showToast("Não consegui salvar a correção na nuvem (conexão ou permissão). Ela vale neste aparelho até fechar o app — exporte para não perder.", "error");
+    });
+    // Aplica localmente já, sem esperar o snapshot (sem o carimbo do servidor)
+    const local = Object.assign({}, doc); delete local.updatedAt;
+    egCorrections.set(egCorrKey(doc.name, doc.alim), local);
+    await egRefreshAfterCorrections();
+    return true;
+  }
+  window.egSavePointEditor = async function () {
+    if (!egEditorState) return;
+    const name = document.getElementById("egEditorName").value.trim().toUpperCase();
+    const alim = document.getElementById("egEditorAlim").value.trim().toUpperCase();
+    const group = document.getElementById("egEditorGroup").value;
+    if (!name || !alim) { showToast("Informe nome do ponto e alimentador.", "warn"); return; }
+    if (egEditorState.mode === "add") {
+      try {
+        const raw = await egLoadPontosBase();
+        const existing = egLookupPoint(raw, name);
+        if (existing && !existing.ambiguous && existing.alim === alim) {
+          showToast(name + " já existe na base (" + alim + "). Abra o ponto e use “Corrigir ponto”.", "warn");
+          return;
+        }
+      } catch (e) {}
+    }
+    const pt = egEditorState.pt || {};
+    const previous = egCorrFor(name, alim);
+    const doc = {
+      id: egCorrDocId(name, alim),
+      kind: egEditorState.mode === "add" ? "add" : "update",
+      name, alim,
+      lat: egEditorState.lat, lng: egEditorState.lng,
+      before: egEditorState.mode === "add" ? null
+        : (previous && previous.before ? previous.before : egSnapshotOf(pt)),
+      after: {
+        group,
+        modelo: group === "transformador" ? "" : document.getElementById("egEditorModelo").value.trim(),
+        potencia: group === "transformador" ? document.getElementById("egEditorPotencia").value.trim() : "",
+        estado: document.getElementById("egEditorEstado").value
+      },
+      createdAt: (previous && previous.createdAt) || new Date().toISOString(),
+      createdBy: state.user ? state.user.uid : ""
+    };
+    if (await egSaveCorrection(doc)) {
+      window.egClosePointEditor();
+      const inScope = egBase.selected.length ? egBase.selected.includes(alim) : /^PIN(0[1-9]|1[01])$/.test(alim);
+      showToast(inScope
+        ? "Correção salva: " + name + " agora é " + egGroupLabelOf(group) + " no seu mapa."
+        : "Correção salva. " + name + " aparece no mapa quando o alimentador " + alim + " estiver selecionado.", "success");
+      egLastPoint = { name, alim, lat: doc.lat, lng: doc.lng };
+      const db2 = await egLoadPontos().catch(() => null);
+      const shown = db2 && egLookupPoint(db2, name);
+      if (shown && !shown.ambiguous) egShowPointOnMap(shown);
+    }
+  };
+  window.egRemovePointFromEditor = async function () {
+    if (!egEditorState || egEditorState.mode !== "edit") return;
+    const pt = egEditorState.pt;
+    if (!confirm("Remover " + pt.name + " (" + pt.alim + ") do seu mapa? Dá para desfazer na lista de correções.")) return;
+    const previous = egCorrFor(pt.name, pt.alim);
+    const doc = {
+      id: egCorrDocId(pt.name, pt.alim), kind: "remove",
+      name: pt.name, alim: pt.alim, lat: pt.lat, lng: pt.lng,
+      before: previous && previous.before ? previous.before : egSnapshotOf(pt),
+      after: null,
+      createdAt: (previous && previous.createdAt) || new Date().toISOString(),
+      createdBy: state.user ? state.user.uid : ""
+    };
+    if (await egSaveCorrection(doc)) {
+      window.egClosePointEditor();
+      window.egClosePointCard();
+      showToast(pt.name + " removido do seu mapa.", "success");
+    }
+  };
+  window.egUndoCorrectionById = function (id) {
+    const c = [...egCorrections.values()].find((x) => (x.id || egCorrDocId(x.name, x.alim)) === id);
+    if (!c) return;
+    const col = egCorrCollection();
+    egCorrections.delete(egCorrKey(c.name, c.alim));
+    if (col) col.doc(c.id || egCorrDocId(c.name, c.alim)).delete().catch((err) => console.warn("Desfazer correção:", err && err.message));
+    egRefreshAfterCorrections();
+    showToast("Correção de " + c.name + " desfeita. Voltou ao que está na base.", "success");
+  };
+  window.egUndoCorrection = function () {
+    if (!egLastPoint || !egLastPoint.corrigido) return;
+    window.egUndoCorrectionById(egLastPoint.corrigido.id || egCorrDocId(egLastPoint.name, egLastPoint.alim));
+  };
+  window.egStartAddPoint = function () {
+    window.egToggleMapDrawer(false);
+    if (egExplore.active) window.egCloseExplore();
+    egAddPointMode = true;
+    egEnsureAddPointMapHook();
+    egSetHint("mapPointHint", "Toque no mapa onde está o equipamento novo.", "ok");
+    showToast("Toque no mapa onde está o equipamento novo.", "info");
+  };
+  function egEnsureAddPointMapHook() {
+    initMapIfNeeded();
+    if (!state.map || state.map._egAddPointHook) return;
+    state.map._egAddPointHook = true;
+    state.map.on("click", (ev) => {
+      if (!egAddPointMode) return;
+      egAddPointMode = false;
+      egOpenEditor({ mode: "add", pt: {}, lat: ev.latlng.lat, lng: ev.latlng.lng });
+    });
+    state.map.on("contextmenu", (ev) => {
+      if (ev.originalEvent) ev.originalEvent.preventDefault();
+      egAddPointMode = false;
+      egOpenEditor({ mode: "add", pt: {}, lat: ev.latlng.lat, lng: ev.latlng.lng });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    egBuildMapDrawer();
+    egSubscribeCorrections();
+    setInterval(egSubscribeCorrections, 3000);
+    const hookTimer = setInterval(() => {
+      if (state.map) { egEnsureAddPointMapHook(); clearInterval(hookTimer); }
+    }, 800);
+    setTimeout(() => clearInterval(hookTimer), 30000);
   });
 
   document.addEventListener("DOMContentLoaded", () => {
