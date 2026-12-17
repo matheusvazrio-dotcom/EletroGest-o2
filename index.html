@@ -485,6 +485,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-subestacao-v19: seletor em duas etapas — subestação, depois alimentadores dela */
 /* eg-picker-v20: dois botões recolhíveis (subestação/alimentadores), balão que recolhe */
 /* eg-mapa-destaque-v21: legenda recolhível, mapa maior, tela cheia */
+/* eg-fix-mapa-v22: altura do mapa com especificidade maior (regressão v21) */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
@@ -739,6 +740,32 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
   #tab-map:fullscreen,#tab-map.eg-map-fullscreen{padding:.45rem;gap:.4rem}
   #tab-map:fullscreen .eg-base-note,#tab-map.eg-map-fullscreen .eg-base-note{display:none}
 }
+/* ===== eg-fix-mapa-v22: regressão da v21 (mapa sumiu no tablet) =====
+   Causa: em <=1024px a regra antiga "#tab-map>div:last-child{height:auto!important;flex:1}"
+   tem especificidade maior que ".eg2-mapwrap{height:...!important}" da v21, então a
+   altura nova nunca valia; quem segurava o tamanho era o min-height do #map (v16),
+   que a v21 zerou. Resultado: container do mapa colapsou para ~0 e, com o main
+   centralizando na vertical, os controles ficaram no meio de um vazio.
+   Correção: altura do mapa com especificidade maior que a regra antiga, min-height
+   de reserva no #map e main alinhado ao topo. */
+main{justify-content:flex-start!important}
+#tab-map>.eg2-mapwrap{flex:none!important;height:min(78dvh,820px)!important;min-height:540px!important;overflow:hidden;position:relative}
+#tab-map>.eg2-mapwrap>#map{height:100%!important;min-height:540px!important;width:100%}
+@media (max-width:1024px){
+  #tab-map>.eg2-mapwrap{height:min(76dvh,780px)!important;min-height:500px!important}
+  #tab-map>.eg2-mapwrap>#map{min-height:500px!important}
+}
+@media (max-width:640px){
+  #tab-map>.eg2-mapwrap{height:min(72dvh,680px)!important;min-height:460px!important}
+  #tab-map>.eg2-mapwrap>#map{min-height:460px!important}
+}
+@media (max-width:640px) and (orientation:landscape){
+  #tab-map>.eg2-mapwrap{height:min(84dvh,560px)!important;min-height:340px!important}
+  #tab-map>.eg2-mapwrap>#map{min-height:340px!important}
+}
+/* Tela cheia continua flexível: lá o pai tem altura definida (100dvh) */
+#tab-map:fullscreen>.eg2-mapwrap,#tab-map.eg-map-fullscreen>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}
+#tab-map:fullscreen>.eg2-mapwrap>#map,#tab-map.eg-map-fullscreen>.eg2-mapwrap>#map{height:100%!important;min-height:0!important}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
