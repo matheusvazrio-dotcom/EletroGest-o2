@@ -486,6 +486,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-picker-v20: dois botões recolhíveis (subestação/alimentadores), balão que recolhe */
 /* eg-mapa-destaque-v21: legenda recolhível, mapa maior, tela cheia */
 /* eg-fix-mapa-v22: altura do mapa com especificidade maior (regressão v21) */
+/* eg-mapa-celular-v24 */
 /* eg-fix-editar-v23: troca ficha->editar não fecha mais a tela (back agendado) */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
@@ -767,6 +768,60 @@ main{justify-content:flex-start!important}
 /* Tela cheia continua flexível: lá o pai tem altura definida (100dvh) */
 #tab-map:fullscreen>.eg2-mapwrap,#tab-map.eg-map-fullscreen>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}
 #tab-map:fullscreen>.eg2-mapwrap>#map,#tab-map.eg-map-fullscreen>.eg2-mapwrap>#map{height:100%!important;min-height:0!important}
+
+/* ===== eg-mapa-celular-v24: mapa protagonista no smartphone (<=640px) =====
+   Print A54 17/12: controles no topo + mapa pequeno + chips/ferramentas/card
+   cobrindo o mapa + vazio embaixo. No celular o mapa ocupa toda a altura
+   útil; filtros/busca/camadas/seletor viram painel recolhível sobre o mapa
+   (botão ⚙), chips e ferramentas viram ícones pequenos e o card compacta.
+   Tablet (641-1024px) e desktop: sem nenhuma alteração. */
+.eg-mobile-only{display:none!important}
+@media (max-width:640px){
+  .eg-mobile-only{display:inline-flex!important}
+  /* Mapa em toda a altura útil entre cabeçalho e barra inferior, sem vazio */
+  #tab-map{position:relative;height:calc(100dvh - 64px - var(--eg-nav-h) - .75rem)!important;min-height:420px;display:flex;flex-direction:column;gap:0!important;margin:0 -.35rem}
+  #tab-map.hidden{display:none!important}
+  #tab-map>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important;border-radius:1.15rem}
+  #tab-map>.eg2-mapwrap>#map{height:100%!important;min-height:0!important}
+  /* Controles: painel recolhível sobre o mapa, fechado por padrão */
+  #tab-map .eg-map-filters,#tab-map .eg-map-panel{position:absolute;left:.4rem;right:.4rem;z-index:730;display:none;box-shadow:0 16px 38px rgba(15,23,42,.32);border-radius:1.1rem!important}
+  #tab-map.eg-controls-open .eg-map-filters{display:flex;top:3.35rem;flex-wrap:nowrap!important;overflow-x:auto;padding:.5rem!important;gap:.45rem!important}
+  #tab-map.eg-controls-open .eg-map-panel{display:block;top:7.1rem;max-height:calc(100% - 7.6rem);overflow-y:auto;padding:.6rem!important}
+  #tab-map .eg-map-filters>*{flex:0 0 auto}
+  #tab-map .eg-map-filters select{min-width:132px}
+  #locationPermissionBanner{position:absolute;top:3.35rem;left:.4rem;right:.4rem;z-index:732}
+  #locationPermissionBanner.hidden{display:none!important}
+  /* Chips de urgência pequenos, sem cobrir o topo */
+  .eg2-mapchips{top:.45rem!important;left:.45rem!important;right:9.2rem!important;gap:.35rem}
+  .eg2-mapchip{min-height:36px!important;padding:.35rem .65rem!important;font-size:.8rem!important}
+  /* Ferramentas só ícone, sem texto quebrando */
+  .eg-map-tools{top:.45rem;right:.45rem;gap:.35rem}
+  .eg-map-toolbtn{width:44px;height:44px;min-height:44px;padding:0!important;justify-content:center;font-size:1.05rem}
+  .eg-map-toolbtn .eg-tool-lbl{display:none}
+  #egLegendPanel{top:3.35rem;right:.45rem}
+  .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:3.35rem!important;margin-left:.45rem}
+  /* Card da ordem/ponto compacto, sem cobrir metade do mapa */
+  #mapOrderCard{left:.4rem;right:.4rem;bottom:.4rem;max-height:48%}
+  #mapOrderCard .eg2-card{padding:.7rem .75rem .7rem .95rem;border-radius:1.2rem}
+  #mapOrderCard .eg2-head{gap:.55rem}
+  #mapOrderCard .eg2-cat{font-size:1.08rem}
+  #mapOrderCard .eg2-os,#mapOrderCard .eg2-os button{font-size:1rem!important}
+  #mapOrderCard .eg2-caticon{width:38px;height:38px}
+  #mapOrderCard .eg2-caticon svg{width:21px;height:21px}
+  #mapOrderCard .eg2-age{font-size:.78rem;padding:.28rem .55rem}
+  #mapOrderCard .eg2-loc{font-size:.86rem;margin-top:.35rem}
+  #mapOrderCard .eg2-badges{gap:.35rem;margin-top:.45rem}
+  #mapOrderCard .eg2-badge{font-size:.7rem;padding:.28rem .55rem}
+  #mapOrderCard .eg2-actions{margin-top:.55rem;gap:.5rem;grid-template-columns:1fr 52px 52px}
+  #mapOrderCard .eg2-btn-fisc,#mapOrderCard .eg2-btn-icon{min-height:46px}
+  #mapOrderCard .eg-point-card{padding:.75rem .85rem;border-radius:1.2rem}
+  #egExploreSheet{left:.4rem;right:.4rem;bottom:.4rem;max-height:52%}
+}
+/* Tela cheia no celular: mesma lógica, mapa flexível ocupando tudo */
+@media (max-width:640px){
+  #tab-map:fullscreen,#tab-map.eg-map-fullscreen{height:100dvh!important;min-height:0;margin:0}
+  #tab-map:fullscreen>.eg2-mapwrap,#tab-map.eg-map-fullscreen>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}
+}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -973,8 +1028,9 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" class="eg2-mapchip" data-mapquick="today" aria-pressed="false" onclick="window.setMapQuickFilter('today')">De hoje <b id="mapChipToday">0</b></button>
 </div>
 <div class="eg-map-tools">
-<button type="button" id="egLegendBtn" class="eg-map-toolbtn" aria-expanded="false" aria-controls="egLegendPanel" onclick="window.egToggleLegend()">☰ Legenda</button>
-<button type="button" id="egFullscreenBtn" class="eg-map-toolbtn" aria-pressed="false" onclick="window.egToggleMapFullscreen()" title="Abrir o mapa em tela cheia">⛶ <span id="egFullscreenLbl">Tela cheia</span></button>
+<button type="button" id="egMobileControlsBtn" class="eg-map-toolbtn eg-mobile-only" aria-expanded="false" aria-label="Abrir controles do mapa: filtros, busca, camadas e alimentadores" title="Controles do mapa" onclick="window.egToggleMobileControls()">⚙</button>
+<button type="button" id="egLegendBtn" class="eg-map-toolbtn" aria-expanded="false" aria-controls="egLegendPanel" aria-label="Legenda do mapa" title="Legenda" onclick="window.egToggleLegend()">☰ <span class="eg-tool-lbl">Legenda</span></button>
+<button type="button" id="egFullscreenBtn" class="eg-map-toolbtn" aria-pressed="false" onclick="window.egToggleMapFullscreen()" title="Abrir o mapa em tela cheia" aria-label="Tela cheia">⛶ <span id="egFullscreenLbl" class="eg-tool-lbl">Tela cheia</span></button>
 </div>
 <div id="egLegendPanel" class="hidden" role="region" aria-label="Legendas do mapa">
 <div class="eg-legend-title">Urgência das ordens</div>
@@ -5549,6 +5605,16 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("mapPointSearchBtn")?.addEventListener("click", () => window.egSearchPointOnMap());
   });
 
+  // ===== eg-mapa-celular-v24: controles recolhíveis no smartphone =====
+  window.egToggleMobileControls = function (force) {
+    const tab = document.getElementById("tab-map");
+    const btn = document.getElementById("egMobileControlsBtn");
+    if (!tab) return;
+    const open = typeof force === "boolean" ? force : !tab.classList.contains("eg-controls-open");
+    tab.classList.toggle("eg-controls-open", open);
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+    if (!open && typeof window.egClosePickers === "function") window.egClosePickers();
+  };
   // ===== eg-mapa-destaque-v21: legenda recolhível + mapa em tela cheia =====
   window.egToggleLegend = function (force) {
     const panel = document.getElementById("egLegendPanel");
