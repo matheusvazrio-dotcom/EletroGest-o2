@@ -486,6 +486,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-picker-v20: dois botões recolhíveis (subestação/alimentadores), balão que recolhe */
 /* eg-mapa-destaque-v21: legenda recolhível, mapa maior, tela cheia */
 /* eg-fix-mapa-v22: altura do mapa com especificidade maior (regressão v21) */
+/* eg-fix-editar-v23: troca ficha->editar não fecha mais a tela (back agendado) */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
@@ -2587,7 +2588,7 @@ Clique fora da imagem ou em Fechar para voltar.
   // MODAL DE EDIÇÃO DA ORDEM
   window.openEditOrderModal = function (orderId) {
     const order = state.orders.find((o) => o.id === orderId);
-    if (!order) return;
+    if (!order) { showToast("Não foi possível localizar a ordem para editar. Feche e abra a ficha novamente.", "error"); return; }
 
     state.editingOrderId = orderId;
 
@@ -4137,7 +4138,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
   window.openFiscalizarModal = function (orderId) {
     const order = state.orders.find((o) => o.id === orderId);
-    if (!order) return;
+    if (!order) { showToast("Não foi possível localizar a ordem para fiscalizar. Feche e abra a ficha novamente.", "error"); return; }
 
     state.fiscalizingOrderId = orderId;
     state.fiscalizarPhotoBase64 = order.photoBase64 || null;
@@ -4687,13 +4688,17 @@ Clique fora da imagem ou em Fechar para voltar.
   }
   function egModalOpened(id) {
     if (egModalStack.includes(id)) return;
-    if (egExpectedPops > 0 && egModalStack.length) {
-      // Troca de card (ex.: ficha -> fiscalizar): reaproveita a entrada do histórico.
+    if (egExpectedPops > 0 && !egModalStack.length) {
+      // Troca de card (ex.: ficha -> editar/fiscalizar): a ficha já saiu da
+      // pilha ao fechar, então a pilha está vazia e há um history.back()
+      // agendado. Reaproveita a entrada do histórico e cancela esse back,
+      // senão ele dispara ~90ms depois e fecha o card recém-aberto.
       if (egPendingBackTimer) clearTimeout(egPendingBackTimer);
       egPendingBackTimer = null;
       egExpectedPops -= 1;
-      egModalStack[egModalStack.length - 1] = id;
+      egModalStack.push(id);
       history.replaceState({ egModal: id }, "");
+      if (egExpectedPops > 0) egScheduleBacks();
       return;
     }
     egModalStack.push(id);
