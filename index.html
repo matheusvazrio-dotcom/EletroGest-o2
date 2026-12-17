@@ -483,6 +483,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-tracado-fix-v15: traçado no renderer padrão (overlayPane), sem pane/canvas customizado */
 /* eg-multi-alimentador-v18: vários alimentadores ao mesmo tempo no traçado/pontos (até 6) */
 /* eg-subestacao-v19: seletor em duas etapas — subestação, depois alimentadores dela */
+/* eg-picker-v20: dois botões recolhíveis (subestação/alimentadores), balão que recolhe */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
@@ -570,6 +571,25 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 .eg-feeder-search-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;width:100%;margin-top:.55rem}
 .eg-feeder-search-row .eg-point-wrap{flex:1;min-width:170px;max-width:320px}
 @media (max-width:640px){.eg-feeder-list{grid-template-columns:1fr 1fr}.eg-sub-btn{flex:1 1 auto;justify-content:center}}
+
+/* eg-picker-v20: dois botões recolhíveis */
+.eg-picker{position:relative;width:100%}
+.eg-picker-bar{display:flex;gap:.5rem;width:100%}
+.eg-picker-btn{flex:1;min-height:48px;padding:.55rem .8rem;border-radius:9999px;border:2px solid #99f6e4;background:#f0fdfa;color:#115e59;font-size:.86rem;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
+.dark .eg-picker-btn{background:#042f2e;border-color:#115e59;color:#99f6e4}
+.eg-picker-btn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eg-picker-btn .chev{flex:0 0 auto;font-size:.8rem;transition:transform .15s}
+.eg-picker-btn[aria-expanded="true"]{background:#0f766e;border-color:#115e59;color:#fff}
+.eg-picker-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.eg-picker-panel{position:absolute;left:0;right:0;top:calc(100% + .45rem);z-index:900;background:#fff;border:2px solid #99f6e4;border-radius:1.2rem;box-shadow:0 18px 40px rgba(15,23,42,.3);padding:.75rem;max-height:min(58dvh,520px);overflow-y:auto}
+.dark .eg-picker-panel{background:#0f172a;border-color:#115e59}
+.eg-picker-panel.hidden{display:none}
+.eg-picker-foot{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
+.eg-picker-done{flex:1;min-height:46px;border-radius:9999px;background:#0f766e;color:#fff;font-weight:900;font-size:.88rem}
+.eg-feeder-chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:.15rem;scrollbar-width:thin}
+.eg-feeder-chip{flex:0 0 auto}
+@media (max-width:640px){.eg-picker-bar{flex-direction:row}.eg-picker-btn{font-size:.8rem;padding:.5rem .65rem}.eg-picker-panel{max-height:62dvh}}
+
 
 .eg-net-cluster{width:38px;height:38px;border-radius:9999px;background:rgba(14,165,233,.88);border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.4);color:#fff;font-weight:900;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 /* ===== eg-tracado-v12: traçado dos alimentadores ===== */
@@ -813,19 +833,30 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 
 <div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 p-3.5 rounded-2xl shadow-sm">
 <div class="eg-feeder-row">
-<div class="eg-sub-wrap">
-<div class="eg-sub-step">1 · Escolha a subestação</div>
-<div id="egSubGrid" class="eg-sub-grid" role="group" aria-label="Subestações"></div>
-<div class="eg-sub-step" id="egFeederStepLabel" style="margin-top:.6rem">2 · Marque os alimentadores (até 6 no mapa)</div>
-<div id="egFeederList" class="eg-feeder-list" role="group" aria-label="Alimentadores da subestação escolhida"></div>
+<div class="eg-picker" id="egPicker">
+<div class="eg-picker-bar">
+<button type="button" id="egSubBtn" class="eg-picker-btn" aria-expanded="false" aria-haspopup="true" onclick="window.egTogglePicker('sub')"><span class="lbl" id="egSubBtnLbl">Subestação: Piratininga</span><span class="chev">▾</span></button>
+<button type="button" id="egFeedersBtn" class="eg-picker-btn" aria-expanded="false" aria-haspopup="true" onclick="window.egTogglePicker('feeders')"><span class="lbl" id="egFeedersBtnLbl">Alimentadores (PIN01–PIN11)</span><span class="chev">▾</span></button>
+</div>
+<div id="egSubPanel" class="eg-picker-panel hidden" role="group" aria-label="Escolher subestação">
+<div class="eg-sub-step">Escolha a subestação</div>
+<div id="egSubGrid" class="eg-sub-grid"></div>
+</div>
+<div id="egFeederPanel" class="eg-picker-panel hidden" role="group" aria-label="Marcar alimentadores">
+<div class="eg-sub-step" id="egFeederStepLabel">Marque os alimentadores (até 6 no mapa)</div>
+<div id="egFeederList" class="eg-feeder-list"></div>
 <div class="eg-feeder-search-row">
 <label for="egFeederSearch" class="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">Ou busque pelo código</label>
 <div class="eg-point-wrap">
 <input type="text" id="egFeederSearch" placeholder="Ex.: PIN05, INO07…" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500">
 <div id="egFeederAc" class="eg-point-ac hidden"></div>
 </div>
+</div>
+<div class="eg-picker-foot">
 <button type="button" id="egFeederBackBtn" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm" onclick="window.egBackToPin()" title="Voltar ao conjunto padrão de Piratininga">Piratininga (PIN01–PIN11)</button>
 <button type="button" id="egFeederClearBtn" class="hidden px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black shadow-sm" onclick="window.egClearFeeders()">Limpar seleção</button>
+<button type="button" class="eg-picker-done" onclick="window.egClosePickers()">Pronto ✓</button>
+</div>
 </div>
 </div>
 <div id="egFeederChips" class="eg-feeder-chips" aria-label="Alimentadores selecionados"></div>
@@ -5188,6 +5219,34 @@ Clique fora da imagem ou em Fechar para voltar.
   ];
   egBase.openSub = "PIN";
   egBase.indexCache = null;
+  egBase.pickerOpen = null; // v20: null | "sub" | "feeders" — fechado por padrão
+  function egPickerSyncUI() {
+    const subLbl = document.getElementById("egSubBtnLbl");
+    if (subLbl) subLbl.textContent = "Subestação: " + egSubName(egBase.openSub);
+    const fLbl = document.getElementById("egFeedersBtnLbl");
+    if (fLbl) fLbl.textContent = egBase.selected.length
+      ? "Alimentadores (" + egBase.selected.length + " no mapa)"
+      : "Alimentadores (PIN01–PIN11)";
+    const subPanel = document.getElementById("egSubPanel");
+    const feederPanel = document.getElementById("egFeederPanel");
+    if (subPanel) subPanel.classList.toggle("hidden", egBase.pickerOpen !== "sub");
+    if (feederPanel) feederPanel.classList.toggle("hidden", egBase.pickerOpen !== "feeders");
+    const subBtn = document.getElementById("egSubBtn");
+    const feedersBtn = document.getElementById("egFeedersBtn");
+    if (subBtn) subBtn.setAttribute("aria-expanded", String(egBase.pickerOpen === "sub"));
+    if (feedersBtn) feedersBtn.setAttribute("aria-expanded", String(egBase.pickerOpen === "feeders"));
+  }
+  window.egTogglePicker = function (which) {
+    egBase.pickerOpen = egBase.pickerOpen === which ? null : which;
+    if (egBase.pickerOpen) egRenderSubstationUI();
+    egPickerSyncUI();
+  };
+  window.egClosePickers = function () { egBase.pickerOpen = null; egPickerSyncUI(); };
+  document.addEventListener("click", (ev) => {
+    if (!egBase.pickerOpen) return;
+    const picker = document.getElementById("egPicker");
+    if (picker && !picker.contains(ev.target)) window.egClosePickers();
+  });
   function egFeederPrefix(f) { const m = String(f || "").match(/^[A-Z]+/); return m ? m[0] : ""; }
   function egSubName(prefix) {
     const hit = EG_SUBSTATIONS.find(([p]) => p === prefix);
@@ -5196,6 +5255,9 @@ Clique fora da imagem ou em Fechar para voltar.
   window.egOpenSubstation = function (prefix) {
     egBase.openSub = String(prefix || "PIN").toUpperCase();
     egRenderSubstationUI();
+    // v20: selecionou a subestação, recolhe e já abre os alimentadores dela
+    egBase.pickerOpen = "feeders";
+    egPickerSyncUI();
   };
   function egRenderSubstationUI() {
     const grid = document.getElementById("egSubGrid");
@@ -5225,7 +5287,7 @@ Clique fora da imagem ou em Fechar para voltar.
       return `<button type="button" class="eg-sub-btn" aria-pressed="${open}" onclick="window.egOpenSubstation('${pre}')" title="Ver alimentadores de ${escapeHtml(egSubName(pre))}">${escapeHtml(egSubName(pre))}<span class="n">${feeders.length}</span>${sel ? `<span class="sel">${sel} no mapa</span>` : ""}</button>`;
     }).join("");
     const label = document.getElementById("egFeederStepLabel");
-    if (label) label.textContent = "2 · Alimentadores de " + egSubName(egBase.openSub) + " — marque os que precisa (até " + EG_MAX_FEEDERS + " no mapa)";
+    if (label) label.textContent = "Alimentadores de " + egSubName(egBase.openSub) + " — marque os que precisa (até " + EG_MAX_FEEDERS + " no mapa)";
     const feeders = (byPrefix.get(egBase.openSub) || []).slice().sort((a, b) => a[0].localeCompare(b[0]));
     list.innerHTML = feeders.map(([f, np, nt]) => {
       const on = egBase.selected.includes(f);
@@ -5251,9 +5313,10 @@ Clique fora da imagem ou em Fechar para voltar.
         const nt = egBase.selected.reduce((acc, f) => acc + (((egBase.loaded.get(f) || {}).data || {}).l || []).length, 0);
         note.textContent = "No mapa: " + egBase.selected.join(" + ") + " · " + np + " pontos · " + nt + " trechos (KMZ 2024) · " + egBase.selected.length + "/" + EG_MAX_FEEDERS + " alimentadores";
       } else {
-        note.textContent = "Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · escolha a subestação e marque os alimentadores para comparar no mesmo mapa";
+        note.textContent = "Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · toque em Subestação e Alimentadores para comparar no mesmo mapa";
       }
     }
+    egPickerSyncUI();
   }
   window.egAddFeeder = async function (feeder) {
     feeder = String(feeder || "").toUpperCase().trim();
