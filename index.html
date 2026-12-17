@@ -882,6 +882,27 @@ main{justify-content:flex-start!important}
 #tab-map:fullscreen,#tab-map.eg-map-fullscreen{height:100dvh!important}
 #tab-map:fullscreen>.eg2-mapwrap,#tab-map.eg-map-fullscreen>.eg2-mapwrap{flex:1 1 auto!important;height:auto!important;min-height:0!important}
 
+/* ===== eg-legenda-alimentadores-v27 + eg-gps-edicao-v27 ===== */
+#egSelectedFeedersLegend{position:absolute;left:.6rem;bottom:1.7rem;z-index:665;max-width:min(72%,350px);background:rgba(255,255,255,.94);border:1px solid #cbd5e1;border-radius:.9rem;padding:.42rem .55rem;box-shadow:0 8px 22px rgba(15,23,42,.24);color:#1e293b;font-size:.72rem;font-weight:900}
+.dark #egSelectedFeedersLegend{background:rgba(15,23,42,.94);border-color:#334155;color:#e2e8f0}
+#egSelectedFeedersLegend.hidden{display:none!important}
+.eg-feeders-legend-head{display:flex;align-items:center;gap:.45rem;width:100%;min-height:24px;padding:0;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.eg-feeders-legend-head small{margin-left:auto;color:#64748b;font-size:.65rem}
+.dark .eg-feeders-legend-head small{color:#94a3b8}
+.eg-feeders-legend-items{display:flex;flex-wrap:wrap;gap:.28rem .55rem;margin-top:.28rem;max-height:3.55rem;overflow-y:auto;padding-right:.15rem;scrollbar-width:thin}
+#egSelectedFeedersLegend.collapsed .eg-feeders-legend-items{display:none}
+.eg-feeders-legend-item{display:inline-flex;align-items:center;gap:.32rem;white-space:nowrap}
+.eg-feeders-legend-item i{display:inline-block;width:17px;height:5px;border-radius:9999px;box-shadow:0 0 0 1px rgba(255,255,255,.85),0 1px 3px rgba(15,23,42,.35)}
+.eg-feeders-legend-strip{display:inline-flex;overflow:hidden;border-radius:9999px;box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+.eg-feeders-legend-strip i{width:5px;height:5px}
+@media (max-width:640px){#egSelectedFeedersLegend{left:.5rem;bottom:1.55rem;max-width:78%;font-size:.68rem;padding:.38rem .5rem}.eg-feeders-legend-items{max-height:3.25rem}}
+.eg-gps-status{min-height:1.15rem;margin-top:.45rem;font-size:.76rem;font-weight:800;line-height:1.35;color:#64748b}
+.dark .eg-gps-status{color:#94a3b8}
+.eg-gps-status.ok{color:#047857}.dark .eg-gps-status.ok{color:#6ee7b7}
+.eg-gps-status.warn{color:#b45309}.dark .eg-gps-status.warn{color:#fcd34d}
+.eg-gps-status.error{color:#dc2626}.dark .eg-gps-status.error{color:#fca5a5}
+.eg-use-location-btn:disabled{opacity:.65;cursor:wait}
+
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -1103,6 +1124,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
 <div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span><i class="eg-sym eg-sym-dia"></i>CTL</span><span><i class="eg-sym eg-sym-sq"></i>Religador</span><span><i class="eg-sym eg-sym-tri"></i>Transformador</span><span><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
 </div>
+<div id="egSelectedFeedersLegend" role="region" aria-label="Alimentadores selecionados e suas cores" aria-live="polite"></div>
 <div id="mapOrderCard" class="hidden"></div>
 <div id="egExploreSheet" class="hidden" role="region" aria-label="Pontos elétricos ao redor">
 <div class="eg-explore-head">
@@ -1536,9 +1558,12 @@ Ver todas por idade →
 </div>
 </div>
 
-<button type="button" onclick="window.useCurrentLocation()" class="w-full text-center py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-amber-400 transition-all border border-slate-300 dark:border-slate-700 flex items-center justify-center gap-2">
-📍 Usar a minha localização GPS atual
+<div>
+<button type="button" id="createUseLocationBtn" onclick="window.egUseCurrentLocationForOrder('create')" class="eg-use-location-btn w-full min-h-[48px] text-center py-2.5 px-4 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-white transition-all border border-sky-600 flex items-center justify-center gap-2">
+📍 Usar minha localização atual
 </button>
+<div id="createGpsStatus" class="eg-gps-status" aria-live="polite"></div>
+</div>
 
 <div>
 <label for="description" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">O que foi encontrado?</label>
@@ -1676,6 +1701,13 @@ Ver todas por idade →
 <label for="editLng" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Longitude</label>
 <input type="number" step="any" id="editLng" min="-180" max="180" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
 </div>
+</div>
+
+<div>
+<button type="button" id="editUseLocationBtn" onclick="window.egUseCurrentLocationForOrder('edit')" class="eg-use-location-btn w-full min-h-[48px] text-center py-2.5 px-4 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-white transition-all border border-sky-600 flex items-center justify-center gap-2">
+📍 Usar minha localização atual
+</button>
+<div id="editGpsStatus" class="eg-gps-status" aria-live="polite"></div>
 </div>
 
 <div>
@@ -2722,6 +2754,16 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("editLat").value = order.lat !== null && order.lat !== undefined ? order.lat : "";
     document.getElementById("editLng").value = order.lng !== null && order.lng !== undefined ? order.lng : "";
     document.getElementById("editDescription").value = order.description || "";
+    const editGpsBtn = document.getElementById("editUseLocationBtn");
+    if (editGpsBtn) { editGpsBtn.disabled = false; editGpsBtn.textContent = "📍 Usar minha localização atual"; }
+    const editGpsStatus = document.getElementById("editGpsStatus");
+    if (editGpsStatus) {
+      const hasCoords = order.lat !== null && order.lat !== undefined && order.lng !== null && order.lng !== undefined;
+      editGpsStatus.className = "eg-gps-status";
+      editGpsStatus.textContent = hasCoords
+        ? `Coordenada atual da ordem: ${Number(order.lat).toFixed(6)}, ${Number(order.lng).toFixed(6)}. Toque no botão para ajustar pela sua localização.`
+        : "Esta ordem ainda não tem coordenada. Toque no botão para preencher pela sua localização.";
+    }
 
     document.getElementById("editOrderModal")?.classList.remove("hidden");
   };
@@ -2759,7 +2801,8 @@ Clique fora da imagem ou em Fechar para voltar.
     const lat = latRaw !== "" && latRaw !== undefined ? Number(latRaw) : null;
     const lng = lngRaw !== "" && lngRaw !== undefined ? Number(lngRaw) : null;
 
-    if ((lat !== null && Number.isNaN(lat)) || (lng !== null && Number.isNaN(lng))) {
+    if ((lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ||
+        (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180))) {
       showToast("Latitude ou longitude inválida.", "warn");
       return;
     }
@@ -4138,26 +4181,66 @@ Clique fora da imagem ou em Fechar para voltar.
     sec.classList.toggle("hidden", statusVal !== "PROGRAMADO");
   };
 
-  window.useCurrentLocation = function () {
+  window.egUseCurrentLocationForOrder = function (mode) {
+    const isEdit = mode === "edit";
+    const latEl = document.getElementById(isEdit ? "editLat" : "lat");
+    const lngEl = document.getElementById(isEdit ? "editLng" : "lng");
+    const btn = document.getElementById(isEdit ? "editUseLocationBtn" : "createUseLocationBtn");
+    const statusEl = document.getElementById(isEdit ? "editGpsStatus" : "createGpsStatus");
+    const setStatus = (text, kind) => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.className = "eg-gps-status" + (kind ? " " + kind : "");
+    };
+    const restoreBtn = () => {
+      if (!btn) return;
+      btn.disabled = false;
+      btn.textContent = "📍 Usar minha localização atual";
+    };
+    if (!latEl || !lngEl) return;
     if (!navigator.geolocation) {
-      showToast("Geolocalização não suportada neste navegador.", "error");
+      setStatus("GPS indisponível neste aparelho/navegador. A coordenada existente foi mantida.", "error");
+      showToast("Geolocalização não suportada neste navegador. Coordenada existente mantida.", "error");
       return;
     }
-    showToast("Obtendo localização GPS...", "info");
+    if (btn) { btn.disabled = true; btn.textContent = "📍 Obtendo localização atual…"; }
+    setStatus("Obtendo GPS… a coordenada atual fica mantida até a captura confirmar.", "warn");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const latEl = document.getElementById("lat");
-        const lngEl = document.getElementById("lng");
-        if (latEl) latEl.value = pos.coords.latitude.toFixed(6);
-        if (lngEl) lngEl.value = pos.coords.longitude.toFixed(6);
-        showToast("Coordenadas GPS preenchidas!", "success");
+        const lat = Number(pos.coords.latitude);
+        const lng = Number(pos.coords.longitude);
+        const accuracy = Number(pos.coords.accuracy || 0);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          restoreBtn();
+          setStatus("O GPS retornou uma coordenada inválida. A coordenada existente foi mantida.", "error");
+          showToast("Coordenada do GPS inválida. Nada foi alterado.", "error");
+          return;
+        }
+        latEl.value = lat.toFixed(6);
+        lngEl.value = lng.toFixed(6);
+        [latEl, lngEl].forEach((el) => {
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        restoreBtn();
+        const precision = accuracy > 0 ? ` · precisão ±${Math.round(accuracy)} m` : "";
+        setStatus(`Coordenada capturada: ${lat.toFixed(6)}, ${lng.toFixed(6)}${precision}. ${isEdit ? "Toque em “Salvar Alterações” para gravar." : "Confira e crie a ordem para gravar."}`, "ok");
+        showToast("Localização atual preenchida" + (accuracy > 0 ? ` (precisão ±${Math.round(accuracy)} m)` : "") + ".", "success");
       },
       (err) => {
-        showToast("Não foi possível obter GPS: " + err.message, "error");
+        restoreBtn();
+        const reason = err && err.code === 1
+          ? "Permissão de localização negada. Libere a localização nas permissões do navegador/app e tente de novo."
+          : err && err.code === 3
+            ? "O GPS demorou demais para responder. Tente de novo em local aberto."
+            : "Não foi possível obter o GPS agora. Confira se a localização do aparelho está ligada.";
+        setStatus(reason + " A coordenada existente foi mantida.", "error");
+        showToast(reason + " Coordenada existente mantida.", "error");
       },
-      { enableHighAccuracy: true, timeout: 15000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
+  window.useCurrentLocation = function () { return window.egUseCurrentLocationForOrder("create"); };
 
   window.handleCreateOrder = async function (event) {
     event.preventDefault();
@@ -4241,6 +4324,8 @@ Clique fora da imagem ou em Fechar para voltar.
       });
 
       event.target.reset();
+      const createGpsStatus = document.getElementById("createGpsStatus");
+      if (createGpsStatus) { createGpsStatus.textContent = ""; createGpsStatus.className = "eg-gps-status"; }
       document.getElementById("orderDate").value = new Date().toISOString().split("T")[0];
       window.toggleCreateScheduledFields();
       showToast("Ordem de serviço registrada com sucesso!", "success");
@@ -5332,7 +5417,8 @@ Clique fora da imagem ou em Fechar para voltar.
 
   // ===== eg-tracado-v12: traçado dos alimentadores PIN (uma cor por alimentador) =====
   const EG_FEEDER_COLORS = EG_PIN_COLORS;
-  const egLines = { on: false, group: null };
+  const egLines = { on: false, group: null, visible: [] };
+  let egFeedersLegendCollapsed = false;
   let egLinhasPromise = null;
   function egLoadLinhas() {
     if (window.EG_LINHAS_PIN) return Promise.resolve(window.EG_LINHAS_PIN);
@@ -5347,7 +5433,41 @@ Clique fora da imagem ou em Fechar para voltar.
     }
     return egLinhasPromise;
   }
+
+  function egSelectedFeedersLegendSync() {
+    const el = document.getElementById("egSelectedFeedersLegend");
+    if (!el) return;
+    const selected = Array.isArray(egBase.selected) ? egBase.selected.slice() : [];
+    let itemsHtml = "";
+    let summary = "";
+    if (selected.length) {
+      summary = selected.length + (selected.length === 1 ? " selecionado" : " selecionados");
+      itemsHtml = selected.map((f) =>
+        `<span class="eg-feeders-legend-item"><i style="background:${egFeederColor(f)}"></i>${escapeHtml(f)}</span>`).join("");
+    } else if (egLines.on && egLines.visible && egLines.visible.length) {
+      summary = egLines.visible.length + " no traçado";
+      itemsHtml = egLines.visible.map((f) =>
+        `<span class="eg-feeders-legend-item"><i style="background:${egFeederColor(f)}"></i>${escapeHtml(f)}</span>`).join("");
+    } else {
+      summary = "padrão";
+      const strip = Array.from({ length: 11 }, (_, i) => {
+        const f = "PIN" + String(i + 1).padStart(2, "0");
+        return `<i style="background:${egFeederColor(f)}"></i>`;
+      }).join("");
+      itemsHtml = `<span class="eg-feeders-legend-item"><span class="eg-feeders-legend-strip" aria-hidden="true">${strip}</span>Piratininga · PIN01–PIN11</span>`;
+    }
+    el.classList.toggle("collapsed", egFeedersLegendCollapsed);
+    el.innerHTML = `<button type="button" class="eg-feeders-legend-head" aria-expanded="${String(!egFeedersLegendCollapsed)}" title="Recolher ou mostrar os alimentadores" onclick="window.egToggleFeedersLegend()"><span>Alimentadores</span><small>${escapeHtml(summary)} ${egFeedersLegendCollapsed ? "▸" : "▾"}</small></button><div class="eg-feeders-legend-items">${itemsHtml}</div>`;
+    el.classList.remove("hidden");
+  }
+  window.egToggleFeedersLegend = function () {
+    egFeedersLegendCollapsed = !egFeedersLegendCollapsed;
+    egSelectedFeedersLegendSync();
+  };
   function egLinesSyncUI(visibleFeeders) {
+    if (Array.isArray(visibleFeeders)) egLines.visible = visibleFeeders.slice();
+    if (!egLines.on) egLines.visible = [];
+    egSelectedFeedersLegendSync();
     const btn = document.getElementById("egLinesBtn");
     if (btn) {
       btn.setAttribute("aria-pressed", String(egLines.on));
@@ -5541,6 +5661,7 @@ Clique fora da imagem ou em Fechar para voltar.
       }
     }
     egPickerSyncUI();
+    egSelectedFeedersLegendSync();
   }
   window.egAddFeeder = async function (feeder) {
     feeder = String(feeder || "").toUpperCase().trim();
