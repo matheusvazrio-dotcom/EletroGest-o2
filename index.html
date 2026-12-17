@@ -482,6 +482,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-base-completa-v13: base completa Niterói, um alimentador por vez; CD=triângulo */
 /* eg-tracado-fix-v15: traçado no renderer padrão (overlayPane), sem pane/canvas customizado */
 /* eg-multi-alimentador-v18: vários alimentadores ao mesmo tempo no traçado/pontos (até 6) */
+/* eg-subestacao-v19: seletor em duas etapas — subestação, depois alimentadores dela */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
@@ -546,6 +547,30 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 .dark .eg-feeder-chip-default{color:#5eead4}
 .eg-feeder-ac-check{font-size:1rem;flex:0 0 auto}
 @media (max-width:640px){.eg-feeder-chips{grid-column:1/-1}.eg-feeder-chip{min-height:44px}}
+/* eg-subestacao-v19: seletor subestação -> alimentadores */
+.eg-sub-wrap{width:100%}
+.eg-sub-step{font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#0f766e;margin:.15rem 0 .4rem}
+.dark .eg-sub-step{color:#5eead4}
+.eg-sub-grid{display:flex;flex-wrap:wrap;gap:.4rem;width:100%}
+.eg-sub-btn{min-height:44px;padding:.45rem .8rem;border-radius:9999px;border:2px solid #99f6e4;background:#f0fdfa;color:#115e59;font-size:.82rem;font-weight:900;display:inline-flex;align-items:center;gap:.4rem}
+.dark .eg-sub-btn{background:#042f2e;border-color:#115e59;color:#99f6e4}
+.eg-sub-btn[aria-pressed="true"]{background:#0f766e;border-color:#115e59;color:#fff}
+.eg-sub-btn .n{font-size:.68rem;font-weight:900;background:rgba(15,118,110,.14);border-radius:9999px;padding:.08rem .45rem}
+.eg-sub-btn[aria-pressed="true"] .n{background:rgba(255,255,255,.25)}
+.eg-sub-btn .sel{background:#f59e0b;color:#0f172a;border-radius:9999px;font-size:.68rem;font-weight:900;padding:.08rem .45rem}
+.eg-feeder-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem;width:100%;margin-top:.35rem}
+.eg-feeder-item{display:flex;align-items:center;gap:.5rem;min-height:48px;padding:.45rem .6rem;border-radius:.9rem;border:2px solid #e2e8f0;background:#fff;text-align:left;font-weight:900;font-size:.88rem;color:#0f172a}
+.dark .eg-feeder-item{background:#0f172a;border-color:#1e293b;color:#f8fafc}
+.eg-feeder-item[aria-pressed="true"]{border-color:#0f766e;background:#f0fdfa}
+.dark .eg-feeder-item[aria-pressed="true"]{background:#042f2e}
+.eg-feeder-item .box{flex:0 0 auto;width:24px;height:24px;border-radius:.45rem;border:2px solid #94a3b8;display:flex;align-items:center;justify-content:center;font-size:.95rem;line-height:1;color:#fff}
+.eg-feeder-item[aria-pressed="true"] .box{background:#0f766e;border-color:#0f766e}
+.eg-feeder-item i{width:16px;height:5px;border-radius:9999px;flex:0 0 auto}
+.eg-feeder-item small{display:block;font-size:.68rem;font-weight:700;color:#64748b}
+.eg-feeder-search-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;width:100%;margin-top:.55rem}
+.eg-feeder-search-row .eg-point-wrap{flex:1;min-width:170px;max-width:320px}
+@media (max-width:640px){.eg-feeder-list{grid-template-columns:1fr 1fr}.eg-sub-btn{flex:1 1 auto;justify-content:center}}
+
 .eg-net-cluster{width:38px;height:38px;border-radius:9999px;background:rgba(14,165,233,.88);border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.4);color:#fff;font-weight:900;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 /* ===== eg-tracado-v12: traçado dos alimentadores ===== */
 #egLinesBtn[aria-pressed="true"]{background:#0f766e!important;color:#fff!important;border-color:#115e59!important}
@@ -788,15 +813,23 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 
 <div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 p-3.5 rounded-2xl shadow-sm">
 <div class="eg-feeder-row">
-<label for="egFeederSearch" class="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">Alimentadores no mapa (até 6)</label>
+<div class="eg-sub-wrap">
+<div class="eg-sub-step">1 · Escolha a subestação</div>
+<div id="egSubGrid" class="eg-sub-grid" role="group" aria-label="Subestações"></div>
+<div class="eg-sub-step" id="egFeederStepLabel" style="margin-top:.6rem">2 · Marque os alimentadores (até 6 no mapa)</div>
+<div id="egFeederList" class="eg-feeder-list" role="group" aria-label="Alimentadores da subestação escolhida"></div>
+<div class="eg-feeder-search-row">
+<label for="egFeederSearch" class="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">Ou busque pelo código</label>
 <div class="eg-point-wrap">
-<input type="text" id="egFeederSearch" placeholder="Adicionar: PIN05, PIN10, INO07…" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500">
+<input type="text" id="egFeederSearch" placeholder="Ex.: PIN05, INO07…" autocomplete="off" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500">
 <div id="egFeederAc" class="eg-point-ac hidden"></div>
 </div>
 <button type="button" id="egFeederBackBtn" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm" onclick="window.egBackToPin()" title="Voltar ao conjunto padrão de Piratininga">Piratininga (PIN01–PIN11)</button>
 <button type="button" id="egFeederClearBtn" class="hidden px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black shadow-sm" onclick="window.egClearFeeders()">Limpar seleção</button>
+</div>
+</div>
 <div id="egFeederChips" class="eg-feeder-chips" aria-label="Alimentadores selecionados"></div>
-<span class="eg-base-note" id="egBaseNote">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · adicione alimentadores para comparar no mesmo mapa</span>
+<span class="eg-base-note" id="egBaseNote">Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · escolha a subestação e marque os alimentadores para comparar no mesmo mapa</span>
 </div>
 <div class="eg-map-search">
 <label for="mapPointSearch" class="text-xs font-black uppercase tracking-wider text-sky-700 dark:text-sky-300">Buscar ponto elétrico</label>
@@ -5146,8 +5179,62 @@ Clique fora da imagem ou em Fechar para voltar.
       if (pts.length) state.map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 16 });
     }
   }
+
+  // ===== eg-subestacao-v19: seletor subestação -> alimentadores =====
+  const EG_SUBSTATIONS = [
+    ["PIN", "Piratininga"], ["ICA", "Icaraí"], ["ING", "Ingá"], ["INO", "Inoã"],
+    ["MAR", "Maricá"], ["MPA", "Maria Paula"], ["NVS", "Neves"], ["SLR", "São Lourenço"],
+    ["SPT", "Sete Pontes"], ["ZSL", "Zona Sul"], ["ARS", "ARS"], ["BAX", "BAX"], ["VDP", "VDP"]
+  ];
+  egBase.openSub = "PIN";
+  egBase.indexCache = null;
+  function egFeederPrefix(f) { const m = String(f || "").match(/^[A-Z]+/); return m ? m[0] : ""; }
+  function egSubName(prefix) {
+    const hit = EG_SUBSTATIONS.find(([p]) => p === prefix);
+    return hit ? hit[1] : prefix;
+  }
+  window.egOpenSubstation = function (prefix) {
+    egBase.openSub = String(prefix || "PIN").toUpperCase();
+    egRenderSubstationUI();
+  };
+  function egRenderSubstationUI() {
+    const grid = document.getElementById("egSubGrid");
+    const list = document.getElementById("egFeederList");
+    if (!grid || !list) return;
+    const idx = egBase.indexCache;
+    if (!idx) {
+      grid.innerHTML = `<span class="eg-base-note">Carregando subestações…</span>`;
+      list.innerHTML = "";
+      egLoadBaseIndex().then((loaded) => { egBase.indexCache = loaded; egRenderSubstationUI(); })
+        .catch(() => { grid.innerHTML = `<span class="eg-base-note">Base de alimentadores indisponível agora (sem conexão no 1º uso).</span>`; });
+      return;
+    }
+    const byPrefix = new Map();
+    for (const entry of idx) {
+      const pre = egFeederPrefix(entry[0]);
+      if (!byPrefix.has(pre)) byPrefix.set(pre, []);
+      byPrefix.get(pre).push(entry);
+    }
+    const order = EG_SUBSTATIONS.map(([p]) => p).filter((p) => byPrefix.has(p));
+    for (const pre of byPrefix.keys()) if (!order.includes(pre)) order.push(pre);
+    if (!byPrefix.has(egBase.openSub)) egBase.openSub = order[0] || "PIN";
+    grid.innerHTML = order.map((pre) => {
+      const feeders = byPrefix.get(pre);
+      const sel = feeders.filter(([f]) => egBase.selected.includes(f)).length;
+      const open = pre === egBase.openSub;
+      return `<button type="button" class="eg-sub-btn" aria-pressed="${open}" onclick="window.egOpenSubstation('${pre}')" title="Ver alimentadores de ${escapeHtml(egSubName(pre))}">${escapeHtml(egSubName(pre))}<span class="n">${feeders.length}</span>${sel ? `<span class="sel">${sel} no mapa</span>` : ""}</button>`;
+    }).join("");
+    const label = document.getElementById("egFeederStepLabel");
+    if (label) label.textContent = "2 · Alimentadores de " + egSubName(egBase.openSub) + " — marque os que precisa (até " + EG_MAX_FEEDERS + " no mapa)";
+    const feeders = (byPrefix.get(egBase.openSub) || []).slice().sort((a, b) => a[0].localeCompare(b[0]));
+    list.innerHTML = feeders.map(([f, np, nt]) => {
+      const on = egBase.selected.includes(f);
+      return `<button type="button" class="eg-feeder-item" aria-pressed="${on}" onclick="window.egToggleFeeder('${f}')" title="${on ? "Remover" : "Adicionar"} ${f} ${on ? "do" : "ao"} mapa"><span class="box">${on ? "✓" : ""}</span><i style="background:${egFeederColor(f)}"></i><span>${f}<small>${np} pontos · ${nt} trechos</small></span></button>`;
+    }).join("");
+  }
   function egBaseSyncUI() {
     egAssignFeederColors();
+    egRenderSubstationUI();
     const chips = document.getElementById("egFeederChips");
     if (chips) {
       chips.innerHTML = egBase.selected.length
@@ -5164,7 +5251,7 @@ Clique fora da imagem ou em Fechar para voltar.
         const nt = egBase.selected.reduce((acc, f) => acc + (((egBase.loaded.get(f) || {}).data || {}).l || []).length, 0);
         note.textContent = "No mapa: " + egBase.selected.join(" + ") + " · " + np + " pontos · " + nt + " trechos (KMZ 2024) · " + egBase.selected.length + "/" + EG_MAX_FEEDERS + " alimentadores";
       } else {
-        note.textContent = "Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · adicione alimentadores para comparar no mesmo mapa";
+        note.textContent = "Base: 2.475 pontos PIN01–PIN11 (KMZ 2024) · escolha a subestação e marque os alimentadores para comparar no mesmo mapa";
       }
     }
   }
