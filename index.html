@@ -4558,12 +4558,12 @@ Clique fora da imagem ou em Fechar para voltar.
     return (w[o.urgencia] ?? 250) + getAgeDays(o) * 4 + (o.origem === "EMERGÊNCIA" ? 300 : 0);
   }
 
-  // ===== eg-fidelity-v5: ícones SVG e card rico padrão protótipo =====
+  // ===== eg-icones-v25: PODA=árvore, ESTRUTURA=cruzeta c/ 3 isoladores de pino =====
   const EG_ICONS = {
     POSTE:'<path d="M12 4v17M5 7h14M7 11h10M9 21h6"/><circle cx="7" cy="5.4" r="1.1"/><circle cx="12" cy="5.4" r="1.1"/><circle cx="17" cy="5.4" r="1.1"/>',
-    PODA:'<path d="M10 21v-6M10 15c-3.2 0-5.5-2.3-5.5-5.2C4.5 6.3 7 4 10 4c2.4 0 4.4 1.5 5.2 3.6"/><path d="M15.2 7.6 20 3M20 3l.6 3.2M20 3l-3.2.6"/><circle cx="15.5" cy="15.5" r="2.3"/><circle cx="19.5" cy="19.5" r="2.3"/><path d="M13.8 13.8 8 8M17.8 17.8 12 12"/>',
+    PODA:'<path d="M12 13.2V21M12 17.2 9.3 14.8M12 16.2l2.7-2.4M8.2 21h7.6"/><path d="M8.6 13.2a3.9 3.9 0 0 1-.7-7.7A5.2 5.2 0 0 1 17.3 4a4.1 4.1 0 0 1-.9 8.1c-.9.7-2.2 1.1-4.4 1.1Z"/>',
     CABO:'<path d="M5 21V6M19 21V6M3 6h4M17 6h4M5 7c2.3 3.4 4.7 5 7 5s4.7-1.6 7-5M5 12c2.3 3 4.7 4.4 7 4.4s4.7-1.4 7-4.4"/>',
-    ESTRUTURA:'<path d="M12 3 5 21M12 3l7 18M8.5 12h7M6.8 17h10.4M12 3v18" />',
+    ESTRUTURA:'<path d="M6 9.5V7.2M4.6 7.2h2.8M5.1 5.4h1.8M6 5.4V3.9M12 9.5V7.2M10.6 7.2h2.8M11.1 5.4h1.8M12 5.4V3.9M18 9.5V7.2M16.6 7.2h2.8M17.1 5.4h1.8M18 5.4V3.9"/><path d="M3 9.5h18M3 11.5h18M12 11.5V21M12 16.5 5.8 11.5M12 16.5l6.2-5M8.5 21h7"/>',
     TRANSFORMADOR:'<path d="M6 10h12v8H6zM8.5 10V6.5M12 10V5M15.5 10V6.5"/><circle cx="8.5" cy="5.4" r="1.1"/><circle cx="12" cy="3.9" r="1.1"/><circle cx="15.5" cy="5.4" r="1.1"/><path d="M8 21v-3M16 21v-3M9.5 14h5"/>',
     BYPASS:'<path d="M2.5 12h4M17.5 12h4"/><path d="M6.5 12c0-4.4 2.5-6.5 5.5-6.5s5.5 2.1 5.5 6.5"/><path d="m9.8 9.8 4.4 4.4M14.2 9.8l-4.4 4.4"/><circle cx="6.5" cy="12" r="1.1"/><circle cx="17.5" cy="12" r="1.1"/><path d="M12 15.5V20M9 20h6"/>',
     OUTROS:'<path d="M13 2 4 14h6l-1 8 9-12h-6Z" />',
