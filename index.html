@@ -484,6 +484,7 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* eg-multi-alimentador-v18: vários alimentadores ao mesmo tempo no traçado/pontos (até 6) */
 /* eg-subestacao-v19: seletor em duas etapas — subestação, depois alimentadores dela */
 /* eg-picker-v20: dois botões recolhíveis (subestação/alimentadores), balão que recolhe */
+/* eg-mapa-destaque-v21: legenda recolhível, mapa maior, tela cheia */
 /* eg-simbolos-v14: fusível ● azul, faca ● laranja, CTL ◆ roxo, religador ■ verde, transformador ▲ âmbar, genérico ● cinza */
 #editOrderModal>div>form{min-height:0!important}
 #editOrderModal .eg-edit-footer{position:sticky;bottom:0;background:inherit;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:2}
@@ -677,6 +678,67 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
   #tab-map .eg2-mapwrap{height:min(78dvh,520px)!important;min-height:320px!important}
   #map{min-height:320px!important}
 }
+/* ===== eg-mapa-destaque-v21: legenda recolhível, mapa maior, tela cheia ===== */
+/* Menus acima do mapa mais contidos, para o mapa ganhar altura */
+#tab-map{gap:.55rem!important}
+#tab-map .eg-map-filters{padding:.55rem .75rem!important;gap:.5rem!important}
+#tab-map .eg-map-panel{padding:.65rem .75rem!important}
+#tab-map .eg-feeder-row{margin-bottom:.4rem}
+#tab-map .eg-base-note{display:none}
+#tab-map .eg-point-hint:empty{display:none}
+#tab-map .eg-map-search{gap:.45rem}
+#tab-map .eg-map-search label{font-size:.68rem}
+#tab-map .eg-picker-btn{min-height:44px}
+.eg2-mapwrap{height:min(78dvh,820px)!important;min-height:540px!important}
+#map{height:100%!important;min-height:0!important}
+@media (max-width:1024px){
+  #tab-map .eg2-mapwrap{height:min(76dvh,780px)!important;min-height:500px!important}
+  #map{min-height:0!important}
+}
+@media (max-width:640px){
+  #tab-map .eg2-mapwrap{height:min(72dvh,680px)!important;min-height:460px!important}
+  #map{min-height:0!important}
+  #tab-map .eg-map-filters,#tab-map .eg-map-panel{padding:.6rem!important}
+}
+@media (max-width:640px) and (orientation:landscape){
+  #tab-map .eg2-mapwrap{height:min(84dvh,560px)!important;min-height:340px!important}
+}
+/* Ferramentas sobre o mapa: Legenda + Tela cheia, canto superior direito */
+.eg-map-tools{position:absolute;top:.6rem;right:.6rem;z-index:705;display:flex;gap:.45rem}
+.eg-map-toolbtn{min-height:42px;padding:.5rem .8rem;border-radius:9999px;border:2px solid #cbd5e1;background:rgba(255,255,255,.96);color:#0f172a;font-size:.8rem;font-weight:900;box-shadow:0 6px 18px rgba(15,23,42,.22);display:inline-flex;align-items:center;gap:.35rem}
+.dark .eg-map-toolbtn{background:rgba(15,23,42,.96);border-color:#334155;color:#f8fafc}
+.eg-map-toolbtn[aria-expanded="true"],.eg-map-toolbtn[aria-pressed="true"]{background:#0f766e;border-color:#115e59;color:#fff}
+/* Chips rápidos não passam por baixo das ferramentas */
+.eg2-mapchips{right:15.5rem!important}
+@media (max-width:640px){.eg2-mapchips{right:.5rem!important;top:3.3rem!important}.eg-map-tools{top:.5rem;right:.5rem}.eg-map-toolbtn{min-height:40px;padding:.45rem .65rem;font-size:.76rem}}
+/* Legendas: painel recolhível único, fechado por padrão, nunca sobre o card */
+#egLegendPanel{position:absolute;top:3.6rem;right:.6rem;z-index:680;width:min(272px,80vw);max-height:min(58%,460px);overflow-y:auto;background:rgba(255,255,255,.97);border:1px solid #e2e8f0;border-radius:1rem;padding:.65rem .75rem;box-shadow:0 12px 30px rgba(15,23,42,.26);display:flex;flex-direction:column;gap:.55rem}
+.dark #egLegendPanel{background:rgba(15,23,42,.97);border-color:#1e293b}
+#egLegendPanel.hidden{display:none!important}
+#egLegendPanel .eg2-legend,#egLegendPanel #egLinesLegend,#egLegendPanel #egSymbolsLegend{position:static!important;max-width:none!important;width:100%;box-shadow:none!important;background:transparent!important;border:0!important;padding:0!important}
+#egLegendPanel .eg2-legend{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .6rem;font-size:.78rem}
+#egLegendPanel .eg2-legend i{width:12px;height:12px}
+#egLegendPanel #egLinesLegend,#egLegendPanel #egSymbolsLegend{font-size:.72rem}
+.eg-legend-title{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#64748b}
+@media (max-width:640px){#egLegendPanel{top:6.2rem;right:.5rem}}
+/* Zoom livre, sem legenda permanente por cima */
+.leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:3.6rem!important;margin-left:.6rem}
+@media (max-width:640px){.leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:6.2rem!important;margin-left:.5rem}}
+/* Card do ponto e folha do raio sempre acima das legendas */
+#mapOrderCard{z-index:695!important}
+#egExploreSheet{z-index:690!important}
+/* Tela cheia: aba do mapa inteira (filtros, busca, camadas e mapa) */
+#tab-map:fullscreen,#tab-map.eg-map-fullscreen{height:100dvh!important;max-height:100dvh;display:flex;flex-direction:column;gap:.5rem;padding:.6rem;background:#f8fafc;overflow:hidden}
+.dark #tab-map:fullscreen,.dark #tab-map.eg-map-fullscreen{background:#020617}
+#tab-map.eg-map-fullscreen{position:fixed;inset:0;z-index:100}
+#tab-map:fullscreen .eg2-mapwrap,#tab-map.eg-map-fullscreen .eg2-mapwrap{flex:1 1 auto;height:auto!important;min-height:0!important}
+#tab-map:fullscreen #map,#tab-map.eg-map-fullscreen #map{height:100%!important;min-height:0!important}
+#tab-map:fullscreen .eg-map-filters,#tab-map.eg-map-fullscreen .eg-map-filters{flex:0 0 auto}
+#tab-map:fullscreen .eg-map-panel,#tab-map.eg-map-fullscreen .eg-map-panel{flex:0 0 auto}
+@media (max-width:640px){
+  #tab-map:fullscreen,#tab-map.eg-map-fullscreen{padding:.45rem;gap:.4rem}
+  #tab-map:fullscreen .eg-base-note,#tab-map.eg-map-fullscreen .eg-base-note{display:none}
+}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -791,7 +853,7 @@ Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e cri
 </div>
 </div>
 
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3 transition-colors">
+<div class="eg-map-filters bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3 transition-colors">
 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
 <label for="mapFilterCategory" class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mr-1">Filtros:</label>
 <select id="mapFilterCategory" onchange="window.renderMap()" aria-label="Filtrar categoria no mapa" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-amber-500">
@@ -831,7 +893,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 
 
-<div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 p-3.5 rounded-2xl shadow-sm">
+<div class="eg-map-panel bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 p-3.5 rounded-2xl shadow-sm">
 <div class="eg-feeder-row">
 <div class="eg-picker" id="egPicker">
 <div class="eg-picker-bar">
@@ -882,15 +944,22 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" class="eg2-mapchip" data-mapquick="critical" aria-pressed="false" onclick="window.setMapQuickFilter('critical')">Críticas <b id="mapChipCritical">0</b></button>
 <button type="button" class="eg2-mapchip" data-mapquick="today" aria-pressed="false" onclick="window.setMapQuickFilter('today')">De hoje <b id="mapChipToday">0</b></button>
 </div>
+<div class="eg-map-tools">
+<button type="button" id="egLegendBtn" class="eg-map-toolbtn" aria-expanded="false" aria-controls="egLegendPanel" onclick="window.egToggleLegend()">☰ Legenda</button>
+<button type="button" id="egFullscreenBtn" class="eg-map-toolbtn" aria-pressed="false" onclick="window.egToggleMapFullscreen()" title="Abrir o mapa em tela cheia">⛶ <span id="egFullscreenLbl">Tela cheia</span></button>
+</div>
+<div id="egLegendPanel" class="hidden" role="region" aria-label="Legendas do mapa">
+<div class="eg-legend-title">Urgência das ordens</div>
 <div class="eg2-legend" aria-label="Legenda de urgência">
 <span><i style="background:#dc2626"></i>Crítica</span>
 <span><i style="background:#f97316"></i>Alta</span>
 <span><i style="background:#f59e0b"></i>Média</span>
 <span><i style="background:#64748b"></i>Baixa</span>
 </div>
-<div id="mapOrderCard" class="hidden"></div>
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
 <div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span><i class="eg-sym eg-sym-dia"></i>CTL</span><span><i class="eg-sym eg-sym-sq"></i>Religador</span><span><i class="eg-sym eg-sym-tri"></i>Transformador</span><span><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
+</div>
+<div id="mapOrderCard" class="hidden"></div>
 <div id="egExploreSheet" class="hidden" role="region" aria-label="Pontos elétricos ao redor">
 <div class="eg-explore-head">
 <div class="eg-explore-title"><span>◎ Explorar região</span><button type="button" aria-label="Fechar exploração" onclick="window.egCloseExplore()" style="min-width:44px;min-height:40px;font-weight:900">✕</button></div>
@@ -5446,6 +5515,81 @@ Clique fora da imagem ou em Fechar para voltar.
     egAttachFeederSearch();
     egBaseSyncUI();
     document.getElementById("mapPointSearchBtn")?.addEventListener("click", () => window.egSearchPointOnMap());
+  });
+
+  // ===== eg-mapa-destaque-v21: legenda recolhível + mapa em tela cheia =====
+  window.egToggleLegend = function (force) {
+    const panel = document.getElementById("egLegendPanel");
+    const btn = document.getElementById("egLegendBtn");
+    if (!panel) return;
+    const open = typeof force === "boolean" ? force : panel.classList.contains("hidden");
+    panel.classList.toggle("hidden", !open);
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+  };
+  function egMapInvalidateSoon() {
+    [60, 200, 500].forEach((ms) => setTimeout(() => {
+      if (state.map && state.activeTab === "map") state.map.invalidateSize();
+    }, ms));
+  }
+  function egMapFullscreenActive() {
+    const tab = document.getElementById("tab-map");
+    return Boolean(tab && (document.fullscreenElement === tab || tab.classList.contains("eg-map-fullscreen")));
+  }
+  function egMapFullscreenSyncUI() {
+    const active = egMapFullscreenActive();
+    const btn = document.getElementById("egFullscreenBtn");
+    const lbl = document.getElementById("egFullscreenLbl");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(active));
+      btn.title = active ? "Sair da tela cheia" : "Abrir o mapa em tela cheia";
+    }
+    if (lbl) lbl.textContent = active ? "Sair" : "Tela cheia";
+    egMapInvalidateSoon();
+  }
+  window.egToggleMapFullscreen = async function () {
+    const tab = document.getElementById("tab-map");
+    if (!tab) return;
+    initMapIfNeeded();
+    if (egMapFullscreenActive()) {
+      tab.classList.remove("eg-map-fullscreen");
+      if (document.fullscreenElement === tab && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch (e) {}
+      }
+      egMapFullscreenSyncUI();
+      return;
+    }
+    // Tela cheia nativa quando o aparelho permite; senão, overlay 100dvh.
+    let native = false;
+    if (tab.requestFullscreen) {
+      try { await tab.requestFullscreen(); native = document.fullscreenElement === tab; } catch (e) { native = false; }
+    }
+    if (!native) tab.classList.add("eg-map-fullscreen");
+    egMapFullscreenSyncUI();
+  };
+  document.addEventListener("fullscreenchange", egMapFullscreenSyncUI);
+  // Sair da aba Mapa encerra o overlay de reserva (a tela cheia nativa o
+  // navegador encerra sozinho ao trocar de contexto/Esc).
+  const egSwitchTabFullscreen = window.switchTab;
+  window.switchTab = function (tabName) {
+    if (tabName !== "map") {
+      document.getElementById("tab-map")?.classList.remove("eg-map-fullscreen");
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+    egSwitchTabFullscreen(tabName);
+  };
+  // Modais vivem fora da aba Mapa: na tela cheia nativa eles não apareceriam.
+  // Sair da tela cheia antes de abrir qualquer modal a partir do mapa.
+  ["openOrderDetailModal", "openEditOrderModal", "openFiscalizarModal", "openUnmappedModal", "openArchivedModal"].forEach((name) => {
+    const original = window[name];
+    if (typeof original !== "function") return;
+    window[name] = function (...args) {
+      if (!egMapFullscreenActive()) return original.apply(this, args);
+      document.getElementById("tab-map")?.classList.remove("eg-map-fullscreen");
+      const done = () => { egMapFullscreenSyncUI(); original.apply(this, args); };
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().then(done).catch(done);
+      } else done();
+    };
   });
 
   document.addEventListener("DOMContentLoaded", () => {
