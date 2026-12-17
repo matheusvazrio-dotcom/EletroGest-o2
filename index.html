@@ -572,6 +572,55 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
   #map{min-height:400px!important}
   #tab-map select,#tab-map button{min-height:40px}
 }
+/* ===== eg-responsivo-v17: layout por aparelho =====
+   Celular estreito/grande (<=640px, ex. Galaxy A54 ~360-412px): layout próprio.
+   Tablet (641-1024px): mantém o visual atual aprovado, sem alterações aqui.
+   Desktop (>1024px): menu lateral, como já estava. */
+@media (max-width:640px){
+  main{padding:.75rem!important;padding-bottom:calc(var(--eg-nav-h) + 2rem)!important}
+  header>div:first-child{padding-left:.75rem!important;padding-right:.75rem!important}
+  /* Mapa: controles compactos em grade, mapa sempre visível */
+  #tab-map{gap:.5rem}
+  #tab-map>div{padding:.7rem!important;border-radius:1.1rem!important}
+  #tab-map .eg-feeder-row,#tab-map .eg-map-search{display:grid!important;grid-template-columns:1fr 1fr;gap:.45rem}
+  #tab-map .eg-feeder-row label,#tab-map .eg-map-search label{grid-column:1/-1}
+  #tab-map .eg-point-wrap{grid-column:1/-1;min-width:0!important;max-width:none!important}
+  #tab-map .eg-base-note{grid-column:1/-1}
+  #tab-map select,#tab-map button{width:100%;min-width:0;min-height:44px;padding:.55rem .5rem!important;font-size:.78rem!important;white-space:normal;line-height:1.15}
+  #tab-map input{font-size:16px!important;padding:.65rem .8rem!important}
+  #tab-map .eg2-mapwrap{padding:0!important}
+  .eg2-mapchips{top:.5rem;left:.5rem;right:.5rem}
+  .eg2-mapchip{min-height:40px;padding:.45rem .8rem;font-size:.88rem}
+  .eg2-legend{top:3.1rem;left:.5rem;padding:.45rem .6rem;font-size:.76rem}
+  .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:7.8rem;margin-left:.5rem}
+  #egLinesLegend,#egSymbolsLegend{max-width:88%;font-size:.66rem}
+  /* Cards e listas no celular */
+  .eg2-card{padding:.95rem .95rem .95rem 1.1rem;border-radius:1.3rem}
+  .eg2-cat{font-size:1.28rem}.eg2-os,.eg2-os button{font-size:1.08rem!important}
+  .eg2-caticon{width:46px;height:46px}.eg2-caticon svg{width:25px;height:25px}
+  .eg2-age{font-size:.85rem;padding:.35rem .65rem}
+  .eg2-badge{font-size:.78rem;padding:.4rem .65rem}
+  .eg2-loc{font-size:.95rem}
+  .eg2-btn-fisc{min-height:54px;font-size:1rem}.eg2-btn-icon,.eg2-btn-trash{min-height:54px}
+  /* Início e dashboard */
+  .eg-home-kpi{padding:1rem!important}.eg-home-kpi strong{font-size:1.8rem!important}
+  h3.eg2-h{font-size:1.15rem!important}
+  .eg2-feeder{grid-template-columns:72px 1fr 30px;gap:.55rem}
+  /* Formulários: sem zoom automático do Android, alvos confortáveis */
+  #tab-new input,#tab-new select,#tab-new textarea,
+  #editOrderModal input,#editOrderModal select,#editOrderModal textarea,
+  #fiscalizarModal input,#fiscalizarModal select,#fiscalizarModal textarea{font-size:16px!important;min-height:50px}
+  .eg2-catgrid{gap:.5rem}.eg2-catbtn{min-height:88px;font-size:.78rem;padding:.55rem .2rem}
+  .eg2-catbtn svg{width:30px;height:30px}
+  .eg-choice{min-height:52px;padding:.55rem .4rem;font-size:.92rem}
+  /* Barra inferior legível no celular estreito */
+  #mobileNav button{font-size:.7rem!important;min-height:50px}
+  #mobileNav button svg{width:23px;height:23px}
+}
+@media (max-width:640px) and (orientation:landscape){
+  #tab-map .eg2-mapwrap{height:min(78dvh,520px)!important;min-height:320px!important}
+  #map{min-height:320px!important}
+}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
