@@ -556,6 +556,22 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 .dark #egSymbolsLegend{background:rgba(15,23,42,.92);border-color:#1e293b;color:#e2e8f0}
 #egSymbolsLegend.hidden{display:none}
 #egSymbolsLegend span{display:inline-flex;align-items:center;gap:.35rem}
+/* ===== eg-mapa-celular-v16: mapa visível no celular estreito (A54) =====
+   Causa: #tab-map tinha altura fixa (100dvh - header - barra) em flex column;
+   no celular os cards de filtro/busca quebram em várias linhas e consomem
+   quase toda a altura, espremendo .eg2-mapwrap (flex:1, min-height:0) até ~0.
+   No tablet os cards são baixos e sobra altura, por isso lá aparecia. */
+@media (max-width:1024px){
+  #tab-map{height:auto!important;min-height:0!important}
+  #tab-map>*{flex:0 0 auto}
+  #tab-map .eg2-mapwrap{flex:none!important;height:min(68dvh,660px)!important;min-height:430px!important}
+  #map{height:100%!important;min-height:430px!important}
+}
+@media (max-width:640px){
+  #tab-map .eg2-mapwrap{height:min(64dvh,600px)!important;min-height:400px!important}
+  #map{min-height:400px!important}
+  #tab-map select,#tab-map button{min-height:40px}
+}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -2020,14 +2036,14 @@ Clique fora da imagem ou em Fechar para voltar.
       initMapIfNeeded();
       window.renderMap(false);
       window.ensureMapLocationOnOpen();
-      setTimeout(() => {
+      [60, 200, 500].forEach((ms) => setTimeout(() => {
         if (!state.map) return;
         state.map.invalidateSize();
-        if (!state.highlightedOrderId && !state.hasFittedMapOnce && state.lastMapBounds.length > 0) {
+        if (ms === 500 && !state.highlightedOrderId && !state.hasFittedMapOnce && state.lastMapBounds.length > 0) {
           state.map.fitBounds(state.lastMapBounds, { padding: [35, 35], maxZoom: 16 });
           state.hasFittedMapOnce = true;
         }
-      }, 150);
+      }, ms));
     } else if (tabName === "list") {
       renderOrdersList();
     } else if (tabName === "dashboard") {
@@ -2474,6 +2490,17 @@ Clique fora da imagem ou em Fechar para voltar.
       maxZoom: 19
     }).addTo(state.map);
 
+    if (!state._egMapResizeBound) {
+      state._egMapResizeBound = true;
+      let egResizeT = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(egResizeT);
+        egResizeT = setTimeout(() => { if (state.map && state.activeTab === "map") state.map.invalidateSize(); }, 180);
+      });
+      window.addEventListener("orientationchange", () => {
+        setTimeout(() => { if (state.map && state.activeTab === "map") state.map.invalidateSize(); }, 350);
+      });
+    }
     if (typeof L.markerClusterGroup === "function") {
       state.clusterGroup = L.markerClusterGroup();
       state.map.addLayer(state.clusterGroup);
