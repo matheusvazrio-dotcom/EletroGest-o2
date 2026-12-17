@@ -903,6 +903,26 @@ main{justify-content:flex-start!important}
 .eg-gps-status.error{color:#dc2626}.dark .eg-gps-status.error{color:#fca5a5}
 .eg-use-location-btn:disabled{opacity:.65;cursor:wait}
 
+/* ===== eg-localizacao-menu-esquerda-v28 =====
+   Menu e localização na coluna esquerda: ☰ no topo (mesmo lado do drawer),
+   zoom abaixo dele e alvo de GPS abaixo do zoom. Legenda de alimentadores
+   segue no canto inferior esquerdo, sem colisão com os três. */
+#egMapMenuBtn{left:.6rem!important;right:auto!important}
+#egMapLocationBtn{position:absolute;top:8.85rem;left:.6rem;z-index:760;width:52px;height:52px;border-radius:9999px;border:2px solid #cbd5e1;background:rgba(255,255,255,.97);color:#0369a1;box-shadow:0 8px 22px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#egMapLocationBtn svg{width:27px;height:27px}
+#egMapLocationBtn[aria-pressed="true"]{background:#0284c7;border-color:#0369a1;color:#fff}
+#egMapLocationBtn:disabled{opacity:.72;cursor:wait}
+#egMapLocationBtn.eg-locating svg{animation:egLocationPulse 1s ease-in-out infinite}
+@keyframes egLocationPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.55}}
+.dark #egMapLocationBtn{background:rgba(15,23,42,.97);border-color:#334155;color:#7dd3fc}
+.dark #egMapLocationBtn[aria-pressed="true"]{background:#0284c7;border-color:#38bdf8;color:#fff}
+.leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:4.5rem!important;margin-left:.6rem!important}
+@media (max-width:640px){
+  #egMapMenuBtn{top:.5rem;left:.5rem!important;width:50px;height:50px}
+  #egMapLocationBtn{top:8.55rem;left:.5rem;width:50px;height:50px}
+  .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:4.35rem!important;margin-left:.5rem!important}
+}
+
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -2918,6 +2938,15 @@ Clique fora da imagem ou em Fechar para voltar.
     if (txt) {
       txt.textContent = labelText || (isActive ? "Ao Vivo (GPS)" : "Minha Localização");
     }
+    const mapBtn = document.getElementById("egMapLocationBtn");
+    if (mapBtn) {
+      const locating = labelText === "Localizando...";
+      mapBtn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      mapBtn.classList.toggle("eg-locating", locating);
+      mapBtn.disabled = locating;
+      mapBtn.title = locating ? "Localizando..." : "Mostrar minha localização";
+      mapBtn.setAttribute("aria-label", mapBtn.title);
+    }
   }
 
   function clearLiveLocationLayers() {
@@ -3121,6 +3150,72 @@ Clique fora da imagem ou em Fechar para voltar.
     } else {
       showToast("Nenhuma coordenada disponível para centralizar.", "warn");
     }
+  };
+
+  // Botão visível no mapa (v28): cada toque atualiza o GPS e centraliza nele.
+  // Desligar continua possível pelo botão "Minha Localização" dentro do menu.
+  window.egShowMyLocation = function () {
+    initMapIfNeeded();
+    if (!state.map) {
+      showToast("Mapa ainda não disponível.", "warn");
+      return;
+    }
+    if (!navigator.geolocation) {
+      showLocationPermissionBanner("Este navegador não suporta geolocalização.");
+      showToast("Geolocalização não suportada neste navegador.", "error");
+      return;
+    }
+    state.liveLocation.active = true;
+    updateLiveLocationButtonUI(true, "Localizando...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (!state.liveLocation.active) return;
+        updateLiveLocationButtonUI(true, "Ao Vivo (GPS)");
+        updateLiveLocationOnMap(pos, false);
+        state.map.setView(
+          [Number(pos.coords.latitude), Number(pos.coords.longitude)],
+          Math.max(state.map.getZoom(), 16)
+        );
+        if (state.liveLocation.watchId === null) {
+          state.liveLocation.watchId = navigator.geolocation.watchPosition(
+            (watchPos) => {
+              if (!state.liveLocation.active) return;
+              updateLiveLocationButtonUI(true, "Ao Vivo (GPS)");
+              updateLiveLocationOnMap(watchPos, false);
+            },
+            (err) => {
+              if (!state.liveLocation.active) return;
+              if (err && err.code === 1) {
+                stopLiveLocationTracking(false);
+                showLocationPermissionBanner(
+                  "Para mostrar sua localização atual no mapa, conceda permissão de localização ao app nas configurações do navegador."
+                );
+                showToast("Permissão de localização negada.", "error");
+              }
+            },
+            { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+          );
+        }
+      },
+      (err) => {
+        const hadFix = Boolean(state.liveLocation.lastCoords);
+        if (!hadFix) {
+          state.liveLocation.active = false;
+          updateLiveLocationButtonUI(false);
+        } else {
+          updateLiveLocationButtonUI(true, "Ao Vivo (GPS)");
+        }
+        if (err && err.code === 1) {
+          showLocationPermissionBanner(
+            "A permissão de localização foi negada ou bloqueada. Ative a localização nas permissões do site/navegador e toque novamente no botão de localização."
+          );
+          showToast("Permissão de localização negada.", "error");
+        } else {
+          showToast("Não foi possível obter sua localização agora. Verifique o GPS e tente novamente.", "warn");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
   };
 
   window.toggleLiveLocation = function () {
@@ -5970,6 +6065,14 @@ Clique fora da imagem ou em Fechar para voltar.
     menuBtn.innerHTML = "☰";
     menuBtn.onclick = () => window.egToggleMapDrawer();
     wrap.appendChild(menuBtn);
+    const locationBtn = document.createElement("button");
+    locationBtn.type = "button"; locationBtn.id = "egMapLocationBtn";
+    locationBtn.setAttribute("aria-label", "Mostrar minha localização");
+    locationBtn.setAttribute("aria-pressed", state.liveLocation.active ? "true" : "false");
+    locationBtn.title = "Mostrar minha localização";
+    locationBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`;
+    locationBtn.onclick = () => window.egShowMyLocation();
+    wrap.appendChild(locationBtn);
     const backdrop = document.createElement("div");
     backdrop.id = "egDrawerBackdrop";
     backdrop.onclick = () => window.egToggleMapDrawer(false);
