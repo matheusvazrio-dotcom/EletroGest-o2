@@ -49,6 +49,7 @@ tailwind.config = {
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js" crossorigin="anonymous"></script>
 
 <style>
 .leaflet-container {
@@ -923,6 +924,87 @@ main{justify-content:flex-start!important}
   .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:4.35rem!important;margin-left:.5rem!important}
 }
 
+
+/* ===== eg-esteira-v29 ===== */
+.eg-stage-return{background:#f2a007!important;color:#3d2c00!important;border:1px solid #d98e00;font-weight:900}
+.eg-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.eg-summary>div{background:#fff;border:1px solid #d7e0e7;border-radius:16px;padding:1rem;box-shadow:0 2px 10px rgba(13,43,62,.06)}
+.dark .eg-summary>div{background:#16222c;border-color:#2a3b47}
+.eg-summary strong{display:block;font-size:2rem;line-height:1;font-weight:900}
+.eg-summary span{font-size:.8rem;font-weight:700;color:#5b6d7a}
+.eg-summary .red strong{color:#c0392b}
+.eg-funnel{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+@media(min-width:720px){.eg-funnel{grid-template-columns:repeat(4,1fr)}}
+.eg-funnel-cell{text-align:left;background:#fff;border:2px solid #d7e0e7;border-radius:16px;padding:.85rem;display:flex;flex-direction:column;gap:.3rem;min-height:118px;transition:border-color .2s}
+.dark .eg-funnel-cell{background:#16222c;border-color:#2a3b47}
+.eg-funnel-cell.sel{border-color:var(--eg-cell)}
+.eg-funnel-step{font-size:.62rem;font-weight:900;letter-spacing:.08em;color:#8a9aa6}
+.eg-funnel-label{font-weight:900;font-size:.85rem;display:flex;align-items:center;gap:.45rem}
+.eg-funnel-label i{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.eg-funnel-cell>strong{font-size:1.9rem;line-height:1;font-weight:900}
+.eg-funnel-bar{height:7px;background:#e6edf2;border-radius:99px;overflow:hidden;display:block}
+.dark .eg-funnel-bar{background:#243644}
+.eg-funnel-bar i{display:block;height:100%;border-radius:99px;transition:width .45s}
+.eg-funnel-old{font-size:.72rem;font-weight:700;color:#5b6d7a}
+.eg-funnel-old.hot{color:#c0392b}
+.eg-cobrar-group{background:#fff;border:1px solid #d7e0e7;border-radius:16px;padding:.9rem;margin-bottom:.75rem}
+.dark .eg-cobrar-group{background:#16222c;border-color:#2a3b47}
+.eg-cobrar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.eg-cobrar-count{background:#fdeeec;color:#c0392b;font-weight:900;border-radius:99px;padding:.1rem .6rem;font-size:.8rem}
+.eg-cobrar-count.zero{background:#e7f4ec;color:#1e7d4f}
+.eg-cobrar-row{display:flex;width:100%;align-items:center;gap:.7rem;text-align:left;padding:.65rem .4rem;border-top:1px solid #e6edf2;min-height:52px}
+.dark .eg-cobrar-row{border-color:#243644}
+.eg-cobrar-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.eg-cobrar-main span{font-size:.75rem;color:#5b6d7a}
+.eg-cobrar-right{text-align:right;display:flex;flex-direction:column;color:#c0392b}
+.eg-cobrar-right span{font-size:.7rem;font-weight:700}
+.eg-cobrar-empty{font-size:.82rem;color:#1e7d4f;font-weight:700;padding:.4rem 0}
+.eg-stagebox,.eg-dossie{border:1px solid #d7e0e7;border-radius:16px;padding:1rem;background:#f8fafc}
+.dark .eg-stagebox,.dark .eg-dossie{background:#0f1b24;border-color:#2a3b47}
+.eg-stagebox h4,.eg-dossie h4{font-weight:900;font-size:.95rem}
+.eg-stagebox-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem}
+.eg-stagebox-head h4{margin-right:auto}
+.eg-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem .3rem}
+@media(min-width:720px){.eg-steps{grid-template-columns:repeat(8,1fr)}}
+.eg-step{display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center}
+.eg-step i{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;background:#fff;border:2px solid #d7e0e7;color:#8a9aa6}
+.dark .eg-step i{background:#16222c;border-color:#2a3b47}
+.eg-step.done i{background:var(--eg-step);border-color:var(--eg-step);color:#fff}
+.eg-step.current i{border-color:var(--eg-step);color:var(--eg-step);box-shadow:0 0 0 5px color-mix(in srgb,var(--eg-step) 22%,transparent)}
+.eg-step span{font-size:.62rem;font-weight:700;color:#5b6d7a;line-height:1.15}
+.eg-step.current span{color:inherit;font-weight:900}
+.eg-return-warn{margin-top:.8rem;background:#fff7e0;border:1px solid #f2a007;color:#6b4e00;border-radius:12px;padding:.7rem .85rem;font-size:.8rem;font-weight:700}
+.dark .eg-return-warn{background:#33270a;color:#ffd97a}
+.eg-stage-actions{display:grid;grid-template-columns:1fr;gap:.6rem;margin-top:.9rem}
+@media(min-width:560px){.eg-stage-actions{grid-template-columns:1.4fr 1fr}}
+.eg-btn-advance,.eg-btn-back,.eg-stage-done{min-height:60px;border-radius:14px;font-weight:900;padding:.7rem 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem}
+.eg-btn-advance{background:#0d2b3e;color:#fff}
+.eg-btn-back{background:#fff;border:2.5px solid #f2a007;color:inherit}
+.dark .eg-btn-back{background:#16222c}
+.eg-btn-back:disabled{opacity:.45}
+.eg-btn-advance span,.eg-btn-back span,.eg-stage-done span{font-size:.68rem;font-weight:700;opacity:.75}
+.eg-stage-done{background:#e7f4ec;color:#14532d}
+.eg-timeline{margin-top:1rem}
+.eg-timeline h5{font-weight:900;font-size:.8rem;margin-bottom:.5rem}
+.eg-tl-row{display:flex;gap:.8rem;padding:.55rem 0;border-top:1px solid #e6edf2;font-size:.78rem}
+.dark .eg-tl-row{border-color:#243644}
+.eg-tl-date{flex:0 0 104px;font-weight:800;color:#5b6d7a}
+.eg-dossie-note{font-size:.75rem;color:#5b6d7a;margin:.3rem 0 .8rem}
+.eg-attach-kind{border-top:1px solid #e6edf2;padding:.65rem 0}
+.dark .eg-attach-kind{border-color:#243644}
+.eg-attach-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.eg-attach-add{background:#0d2b3e;color:#fff;font-weight:900;font-size:.72rem;border-radius:10px;padding:.5rem .8rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+.eg-attach-row{display:flex;align-items:center;gap:.5rem;margin-top:.45rem}
+.eg-attach-name{flex:1;text-align:left;font-weight:800;font-size:.8rem;color:#1e7d4f;word-break:break-all}
+.eg-attach-name span{display:block;font-weight:600;color:#5b6d7a;font-size:.68rem}
+.eg-attach-del{width:40px;height:40px;border-radius:10px;background:#fdeeec;color:#c0392b;font-weight:900}
+.eg-attach-empty{font-size:.75rem;color:#c0392b;font-weight:700;margin-top:.35rem}
+.eg-mini-progress{display:flex;gap:3px;margin:.45rem 0}
+.eg-mini-progress i{flex:1;height:6px;border-radius:99px;background:#d7e0e7}
+.dark .eg-mini-progress i{background:#243644}
+.eg-stage-choice[aria-pressed="true"]{border-color:#f2a007!important;background:#fff7e0!important}
+.dark .eg-stage-choice[aria-pressed="true"]{background:#33270a!important}
+
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -1014,6 +1096,21 @@ Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e cri
     <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900 rounded-3xl p-5 shadow-sm" onclick="window.setQuickFilter('critical');window.switchTab('list')"><span class="text-xs font-black uppercase text-red-600">Críticas</span><strong id="homeCritical" class="block text-4xl mt-2 text-red-600">0</strong><span class="text-sm text-slate-500">prioridade máxima →</span></button>
     <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900 rounded-3xl p-5 shadow-sm" onclick="window.filterByDashboard('status','PROGRAMADO','Status: PROGRAMADO')"><span class="text-xs font-black uppercase text-indigo-600">Programadas hoje</span><strong id="homeToday" class="block text-4xl mt-2 text-indigo-600">0</strong><span class="text-sm text-slate-500">ver programação →</span></button>
     <button type="button" class="eg-home-kpi bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 rounded-3xl p-5 shadow-sm" onclick="window.filterByDashboard('oldest_risk')"><span class="text-xs font-black uppercase text-sky-600">Idade média</span><strong id="homeAge" class="block text-4xl mt-2">0d</strong><span class="text-sm text-slate-500">mais antigas →</span></button>
+  </section>
+  <section aria-label="Resumo da esteira" class="eg-summary">
+    <div><strong id="egSumOpen">0</strong><span>ordens abertas</span></div>
+    <div class="red"><strong id="egSumCobrar">0</strong><span>para cobrar hoje</span></div>
+    <div><strong id="egSumReturned">0</strong><span>já voltaram na esteira</span></div>
+  </section>
+  <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+    <h3 class="text-lg font-black">Onde cada ordem está</h3>
+    <p class="text-sm text-slate-500 mb-4">Toque numa etapa para ver só as ordens dela.</p>
+    <div id="homeFunnel" class="eg-funnel"></div>
+  </section>
+  <section aria-label="Cobrar hoje">
+    <h3 class="text-lg font-black">Cobrar hoje</h3>
+    <p class="text-sm text-slate-500 mb-3">O que travou, sem você precisar lembrar.</p>
+    <div id="homeCobrar"></div>
   </section>
   <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
     <div class="flex items-center justify-between gap-3"><div><h3 class="text-lg font-black"><svg class="eg-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> Minha fila de hoje</h3><p class="text-sm text-slate-500">As 5 ordens com maior urgência e tempo em aberto.</p></div><button type="button" class="font-black text-amber-700 dark:text-amber-400" onclick="window.switchTab('list')">Ver todas</button></div>
@@ -1280,6 +1377,11 @@ Ver Todas as Demandas
 </div>
 </div>
 
+<section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+<h3 class="text-lg font-black">Onde cada ordem está</h3>
+<p class="text-sm text-slate-500 mb-4">Toque numa etapa para ver só as ordens dela.</p>
+<div id="dashFunnel" class="eg-funnel"></div>
+</section>
 <!-- 1. Faixa de KPIs Operacionais -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
@@ -1486,6 +1588,21 @@ Ver todas por idade →
 </select>
 </div>
 
+<div>
+<label for="demandOrigin" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Origem da demanda</label>
+<select id="demandOrigin" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="inspecao">Inspeção</option>
+<option value="osm-emergencia">OSM / emergência</option>
+<option value="institucional">Demanda institucional</option>
+<option value="pedido-interno">Pedido interno</option>
+</select>
+</div>
+
+<div>
+<label for="projectProtocol" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Nº do projeto / protocolo</label>
+<input type="text" id="projectProtocol" placeholder="Ex: PRJ-2026-1184 (se já tiver)" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-4 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+
 <div class="sm:col-span-2">
 <label for="category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Categoria *</label>
 <div class="eg2-catgrid" id="createCategoryGrid" role="group" aria-label="Escolher categoria"></div>
@@ -1660,7 +1777,16 @@ Ver todas por idade →
 </div>
 
 <div>
-<label for="editCategory" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Categoria</label>
+<label for="editDemandOrigin" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Origem da demanda</label>
+<select id="editDemandOrigin" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="inspecao">Inspeção</option>
+<option value="osm-emergencia">OSM / emergência</option>
+<option value="institucional">Demanda institucional</option>
+<option value="pedido-interno">Pedido interno</option>
+</select>
+<label for="editProjectProtocol" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1 mt-3">Nº do projeto / protocolo</label>
+<input type="text" id="editProjectProtocol" placeholder="Ex: PRJ-2026-1184" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<label for="editCategory" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1 mt-3">Categoria</label>
 <select id="editCategory" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
 <option value="POSTE">POSTE</option>
 <option value="PODA">PODA</option>
@@ -1909,6 +2035,43 @@ Clique fora da imagem ou em Fechar para voltar.
 </div>
 </div>
 
+
+<!-- MODAL: AVANÇAR / VOLTAR ETAPA (esteira v29) -->
+<div id="egStageModal" role="dialog" aria-modal="true" aria-labelledby="egStageModalTitle" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[92dvh]">
+<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+<div class="min-w-0"><h3 id="egStageModalTitle" class="text-base font-black">Etapa</h3>
+<p id="egStageModalSub" class="text-xs text-slate-500"></p></div>
+<button type="button" onclick="window.egCloseStageModal()" aria-label="Fechar" class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 font-black">✕</button>
+</div>
+<div class="p-4 space-y-4 overflow-y-auto">
+<div><div class="text-xs font-black uppercase text-slate-500 mb-2">Vai para onde?</div>
+<div id="egStageDestChoices" class="grid grid-cols-1 gap-2"></div></div>
+<div id="egStageReasonWrap" class="hidden"><div class="text-xs font-black uppercase text-slate-500 mb-2">Motivo</div>
+<div id="egStageReasonChoices" class="grid grid-cols-2 gap-2"></div></div>
+<div id="egStagePartialWrap" class="hidden space-y-3">
+<div><label for="egStageDone" class="block text-xs font-bold uppercase text-slate-500 mb-1">O que foi feito</label>
+<input type="text" id="egStageDone" placeholder="Ex.: podados 3 dos 7 vãos do trecho" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
+<div><label for="egStageMissing" class="block text-xs font-bold uppercase text-slate-500 mb-1">O que faltou *</label>
+<input type="text" id="egStageMissing" placeholder="Ex.: 4 vãos perto do transformador — precisa desligamento" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
+</div>
+<div id="egStageSchedWrap" class="hidden"><label for="egStageSchedDate" class="block text-xs font-bold uppercase text-slate-500 mb-1">Data da programação *</label>
+<input type="date" id="egStageSchedDate" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
+<div id="egStageProtoWrap" class="hidden"><label for="egStageProtocol" class="block text-xs font-bold uppercase text-slate-500 mb-1">Nº do projeto / protocolo</label>
+<input type="text" id="egStageProtocol" placeholder="Ex: PRJ-2026-1184" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
+<div><label for="egStageNote" class="block text-xs font-bold uppercase text-slate-500 mb-1">Observação (opcional)</label>
+<input type="text" id="egStageNote" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
+<button type="button" id="egStageConfirmBtn" onclick="window.egConfirmStage()" class="w-full min-h-[56px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black">Confirmar</button>
+</div></div></div>
+<!-- MODAL: PDF DO DOSSIÊ -->
+<div id="egPdfModal" role="dialog" aria-modal="true" aria-labelledby="egPdfTitle" class="fixed inset-0 bg-slate-950/85 z-[70] flex flex-col p-3 hidden">
+<div class="flex items-center justify-between gap-3 pb-3">
+<h3 id="egPdfTitle" class="text-white font-black text-sm truncate">Documento</h3>
+<button type="button" onclick="window.egClosePdfModal()" aria-label="Fechar documento" class="w-12 h-12 rounded-full bg-white/10 text-white font-black shrink-0">✕</button>
+</div>
+<iframe id="egPdfFrame" title="Documento anexado" class="flex-1 w-full rounded-2xl bg-white"></iframe>
+</div>
+
 <!-- TOAST CONTAINER -->
 <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
@@ -2152,6 +2315,12 @@ Clique fora da imagem ou em Fechar para voltar.
       fiscalizadaBy: d.fiscalizadaBy ?? "",
       photoBase64: d.photoBase64 ?? d.foto ?? d.photo ?? null,
       checklist: d.checklist ?? null,
+      stage: d.stage ?? egLegacyStage(d),
+      stageSince: d.stageSince ?? null,
+      stageHistory: Array.isArray(d.stageHistory) ? d.stageHistory : [],
+      demandOrigin: d.demandOrigin ?? null,
+      projectProtocol: d.projectProtocol ?? "",
+      attachments: Array.isArray(d.attachments) ? d.attachments : [],
       deletedAt: d.deletedAt ?? null,
       deletedBy: d.deletedBy ?? "",
       history: normalizeHistory(d.history, d),
@@ -2628,7 +2797,7 @@ Clique fora da imagem ou em Fechar para voltar.
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
           <div class="text-[10px] font-bold uppercase text-slate-400">Origem / Categoria</div>
-          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.origem || "OSM")} • ${escapeHtml(order.category || "OUTROS")}</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(egDemandOriginLabel(order))} • ${escapeHtml(order.category || "OUTROS")}</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
           <div class="text-[10px] font-bold uppercase text-slate-400">Ponto Elétrico</div>
@@ -2637,6 +2806,10 @@ Clique fora da imagem ou em Fechar para voltar.
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
           <div class="text-[10px] font-bold uppercase text-slate-400">Alimentador</div>
           <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.alimentador || "—")}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Projeto / Protocolo</div>
+          <div class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">${escapeHtml(order.projectProtocol || "A gerar no envio")}</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
           <div class="text-[10px] font-bold uppercase text-slate-400">Equipe Sugerida</div>
@@ -2653,6 +2826,8 @@ Clique fora da imagem ou em Fechar para voltar.
         </div>
       </div>
 
+      ${egStageDetailHtml(order)}
+      ${egDossieHtml(order)}
       <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
           <span class="text-[10px] font-bold uppercase text-slate-400 block">Coordenadas GPS</span>
@@ -2765,6 +2940,8 @@ Clique fora da imagem ou em Fechar para voltar.
 
     document.getElementById("editOsProject").value = order.osProject || "";
     egEnsureSelectValue("editOrigem", order.origem || "OSM");
+    egEnsureSelectValue("editDemandOrigin", egDemandOriginOf(order));
+    const _epp = document.getElementById("editProjectProtocol"); if (_epp) _epp.value = order.projectProtocol || "";
     egEnsureSelectValue("editCategory", order.category || "OUTROS");
     egEnsureSelectValue("editEquipeSugerida", order.equipeSugerida || "Não definida");
     document.getElementById("editAlimentador").value = order.alimentador || "";
@@ -2808,6 +2985,8 @@ Clique fora da imagem ou em Fechar para voltar.
     }
 
     const origem = document.getElementById("editOrigem")?.value || "OSM";
+    const demandOrigin = document.getElementById("editDemandOrigin")?.value || egDemandOriginOf(order);
+    const projectProtocol = document.getElementById("editProjectProtocol")?.value.trim() || "";
     const category = document.getElementById("editCategory")?.value || "OUTROS";
     const equipeSugerida = document.getElementById("editEquipeSugerida")?.value || "Não definida";
     const alimentador = document.getElementById("editAlimentador")?.value.trim() || "";
@@ -2846,6 +3025,8 @@ Clique fora da imagem ou em Fechar para voltar.
       await docRef.update({
         osProject,
         origem,
+        demandOrigin,
+        projectProtocol,
         category,
         equipeSugerida,
         alimentador,
@@ -3456,7 +3637,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const status = document.getElementById("listFilterStatus")?.value || "";
     const sort = document.getElementById("listSortOrder")?.value || "recent";
 
-    const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || state.dashFilter?.value === "CONCLUÍDO";
+    const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || state.dashFilter?.value === "CONCLUÍDO" || state.dashFilter?.type === "stage";
     const visibleOrders = state.orders.filter((o) => !isTrashed(o));
     let list = includeConcluded
       ? [...visibleOrders]
@@ -3472,7 +3653,8 @@ Clique fora da imagem ou em Fechar para voltar.
           o.category,
           o.origem,
           o.description,
-          o.fiscalizarObs
+          o.fiscalizarObs,
+          o.projectProtocol
         ]
           .filter(Boolean)
           .join(" ")
@@ -3505,6 +3687,8 @@ Clique fora da imagem ou em Fechar para voltar.
         list = list.filter((o) => o.status !== "CONCLUÍDO" && !o.photoBase64);
       } else if (type === "alimentador") {
         list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.alimentador || "Sem alimentador") === value);
+      } else if (type === "stage") {
+        list = list.filter((o) => egOrderStage(o) === value);
       } else if (type === "status") {
         list = list.filter((o) => o.status === value);
       } else if (type === "urgencia") {
@@ -3857,7 +4041,9 @@ Clique fora da imagem ou em Fechar para voltar.
 
   // DASHBOARD OPERACIONAL DE ACOMPANHAMENTO
   function renderDashboard() {
-    if (!state.user || typeof Chart === "undefined") return;
+    if (!state.user) return;
+    egRenderFunnel("dashFunnel", null);
+    if (typeof Chart === "undefined") return;
 
     const allOrders = state.orders.filter((o) => !isTrashed(o));
     const active = allOrders.filter((o) => o.status !== "CONCLUÍDO");
@@ -4346,6 +4532,8 @@ Clique fora da imagem ou em Fechar para voltar.
 
     const osProject = document.getElementById("osProject")?.value.trim();
     const origem = document.getElementById("origem")?.value || "OSM";
+    const demandOrigin = document.getElementById("demandOrigin")?.value || "inspecao";
+    const projectProtocol = document.getElementById("projectProtocol")?.value.trim() || "";
     const category = document.getElementById("category")?.value || "OUTROS";
     const equipeSugerida = document.getElementById("equipeSugerida")?.value || "Não definida";
     const alimentador = document.getElementById("alimentador")?.value.trim() || "";
@@ -4389,9 +4577,16 @@ Clique fora da imagem ou em Fechar para voltar.
     if (btn) btn.disabled = true;
 
     try {
+      const _stage = egLegacyStage({ status });
       await state.activeCollectionRef.add({
         osProject,
         origem,
+        demandOrigin,
+        projectProtocol,
+        stage: _stage,
+        stageSince: new Date().toISOString(),
+        stageHistory: [{ from: "", to: _stage, date: new Date().toISOString(), reason: "Ordem registrada", done: "", missing: "", author: state.user.email || state.user.uid || "" }],
+        attachments: [],
         category,
         equipeSugerida,
         alimentador,
@@ -4623,6 +4818,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
     try {
       const payload = {
+        ...egFiscalizarStagePayload(order, newStatus),
         status: newStatus,
         scheduledDate,
         completionDate,
@@ -4787,6 +4983,536 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
 
+
+  // ===== eg-esteira-v29: esteira que volta + dossiê de anexos + funil/cobrança =====
+  const EG_STAGES = [
+    { id: "origem", label: "Origem", color: "#7a8a96" },
+    { id: "validada", label: "Validada", color: "#3e7cb1" },
+    { id: "projeto", label: "Projeto feito", color: "#6a5acd" },
+    { id: "enviada", label: "Enviada à programação", color: "#c77400" },
+    { id: "programada", label: "Programada", color: "#b8860b" },
+    { id: "executada", label: "Executada", color: "#2e8b6e" },
+    { id: "fiscalizada", label: "Fiscalizada", color: "#1e7d4f" },
+    { id: "concluida", label: "Concluída", color: "#14532d" }
+  ];
+  const EG_DEMAND_ORIGINS = [
+    { id: "inspecao", label: "Inspeção" },
+    { id: "osm-emergencia", label: "OSM / emergência" },
+    { id: "institucional", label: "Demanda institucional" },
+    { id: "pedido-interno", label: "Pedido interno" }
+  ];
+  const EG_BACK_REASONS = ["Execução parcial", "Problema em campo", "Material faltando", "Acesso negado", "Ajustar projeto"];
+  const EG_ADVANCE_LABELS = { origem: "Validar a ordem", validada: "Concluir o projeto", projeto: "Enviar à programação", enviada: "Programar a execução", programada: "Marcar como executada", executada: "Fiscalizar em campo", fiscalizada: "Concluir e tirar da lista" };
+  const EG_ATTACH_KINDS = [
+    { id: "croqui", label: "Croqui (PDF)", accept: ".pdf,application/pdf" },
+    { id: "preapr", label: "Pré-APR (Excel/PDF)", accept: ".xlsx,.xls,.csv,.pdf" },
+    { id: "demanda", label: "Print da OSM/demanda", accept: "image/*,.pdf" },
+    { id: "foto-antes", label: "Foto antes", accept: "image/*" },
+    { id: "foto-depois", label: "Foto depois", accept: "image/*" }
+  ];
+  const EG_ATTACH_MAX_BYTES = 15 * 1024 * 1024;
+  let egStorage = null;
+  try { if (typeof firebase !== "undefined" && firebase.storage) egStorage = firebase.storage(); } catch (e) { egStorage = null; }
+  const egStageCtx = { orderId: null, mode: "advance", dest: null, reason: null };
+
+  function egStageMeta(id) { return EG_STAGES.find((s) => s.id === id) || EG_STAGES[0]; }
+  function egStageIndex(id) { const i = EG_STAGES.findIndex((s) => s.id === id); return i < 0 ? 0 : i; }
+  function egLegacyStage(d) {
+    const st = String((d && d.status) || "PENDENTE").toUpperCase();
+    if (st === "CONCLUÍDO") return "concluida";
+    if (st === "PROGRAMADO") return "programada";
+    if (st === "PARCIAL") return "enviada";
+    if (d && d.fiscalizadaAt) return "validada";
+    return "origem";
+  }
+  function egOrderStage(o) { return (o && o.stage && EG_STAGES.some((s) => s.id === o.stage)) ? o.stage : egLegacyStage(o || {}); }
+  function egStatusForStage(stage, reason) {
+    if (stage === "concluida") return "CONCLUÍDO";
+    if (stage === "programada") return "PROGRAMADO";
+    if (reason === "Execução parcial") return "PARCIAL";
+    return "PENDENTE";
+  }
+  function egDemandOriginOf(o) {
+    if (o && o.demandOrigin && EG_DEMAND_ORIGINS.some((x) => x.id === o.demandOrigin)) return o.demandOrigin;
+    const orig = String((o && o.origem) || "").toUpperCase();
+    if (orig.includes("INSPE")) return "inspecao";
+    if (orig.includes("CHAMADO")) return "pedido-interno";
+    return "osm-emergencia";
+  }
+  function egDemandOriginLabel(o) {
+    const f = EG_DEMAND_ORIGINS.find((x) => x.id === egDemandOriginOf(o));
+    return f ? f.label : "—";
+  }
+  function egStageDays(o) {
+    const base = parseDateValue(o && o.stageSince) || parseDateValue(o && o.orderDate) || parseDateValue(o && o.createdAt);
+    if (!base) return 0;
+    return Math.max(0, Math.floor((Date.now() - base.getTime()) / 86400000));
+  }
+  function egProgrammingReturns(o) {
+    const hist = Array.isArray(o && o.stageHistory) ? o.stageHistory : [];
+    return hist.filter((h) => h && egStageIndex(h.to) < egStageIndex(h.from)).length;
+  }
+  function egStageBadgeHtml(o) {
+    const meta = egStageMeta(egOrderStage(o));
+    const returns = egProgrammingReturns(o);
+    return `<span class="eg2-badge" style="background:${meta.color}1f;color:${meta.color};border:1px solid ${meta.color}55">${escapeHtml(meta.label)}</span>`
+      + (returns > 0 ? `<span class="eg2-badge eg-stage-return">${returns + 1}ª programação</span>` : "");
+  }
+  function egStageEntry(from, to, reason, done, missing) {
+    return {
+      from: from || "", to, date: new Date().toISOString(),
+      reason: reason || "", done: done || "", missing: missing || "",
+      author: state.user?.email || state.user?.uid || ""
+    };
+  }
+  async function egApplyStage(order, dest, opts) {
+    opts = opts || {};
+    const from = egOrderStage(order);
+    const entry = egStageEntry(from, dest, opts.reason, opts.done, opts.missing);
+    const stageHistory = [...(Array.isArray(order.stageHistory) ? order.stageHistory : []), entry];
+    const history = [...(Array.isArray(order.history) ? order.history : []), {
+      date: nowFormattedBR(),
+      message: `Esteira: ${egStageMeta(from).label} → ${egStageMeta(dest).label}`
+        + (opts.reason ? ` (${opts.reason})` : "")
+        + (opts.done ? ` • Feito: ${opts.done}` : "")
+        + (opts.missing ? ` • Faltou: ${opts.missing}` : ""),
+      author: state.user?.email || state.user?.uid || ""
+    }];
+    const payload = {
+      stage: dest,
+      stageSince: entry.date,
+      stageHistory,
+      status: egStatusForStage(dest, opts.reason),
+      history,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if (dest === "concluida") payload.completionDate = order.completionDate || new Date().toISOString().split("T")[0];
+    if (dest !== "concluida" && from === "concluida") payload.completionDate = null;
+    if (opts.scheduledDate) payload.scheduledDate = opts.scheduledDate;
+    if (opts.projectProtocol !== undefined && opts.projectProtocol !== "") payload.projectProtocol = opts.projectProtocol;
+    if (dest === "fiscalizada") {
+      payload.fiscalizadaAt = firebase.firestore.FieldValue.serverTimestamp();
+      payload.fiscalizadaBy = state.user?.email || state.user?.uid || "";
+    }
+    await getDocRefForOrder(order.id).update(payload);
+    return entry;
+  }
+
+  // --- Modal avançar / voltar etapa ---
+  window.egOpenStageModal = function (orderId, mode) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) return;
+    egStageCtx.orderId = orderId;
+    egStageCtx.mode = mode === "back" ? "back" : "advance";
+    egStageCtx.reason = null;
+    const cur = egOrderStage(order);
+    const idx = egStageIndex(cur);
+    const title = document.getElementById("egStageModalTitle");
+    const sub = document.getElementById("egStageModalSub");
+    if (title) title.textContent = egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
+    if (sub) sub.textContent = `${order.osProject || order.id} · etapa atual: ${egStageMeta(cur).label}`;
+    const destBox = document.getElementById("egStageDestChoices");
+    let dests = [];
+    if (egStageCtx.mode === "advance") {
+      dests = idx < EG_STAGES.length - 1 ? [EG_STAGES[idx + 1]] : [];
+    } else {
+      const backTargets = [
+        { id: "enviada", label: "Programação — aguardando nova data de execução" },
+        { id: "projeto", label: "Planejamento · Projeto — ajustar croqui, escopo ou pré-APR" },
+        { id: "programada", label: "Programada — remarcar a data já programada" },
+        { id: "validada", label: "Validação — revalidar em campo antes de projetar" },
+        { id: "origem", label: "Origem — recomeçar a análise da demanda" },
+        { id: "executada", label: "Executada — voltar para conferir a execução" },
+        { id: "fiscalizada", label: "Fiscalizada — reabrir depois da fiscalização" }
+      ];
+      dests = backTargets.filter((t) => egStageIndex(t.id) < idx)
+        .map((t) => ({ id: t.id, label: t.label, color: egStageMeta(t.id).color }));
+    }
+    egStageCtx.dest = dests.length ? dests[0].id : null;
+    if (destBox) {
+      destBox.innerHTML = dests.length ? dests.map((d) =>
+        `<button type="button" class="eg-choice eg-stage-choice" data-dest="${d.id}" aria-pressed="${String(egStageCtx.dest === d.id)}" onclick="window.egPickStageDest('${d.id}')">${escapeHtml(d.label)}</button>`).join("")
+        : `<p class="text-xs text-slate-500">${egStageCtx.mode === "back" ? "Esta ordem já está na primeira etapa." : "Esta ordem já está concluída."}</p>`;
+    }
+    const reasonWrap = document.getElementById("egStageReasonWrap");
+    if (reasonWrap) reasonWrap.classList.toggle("hidden", egStageCtx.mode !== "back");
+    const reasonBox = document.getElementById("egStageReasonChoices");
+    if (reasonBox) {
+      reasonBox.innerHTML = EG_BACK_REASONS.map((r) =>
+        `<button type="button" class="eg-choice eg-stage-choice" data-reason="${escapeHtml(r)}" aria-pressed="false" onclick="window.egPickStageReason(${jsString(r)})">${escapeHtml(r)}</button>`).join("");
+    }
+    const partial = document.getElementById("egStagePartialWrap");
+    if (partial) partial.classList.add("hidden");
+    const doneEl = document.getElementById("egStageDone"); if (doneEl) doneEl.value = "";
+    const missEl = document.getElementById("egStageMissing"); if (missEl) missEl.value = "";
+    const noteEl = document.getElementById("egStageNote"); if (noteEl) noteEl.value = "";
+    egSyncStageModalFields(order);
+    document.getElementById("egStageModal")?.classList.remove("hidden");
+  };
+  function egSyncStageModalFields(order) {
+    const schedWrap = document.getElementById("egStageSchedWrap");
+    if (schedWrap) schedWrap.classList.toggle("hidden", egStageCtx.dest !== "programada");
+    const sched = document.getElementById("egStageSchedDate");
+    if (sched && order) sched.value = toInputDateValue(order.scheduledDate);
+    const protoWrap = document.getElementById("egStageProtoWrap");
+    if (protoWrap) protoWrap.classList.toggle("hidden", egStageCtx.dest !== "enviada");
+    const proto = document.getElementById("egStageProtocol");
+    if (proto && order) proto.value = order.projectProtocol || "";
+  }
+  window.egPickStageDest = function (dest) {
+    egStageCtx.dest = dest;
+    document.querySelectorAll("#egStageDestChoices button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.dest === dest)));
+    egSyncStageModalFields(state.orders.find((o) => o.id === egStageCtx.orderId));
+  };
+  window.egPickStageReason = function (reason) {
+    egStageCtx.reason = reason;
+    document.querySelectorAll("#egStageReasonChoices button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.reason === reason)));
+    document.getElementById("egStagePartialWrap")?.classList.toggle("hidden", reason !== "Execução parcial");
+    if (reason === "Execução parcial" && egStageIndex(egOrderStage(state.orders.find((o) => o.id === egStageCtx.orderId) || {})) > egStageIndex("enviada")) {
+      window.egPickStageDest("enviada");
+    }
+  };
+  window.egCloseStageModal = function () {
+    document.getElementById("egStageModal")?.classList.add("hidden");
+  };
+  window.egConfirmStage = async function () {
+    const order = state.orders.find((o) => o.id === egStageCtx.orderId);
+    if (!order || !egStageCtx.dest) { showToast("Escolha a etapa de destino.", "warn"); return; }
+    if (egStageCtx.mode === "back" && !egStageCtx.reason) { showToast("Escolha o motivo da volta.", "warn"); return; }
+    const done = document.getElementById("egStageDone")?.value.trim() || "";
+    const missing = document.getElementById("egStageMissing")?.value.trim() || "";
+    if (egStageCtx.reason === "Execução parcial" && !missing) {
+      showToast("Na execução parcial, diga o que faltou fazer.", "warn"); return;
+    }
+    const note = document.getElementById("egStageNote")?.value.trim() || "";
+    const scheduledDate = egStageCtx.dest === "programada"
+      ? document.getElementById("egStageSchedDate")?.value || "" : "";
+    if (egStageCtx.dest === "programada" && !scheduledDate) {
+      showToast("Informe a data da programação.", "warn"); return;
+    }
+    const btn = document.getElementById("egStageConfirmBtn");
+    if (btn) btn.disabled = true;
+    try {
+      await egApplyStage(order, egStageCtx.dest, {
+        reason: egStageCtx.mode === "back" ? egStageCtx.reason : note,
+        done, missing, scheduledDate,
+        projectProtocol: egStageCtx.dest === "enviada"
+          ? document.getElementById("egStageProtocol")?.value.trim() || "" : undefined
+      });
+      showToast(`Ordem agora em: ${egStageMeta(egStageCtx.dest).label}`, "success");
+      window.egCloseStageModal();
+      if (state.detailOrderId === order.id) renderOrderDetailContent(order.id);
+      refreshAllViews();
+    } catch (err) {
+      showToast("Erro ao mudar a etapa: " + err.message, "error");
+    } finally { if (btn) btn.disabled = false; }
+  };
+
+  // --- Dossiê de anexos (Firebase Storage + fila offline) ---
+  function egAttachKindMeta(kind) { return EG_ATTACH_KINDS.find((k) => k.id === kind) || { id: kind, label: kind }; }
+  function egFmtBytes(n) {
+    if (!n) return "";
+    if (n < 1024) return `${n} B`;
+    if (n < 1048576) return `${Math.round(n / 1024)} KB`;
+    return `${(n / 1048576).toFixed(1).replace(".", ",")} MB`;
+  }
+  function egIdb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("eletrogestao-anexos", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("fila", { autoIncrement: true });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function egQueueAttachment(item) {
+    const dbq = await egIdb();
+    return new Promise((resolve, reject) => {
+      const tx = dbq.transaction("fila", "readwrite");
+      tx.objectStore("fila").add(item);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function egCompressImage(file) {
+    if (!file.type.startsWith("image/")) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const max = 1600;
+      const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      if (scale === 1 && file.size < 900000) return file;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.82));
+      if (!blob) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (e) { return file; }
+  }
+  async function egUploadAttachment(order, kind, file) {
+    if (!egStorage) throw new Error("Firebase Storage indisponível neste aparelho/navegador.");
+    const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+    const path = `artifacts/${ARTIFACT_APP_ID}/users/${order.sourceUid || LEGACY_USER_DOC_ID}/orders/${order.id}/${kind}/${Date.now()}-${safeName}`;
+    const ref = egStorage.ref().child(path);
+    await ref.put(file, { contentType: file.type || "application/octet-stream" });
+    const url = await ref.getDownloadURL();
+    const meta = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      kind, name: file.name, size: file.size, contentType: file.type || "",
+      path, url, uploadedAt: new Date().toISOString(),
+      uploadedBy: state.user?.email || state.user?.uid || ""
+    };
+    const current = state.orders.find((o) => o.id === order.id) || order;
+    const attachments = [...(Array.isArray(current.attachments) ? current.attachments : []), meta];
+    const payload = { attachments, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    if (kind === "croqui" || kind === "preapr") {
+      payload.checklist = { ...(current.checklist || {}), [kind === "croqui" ? "croqui" : "apr"]: true };
+    }
+    await getDocRefForOrder(order.id).update(payload);
+    return meta;
+  }
+  window.egAttachFile = async function (orderId, kind, input) {
+    const order = state.orders.find((o) => o.id === orderId);
+    let file = input && input.files && input.files[0];
+    if (!order || !file) return;
+    try {
+      file = await egCompressImage(file);
+      if (file.size > EG_ATTACH_MAX_BYTES) {
+        showToast(`Arquivo muito grande (${egFmtBytes(file.size)}). O limite é 15 MB por anexo.`, "error");
+        return;
+      }
+      if (!navigator.onLine) {
+        await egQueueAttachment({ orderId, kind, name: file.name, type: file.type, blob: file, queuedAt: Date.now() });
+        showToast("Sem sinal: anexo guardado na fila e enviado quando a internet voltar.", "warn");
+        return;
+      }
+      showToast(`Enviando ${egAttachKindMeta(kind).label}…`, "info");
+      await egUploadAttachment(order, kind, file);
+      showToast("Anexo guardado no dossiê da ordem.", "success");
+      if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+    } catch (err) {
+      const code = err && err.code ? ` (${err.code})` : "";
+      if (err && (err.code === "storage/unauthorized" || err.code === "storage/unknown")) {
+        showToast(`O Firebase Storage recusou o envio${code}. É preciso liberar as regras do Storage no console do Firebase.`, "error");
+      } else {
+        showToast("Erro ao anexar: " + (err.message || err) + code, "error");
+      }
+    } finally { if (input) input.value = ""; }
+  };
+  async function egFlushAttachQueue() {
+    if (!navigator.onLine || !state.user) return;
+    let dbq;
+    try { dbq = await egIdb(); } catch (e) { return; }
+    const items = await new Promise((resolve) => {
+      const out = [];
+      const tx = dbq.transaction("fila", "readonly");
+      const cur = tx.objectStore("fila").openCursor();
+      cur.onsuccess = () => {
+        const c = cur.result;
+        if (c) { out.push({ key: c.key, value: c.value }); c.continue(); }
+        else resolve(out);
+      };
+      cur.onerror = () => resolve(out);
+    });
+    for (const { key, value } of items) {
+      const order = state.orders.find((o) => o.id === value.orderId);
+      if (!order) continue;
+      try {
+        const file = new File([value.blob], value.name, { type: value.type });
+        await egUploadAttachment(order, value.kind, file);
+        await new Promise((resolve) => {
+          const tx = dbq.transaction("fila", "readwrite");
+          tx.objectStore("fila").delete(key);
+          tx.oncomplete = resolve; tx.onerror = resolve;
+        });
+        showToast("Anexo da fila offline enviado para o dossiê.", "success");
+        if (state.detailOrderId === value.orderId) renderOrderDetailContent(value.orderId);
+      } catch (e) { /* mantém na fila para a próxima volta do sinal */ }
+    }
+  }
+  window.addEventListener("online", () => { egFlushAttachQueue(); });
+  window.egRemoveAttachment = async function (orderId, attachId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) return;
+    const att = (order.attachments || []).find((a) => a.id === attachId);
+    if (!att) return;
+    if (!window.confirm(`Remover "${att.name}" do dossiê desta ordem?`)) return;
+    try {
+      if (egStorage && att.path) { try { await egStorage.ref().child(att.path).delete(); } catch (e) {} }
+      await getDocRefForOrder(orderId).update({
+        attachments: (order.attachments || []).filter((a) => a.id !== attachId),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast("Anexo removido.", "success");
+      if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+    } catch (err) { showToast("Erro ao remover anexo: " + err.message, "error"); }
+  };
+  window.egViewAttachment = function (orderId, attachId) {
+    const order = state.orders.find((o) => o.id === orderId);
+    const att = order && (order.attachments || []).find((a) => a.id === attachId);
+    if (!att || !att.url) return;
+    const isPdf = (att.contentType || "").includes("pdf") || /\.pdf$/i.test(att.name);
+    const isImg = (att.contentType || "").startsWith("image/");
+    if (isPdf) {
+      const frame = document.getElementById("egPdfFrame");
+      const title = document.getElementById("egPdfTitle");
+      if (frame) frame.src = att.url;
+      if (title) title.textContent = att.name;
+      document.getElementById("egPdfModal")?.classList.remove("hidden");
+    } else if (isImg) {
+      window.openPhotoLightbox(att.url, att.name, att.name.replace(/\.[^.]+$/, ""));
+    } else {
+      window.open(att.url, "_blank", "noopener,noreferrer");
+    }
+  };
+  window.egClosePdfModal = function () {
+    const frame = document.getElementById("egPdfFrame");
+    if (frame) frame.src = "about:blank";
+    document.getElementById("egPdfModal")?.classList.add("hidden");
+  };
+  function egDossieHtml(order) {
+    const atts = Array.isArray(order.attachments) ? order.attachments : [];
+    const rows = EG_ATTACH_KINDS.map((kind) => {
+      const mine = atts.filter((a) => a.kind === kind.id);
+      const list = mine.length ? mine.map((a) => `
+        <div class="eg-attach-row">
+          <button type="button" class="eg-attach-name" onclick='window.egViewAttachment(${jsString(order.id)}, ${jsString(a.id)})'>📎 ${escapeHtml(a.name)} <span>${egFmtBytes(a.size)} · ${formatDateBR(a.uploadedAt)}</span></button>
+          <button type="button" class="eg-attach-del" aria-label="Remover anexo" onclick='window.egRemoveAttachment(${jsString(order.id)}, ${jsString(a.id)})'>✕</button>
+        </div>`).join("") : `<div class="eg-attach-empty">Nada anexado ainda</div>`;
+      return `<div class="eg-attach-kind">
+        <div class="eg-attach-head"><strong>${escapeHtml(kind.label)}</strong>
+          <label class="eg-attach-add">＋ Anexar<input type="file" class="hidden" accept="${kind.accept}" onchange='window.egAttachFile(${jsString(order.id)}, ${jsString(kind.id)}, this)'></label>
+        </div>${list}</div>`;
+    }).join("");
+    return `<div class="eg-dossie">
+      <h4>🗂️ Dossiê da ordem</h4>
+      <p class="eg-dossie-note">Croqui, pré-APR, demanda e fotos ficam guardados aqui, sem procurar em pastas. Limite de 15 MB por arquivo; sem sinal, o anexo entra na fila e sobe sozinho.</p>
+      ${rows}</div>`;
+  }
+  function egStageDetailHtml(order) {
+    const cur = egOrderStage(order);
+    const idx = egStageIndex(cur);
+    const steps = EG_STAGES.map((s, i) => `
+      <div class="eg-step ${i < idx ? "done" : i === idx ? "current" : ""}" style="--eg-step:${s.color}">
+        <i>${i < idx ? "✓" : i + 1}</i><span>${escapeHtml(s.label)}</span>
+      </div>`).join("");
+    const hist = Array.isArray(order.stageHistory) ? order.stageHistory.slice().reverse() : [];
+    const timeline = hist.length ? hist.map((h) => `
+      <div class="eg-tl-row">
+        <div class="eg-tl-date">${formatDateTimeBR(h.date)}</div>
+        <div class="eg-tl-msg"><strong>${escapeHtml(egStageMeta(h.from).label)} → ${escapeHtml(egStageMeta(h.to).label)}</strong>
+        ${h.reason ? `<span> · ${escapeHtml(h.reason)}</span>` : ""}
+        ${h.done ? `<div>Feito: ${escapeHtml(h.done)}</div>` : ""}
+        ${h.missing ? `<div>Faltou: ${escapeHtml(h.missing)}</div>` : ""}</div>
+      </div>`).join("")
+      : `<p class="text-xs text-slate-500">Sem movimentações na esteira ainda. A ordem está em “${escapeHtml(egStageMeta(cur).label)}”.</p>`;
+    const returns = egProgrammingReturns(order);
+    return `<div class="eg-stagebox">
+      <div class="eg-stagebox-head">
+        <h4>🧭 Esteira da ordem</h4>
+        <span class="eg2-badge" style="background:${egStageMeta(cur).color}1f;color:${egStageMeta(cur).color};border:1px solid ${egStageMeta(cur).color}55">${escapeHtml(egStageMeta(cur).label)} · há ${egStageDays(order)}d</span>
+        ${returns > 0 ? `<span class="eg2-badge eg-stage-return">${returns + 1}ª programação</span>` : ""}
+      </div>
+      <div class="eg-steps">${steps}</div>
+      ${returns > 0 ? `<div class="eg-return-warn">↩ Esta ordem já voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira. O motivo está na linha do tempo, nada foi apagado.</div>` : ""}
+      <div class="eg-stage-actions">
+        ${idx > 0 ? `<button type="button" class="eg-btn-back" onclick='window.egOpenStageModal(${jsString(order.id)}, "back")'>↩ Voltar etapa<span>reprogramar sem perder o histórico</span></button>` : `<button type="button" class="eg-btn-back" disabled>↩ Voltar etapa<span>já está no início da esteira</span></button>`}
+        ${idx < EG_STAGES.length - 1 ? `<button type="button" class="eg-btn-advance" onclick='window.egOpenStageModal(${jsString(order.id)}, "advance")'>${escapeHtml(EG_ADVANCE_LABELS[cur] || "Avançar")}<span>vai para: ${escapeHtml(EG_STAGES[idx + 1].label)} · registra a data de hoje</span></button>` : `<span class="eg-stage-done">Ordem concluída<span>fora da lista de abertas</span></span>`}
+      </div>
+      <div class="eg-timeline"><h5>Linha do tempo</h5>${timeline}</div>
+    </div>`;
+  }
+
+  // --- Funil + Cobrar hoje ---
+  window.egFilterStage = function (stageId) {
+    if (state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === stageId) {
+      state.dashFilter = null;
+    } else {
+      state.dashFilter = { type: "stage", value: stageId, label: `Mostrando só: ${egStageMeta(stageId).label}` };
+    }
+    state.currentPage = 1;
+    window.switchTab("list");
+  };
+  function egIsHot(o) {
+    const stage = egOrderStage(o);
+    if (stage === "enviada") return egStageDays(o) >= 7;
+    if (stage === "programada") return Boolean(o.scheduledDate && toInputDateValue(o.scheduledDate) < toInputDateValue(new Date()));
+    if (stage === "executada") return egStageDays(o) >= 4;
+    return false;
+  }
+  function egCobrarGroups() {
+    const today = toInputDateValue(new Date());
+    const visible = state.orders.filter((o) => !isTrashed(o));
+    const byDays = (a, b) => egStageDays(b) - egStageDays(a);
+    return [
+      { title: "Cobrar a programação", empty: "Nada parado na programação. ✓",
+        items: visible.filter((o) => egOrderStage(o) === "enviada" && egStageDays(o) >= 7).sort(byDays),
+        right: (o) => [`${egStageDays(o)} dias`, "sem programar"] },
+      { title: "Programada e não confirmou", empty: "Nenhuma data vencida. ✓",
+        items: visible.filter((o) => egOrderStage(o) === "programada" && o.scheduledDate && toInputDateValue(o.scheduledDate) < today)
+          .sort((a, b) => String(a.scheduledDate).localeCompare(String(b.scheduledDate))),
+        right: (o) => { const d = Math.max(1, Math.floor((Date.now() - parseDateValue(o.scheduledDate).getTime()) / 86400000)); return [`${d} ${d === 1 ? "dia" : "dias"}`, `venceu ${formatDateBR(o.scheduledDate).slice(0, 5)}`]; } },
+      { title: "Executada, falta fiscalizar", empty: "Nada esperando fiscalização. ✓",
+        items: visible.filter((o) => egOrderStage(o) === "executada").sort(byDays),
+        right: (o) => [egStageDays(o) === 0 ? "hoje" : `${egStageDays(o)} ${egStageDays(o) === 1 ? "dia" : "dias"}`, "esperando você"] }
+    ];
+  }
+  function egRenderFunnel(funnelId, cobrarId) {
+    const visible = state.orders.filter((o) => !isTrashed(o));
+    const groups = egCobrarGroups();
+    const cobrarTotal = groups.reduce((n, g) => n + g.items.length, 0);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    set("egSumOpen", visible.filter((o) => egOrderStage(o) !== "concluida").length);
+    set("egSumCobrar", cobrarTotal);
+    set("egSumReturned", visible.filter((o) => egProgrammingReturns(o) > 0).length);
+    const funnel = document.getElementById(funnelId);
+    if (funnel) {
+      const counts = EG_STAGES.map((s, i) => {
+        const mine = visible.filter((o) => egOrderStage(o) === s.id);
+        const oldest = mine.length ? Math.max(...mine.map(egStageDays)) : 0;
+        const hot = mine.some(egIsHot);
+        return { ...s, n: i + 1, count: mine.length, oldest, hot };
+      });
+      const max = Math.max(1, ...counts.map((c) => c.count));
+      funnel.innerHTML = counts.map((c) => `
+        <button type="button" class="eg-funnel-cell ${state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === c.id ? "sel" : ""}" style="--eg-cell:${c.color}" aria-pressed="${String(Boolean(state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === c.id))}" onclick="window.egFilterStage('${c.id}')" aria-label="Ver ordens em ${escapeHtml(c.label)}">
+          <span class="eg-funnel-step">ETAPA ${c.n} DE 8</span>
+          <span class="eg-funnel-label"><i style="background:${c.color}"></i>${escapeHtml(c.label)}</span>
+          <strong>${c.count}</strong>
+          <span class="eg-funnel-bar"><i style="width:${Math.round((c.count / max) * 100)}%;background:${c.color}"></i></span>
+          <span class="eg-funnel-old ${c.hot ? "hot" : ""}">${c.count === 0 ? "nenhuma ordem" : c.oldest === 0 ? "movimentada hoje" : `mais antiga há ${c.oldest} ${c.oldest === 1 ? "dia" : "dias"}`}</span>
+        </button>`).join("");
+    }
+    const cobrar = cobrarId ? document.getElementById(cobrarId) : null;
+    if (cobrar) {
+      cobrar.innerHTML = groups.map((g) => `
+        <div class="eg-cobrar-group">
+          <div class="eg-cobrar-head"><strong>${escapeHtml(g.title)}</strong>
+            <span class="eg-cobrar-count ${g.items.length ? "" : "zero"}">${g.items.length}</span></div>
+          ${g.items.length ? g.items.map((o) => { const r = g.right(o); return `
+            <button type="button" class="eg-cobrar-row" onclick='window.openOrderDetailModal(${jsString(o.id)})'>
+              <span class="eg-cobrar-main"><strong>${escapeHtml((o.category || "OUTROS").toUpperCase())} ${escapeHtml(o.osProject || o.id)}</strong>
+              <span>${escapeHtml([o.pontoEletrico ? `Ponto ${o.pontoEletrico}` : "", o.alimentador || ""].filter(Boolean).join(" · ") || "—")}</span></span>
+              <span class="eg-cobrar-right"><strong>${escapeHtml(r[0])}</strong><span>${escapeHtml(r[1])}</span></span>
+            </button>`; }).join("") : `<p class="eg-cobrar-empty">${escapeHtml(g.empty)}</p>`}
+        </div>`).join("");
+    }
+  }
+  function egFiscalizarStagePayload(order, newStatus) {
+    const cur = egOrderStage(order);
+    let dest = null;
+    if (newStatus === "CONCLUÍDO" && cur !== "concluida") dest = "concluida";
+    else if (newStatus === "PROGRAMADO" && egStageIndex(cur) < egStageIndex("programada")) dest = "programada";
+    if (!dest) return {};
+    const entry = egStageEntry(cur, dest, "Fiscalização", "", "");
+    return {
+      stage: dest, stageSince: entry.date,
+      stageHistory: [...(Array.isArray(order.stageHistory) ? order.stageHistory : []), entry]
+    };
+  }
+
   // ===== Repaginada: início, filtros rápidos, voltar, offline =====
   function isTrashed(order) { return Boolean(order && order.deletedAt); }
   function urgencyStripeColor(u) {
@@ -4839,7 +5565,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const ageCls=age>=30?"":age>=14?"eg2-age-warn":"eg2-age-ok";
     const badges=[
       o.alimentador?`<span class="eg2-badge eg2-b-feeder">${escapeHtml(o.alimentador)}</span>`:"",
-      `<span class="eg2-badge eg2-b-${egStatusKey(o.status)}">${escapeHtml(o.status||"PENDENTE")}</span>`,
+      egStageBadgeHtml(o),
       `<span class="eg2-badge eg2-b-${egUrgencyKey(o.urgencia)}">${escapeHtml((o.urgencia||"Não Avaliada").toUpperCase())}</span>`,
       o.equipeSugerida && o.equipeSugerida!=="Não definida"?`<span class="eg2-badge eg2-b-team">${escapeHtml(o.equipeSugerida)}</span>`:"",
       o.photoBase64?"":`<span class="eg2-badge eg2-b-nophoto">Sem foto</span>`,
@@ -4865,6 +5591,7 @@ Clique fora da imagem ou em Fechar para voltar.
         ${opts.close?`<button type="button" aria-label="Fechar card da ordem" onclick="document.getElementById('mapOrderCard').classList.add('hidden')" class="eg2-btn-icon" style="min-height:48px;width:48px;font-weight:900">✕</button>`:""}
       </div>
       <div class="eg2-loc">${egIcon("pin")}<span>${escapeHtml(loc)}</span></div>
+      <div class="eg-mini-progress" aria-hidden="true">${EG_STAGES.map((s,i)=>`<i style="${i<=egStageIndex(egOrderStage(o))?`background:${egStageMeta(egOrderStage(o)).color}`:""}"></i>`).join("")}</div>
       <div class="eg2-badges">${badges}</div>
       ${o.scheduledDate?`<div class="eg2-meta">Programada para ${formatDateBR(o.scheduledDate)}</div>`:""}
       <div class="eg2-actions ${opts.trash?"has-trash":""}">${mainBtn}</div>
@@ -4885,6 +5612,7 @@ Clique fora da imagem ou em Fechar para voltar.
     set("homeGreeting", firstName ? `${greeting}, ${firstName}` : greeting);
     set("homeActive", active.length); set("homeCritical", critical.length);
     set("homeToday", scheduledToday.length); set("homeAge", `${avgAge}d`);
+    egRenderFunnel("homeFunnel", "homeCobrar");
     const queue = document.getElementById("homeQueue");
     if (!queue) return;
     const top = active.slice().sort((a, b) => priorityScore(b) - priorityScore(a)).slice(0, 5);
@@ -4972,7 +5700,9 @@ Clique fora da imagem ou em Fechar para voltar.
     ["unmappedModal", "openUnmappedModal", "closeUnmappedModal"],
     ["fiscalizarModal", "openFiscalizarModal", "closeFiscalizarModal"],
     ["confirmDeleteModal", "requestPermanentDelete", "closeConfirmDeleteModal"],
-    ["photoLightboxModal", "openPhotoLightbox", "closePhotoLightbox"]
+    ["photoLightboxModal", "openPhotoLightbox", "closePhotoLightbox"],
+    ["egStageModal", "egOpenStageModal", "egCloseStageModal"],
+    ["egPdfModal", "egViewAttachment", "egClosePdfModal"]
   ];
   const egOriginalClosers = {};
   function egScheduleBacks() {
