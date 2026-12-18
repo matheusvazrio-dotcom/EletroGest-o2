@@ -49,7 +49,6 @@ tailwind.config = {
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js" crossorigin="anonymous"></script>
 
 <style>
 .leaflet-container {
@@ -999,6 +998,12 @@ main{justify-content:flex-start!important}
 .eg-attach-name span{display:block;font-weight:600;color:#5b6d7a;font-size:.68rem}
 .eg-attach-del{width:40px;height:40px;border-radius:10px;background:#fdeeec;color:#c0392b;font-weight:900}
 .eg-attach-empty{font-size:.75rem;color:#c0392b;font-weight:700;margin-top:.35rem}
+.eg-drive-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;background:#eef6ee;border:1px solid #bcd8bc;border-radius:12px;padding:.6rem .75rem;font-size:.78rem;margin-bottom:.4rem}
+.dark .eg-drive-bar{background:#12241a;border-color:#24503a}
+.eg-attach-actions{display:inline-flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.eg-attach-drive{background:#fff;border:1.5px solid #1e7d4f;color:#14532d;font-weight:900;font-size:.72rem;border-radius:10px;padding:.5rem .8rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+.dark .eg-attach-drive{background:#16222c;color:#7bd8a8}
+.eg-drive-link{color:#1e7d4f;font-weight:900;text-decoration:underline}
 .eg-mini-progress{display:flex;gap:3px;margin:.45rem 0}
 .eg-mini-progress i{flex:1;height:6px;border-radius:99px;background:#d7e0e7}
 .dark .eg-mini-progress i{background:#243644}
@@ -4984,7 +4989,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
 
 
-  // ===== eg-esteira-v29: esteira que volta + dossiê de anexos + funil/cobrança =====
+  // ===== eg-esteira-v29 + eg-drive-v30: esteira que volta + dossiê no Google Drive + funil/cobrança =====
   const EG_STAGES = [
     { id: "origem", label: "Origem", color: "#7a8a96" },
     { id: "validada", label: "Validada", color: "#3e7cb1" },
@@ -5011,8 +5016,6 @@ Clique fora da imagem ou em Fechar para voltar.
     { id: "foto-depois", label: "Foto depois", accept: "image/*" }
   ];
   const EG_ATTACH_MAX_BYTES = 15 * 1024 * 1024;
-  let egStorage = null;
-  try { if (typeof firebase !== "undefined" && firebase.storage) egStorage = firebase.storage(); } catch (e) { egStorage = null; }
   const egStageCtx = { orderId: null, mode: "advance", dest: null, reason: null };
 
   function egStageMeta(id) { return EG_STAGES.find((s) => s.id === id) || EG_STAGES[0]; }
@@ -5210,7 +5213,23 @@ Clique fora da imagem ou em Fechar para voltar.
     } finally { if (btn) btn.disabled = false; }
   };
 
-  // --- Dossiê de anexos (Firebase Storage + fila offline) ---
+  // --- Dossiê de anexos (Google Drive do próprio usuário + fila offline) ---
+  // Sem custo e sem cartão: os arquivos vivem na pasta compartilhada
+  // "EletroGestão" do Drive dele. Escopo padrão drive.file (só arquivos que o
+  // app criou ou que ele selecionou no Picker). Limitação conhecida do
+  // drive.file: arquivo colocado manualmente na pasta pelo computador NÃO
+  // aparece na listagem até ser selecionado uma vez no Picker ("Adicionar do
+  // Drive") ou ele liberar a leitura da pasta (escopo drive.readonly).
+  const EG_DRIVE_SCOPE_FILE = "https://www.googleapis.com/auth/drive.file";
+  const EG_DRIVE_SCOPE_READ = "https://www.googleapis.com/auth/drive.readonly";
+  const EG_DRIVE_FOLDER_MIME = "application/vnd.google-apps.folder";
+  const EG_DRIVE_ROOT_NAME = "EletroGestão — Anexos";
+  // Conta separada só dos anexos: a pasta mora nela, não na conta principal.
+  const EG_DRIVE_ACCOUNT = "eletrogestaoenel@gmail.com";
+  let egDriveSettingsLoaded = false;
+  let egDriveSyncBusy = {};
+  let egPickerLoading = null;
+
   function egAttachKindMeta(kind) { return EG_ATTACH_KINDS.find((k) => k.id === kind) || { id: kind, label: kind }; }
   function egFmtBytes(n) {
     if (!n) return "";
@@ -5218,6 +5237,279 @@ Clique fora da imagem ou em Fechar para voltar.
     if (n < 1048576) return `${Math.round(n / 1024)} KB`;
     return `${(n / 1048576).toFixed(1).replace(".", ",")} MB`;
   }
+  function egDriveFolderName(order) {
+    const cat = String(order.category || "ORDEM").toUpperCase().replace(/[\\/:*?"<>|]/g, "-").trim();
+    const num = String(order.osProject || order.id || "").replace(/[\\/:*?"<>|]/g, "-").trim();
+    return `${cat} ${num}`.trim();
+  }
+  function egParseDriveFolderId(text) {
+    const s = String(text || "").trim();
+    const m = s.match(/\/folders\/([-\w]{10,})/) || s.match(/[?&]id=([-\w]{10,})/);
+    if (m) return m[1];
+    if (/^[-\w]{20,}$/.test(s)) return s;
+    return null;
+  }
+  function egClassifyDriveFile(name, mimeType) {
+    const n = String(name || "").toLowerCase();
+    const mime = String(mimeType || "").toLowerCase();
+    if (n.includes("croqui")) return "croqui";
+    if (n.includes("pre-apr") || n.includes("pre_apr") || n.includes("pré-apr") || /\bapr\b/.test(n)) return "preapr";
+    if (mime.startsWith("image/")) {
+      if (n.includes("depois")) return "foto-depois";
+      if (n.includes("antes")) return "foto-antes";
+      if (n.includes("osm") || n.includes("demanda") || n.includes("print")) return "demanda";
+      return "foto-antes";
+    }
+    if (mime.includes("pdf")) return "croqui";
+    if (mime.includes("spreadsheet") || /\.(xlsx|xls|csv)$/.test(n)) return "preapr";
+    return "demanda";
+  }
+  function egDriveRoot() {
+    try { return JSON.parse(localStorage.getItem("eg_drive_folder") || "null"); } catch (e) { return null; }
+  }
+  function egDriveFullRead() { return localStorage.getItem("eg_drive_fullread") === "1"; }
+  async function egDriveSaveRoot(folder) {
+    if (folder) localStorage.setItem("eg_drive_folder", JSON.stringify(folder));
+    else localStorage.removeItem("eg_drive_folder");
+    const uid = state.user && state.user.uid;
+    if (db && uid) {
+      try {
+        await db.collection("artifacts").doc(ARTIFACT_APP_ID).collection("users")
+          .doc(uid).collection("settings").doc("drive")
+          .set({ folderId: folder ? folder.id : null, folderName: folder ? folder.name : null,
+                 updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      } catch (e) { /* fica só neste aparelho; a pasta continua válida */ }
+    }
+  }
+  async function egDriveLoadSettings(orderId) {
+    if (egDriveSettingsLoaded) return;
+    egDriveSettingsLoaded = true;
+    const uid = state.user && state.user.uid;
+    if (!db || !uid || egDriveRoot()) return;
+    try {
+      const snap = await db.collection("artifacts").doc(ARTIFACT_APP_ID).collection("users")
+        .doc(uid).collection("settings").doc("drive").get();
+      const d = snap.exists ? snap.data() : null;
+      if (d && d.folderId) {
+        localStorage.setItem("eg_drive_folder", JSON.stringify({ id: d.folderId, name: d.folderName || EG_DRIVE_ROOT_NAME }));
+        if (orderId && state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+      }
+    } catch (e) { /* sem permissão de settings: usa o que está no aparelho */ }
+  }
+  function egDriveCachedToken(needScopes) {
+    try {
+      const t = JSON.parse(sessionStorage.getItem("eg_drive_token") || "null");
+      if (!t || !t.token || !t.account || Date.now() > t.exp) return null;
+      const have = t.scopes || [];
+      if ((needScopes || []).some((s) => !have.includes(s))) return null;
+      return t.token;
+    } catch (e) { return null; }
+  }
+  async function egDriveToken(interactive, extraScopes) {
+    const scopes = [EG_DRIVE_SCOPE_FILE, ...(extraScopes || [])];
+    const cached = egDriveCachedToken(scopes);
+    if (cached) return cached;
+    if (!interactive) return null;
+    // Autorização numa instância separada do Firebase: assim ele autoriza
+    // com a conta separada do Drive sem trocar o login do app (ordens).
+    let driveApp;
+    try { driveApp = firebase.app("egDriveAuth"); }
+    catch (e) { driveApp = firebase.initializeApp(firebaseConfig, "egDriveAuth"); }
+    const driveAuth = driveApp.auth();
+    try { await driveAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) {}
+    const provider = new firebase.auth.GoogleAuthProvider();
+    scopes.forEach((sc) => provider.addScope(sc));
+    provider.setCustomParameters({ prompt: "select_account", login_hint: EG_DRIVE_ACCOUNT });
+    let result;
+    try {
+      result = await driveAuth.signInWithPopup(provider);
+    } catch (err) {
+      if (err && (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")) {
+        throw new Error("Autorização do Drive cancelada. Toque de novo e escolha a conta " + EG_DRIVE_ACCOUNT + ".");
+      }
+      throw new Error("Não consegui autorizar o Google Drive (" + (err.code || "erro") + "): " + err.message);
+    }
+    const account = ((result && result.user && result.user.email) || "").toLowerCase();
+    const token = result && result.credential && result.credential.accessToken;
+    try { await driveAuth.signOut(); } catch (e) {}
+    if (!token) throw new Error("O Google não devolveu o acesso ao Drive. Tente de novo.");
+    if (account !== EG_DRIVE_ACCOUNT) {
+      const seguir = window.confirm(
+        "Atenção: você autorizou com a conta " + (account || "(desconhecida)") +
+        ", e não com a conta separada " + EG_DRIVE_ACCOUNT + ".\n\n" +
+        "Se seguir, os anexos vão morar no Drive dessa outra conta. " +
+        "Para usar a conta separada, toque em Cancelar e escolha " + EG_DRIVE_ACCOUNT + " na tela do Google.\n\n" +
+        "Quer seguir mesmo assim com " + (account || "essa conta") + "?");
+      if (!seguir) throw new Error("Conexão cancelada. Toque em “Conectar pasta do Drive” e escolha a conta " + EG_DRIVE_ACCOUNT + ".");
+    }
+    sessionStorage.setItem("eg_drive_token", JSON.stringify({
+      token, scopes, account, exp: Date.now() + 55 * 60 * 1000
+    }));
+    return token;
+  }
+  function egDriveError(status, body) {
+    const err = (body && body.error) || {};
+    const reason = err.errors && err.errors[0] && err.errors[0].reason;
+    if (status === 403 && (reason === "SERVICE_DISABLED" || /has not been used|is disabled/i.test(err.message || ""))) {
+      return new Error("A Google Drive API ainda não foi ativada no projeto. Ative em console.cloud.google.com/apis/library/drive.googleapis.com (projeto eletrogestao-38596) e tente de novo.");
+    }
+    if (status === 401) return new Error("O acesso ao Drive expirou. Toque em reconectar e autorize de novo.");
+    if (status === 403 && reason === "appNotAuthorizedToFile") {
+      return new Error("Este arquivo ainda não foi liberado para o app. Use “Adicionar do Drive” e selecione o arquivo uma vez.");
+    }
+    if (status === 404) return new Error("Arquivo ou pasta não encontrado no Drive (pode ter sido movido ou apagado).");
+    return new Error("Google Drive recusou (" + status + (reason ? " " + reason : "") + "): " + (err.message || "erro desconhecido"));
+  }
+  async function egDriveFetch(path, opts, interactive) {
+    opts = opts || {};
+    let token = await egDriveToken(Boolean(interactive), opts.scopes);
+    if (!token) {
+      const e = new Error("Drive não conectado neste aparelho. Toque em “Conectar pasta do Drive”.");
+      e.code = "eg/no-token";
+      throw e;
+    }
+    const doFetch = (tk) => fetch(path.startsWith("http") ? path : "https://www.googleapis.com" + path, {
+      method: opts.method || "GET",
+      headers: { Authorization: "Bearer " + tk, ...(opts.headers || {}) },
+      body: opts.body
+    });
+    let resp = await doFetch(token);
+    if (resp.status === 401 && interactive) {
+      sessionStorage.removeItem("eg_drive_token");
+      token = await egDriveToken(true, opts.scopes);
+      resp = await doFetch(token);
+    }
+    if (!resp.ok) {
+      let body = null;
+      try { body = await resp.json(); } catch (e) {}
+      throw egDriveError(resp.status, body);
+    }
+    return resp;
+  }
+  async function egDriveJson(path, opts, interactive) {
+    const resp = await egDriveFetch(path, opts, interactive);
+    return resp.json();
+  }
+  function egDriveQueryEscape(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+  async function egDriveFindFolder(parentId, name, interactive) {
+    const q = encodeURIComponent(
+      `'${parentId}' in parents and name = '${egDriveQueryEscape(name)}' and mimeType = '${EG_DRIVE_FOLDER_MIME}' and trashed = false`);
+    const data = await egDriveJson(`/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=5`, {}, interactive);
+    return (data.files && data.files[0]) || null;
+  }
+  async function egDriveCreateFolder(parentId, name, interactive) {
+    return egDriveJson("/drive/v3/files?fields=id,name", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, mimeType: EG_DRIVE_FOLDER_MIME, parents: parentId ? [parentId] : undefined })
+    }, interactive);
+  }
+  async function egDriveEnsureRoot(interactive) {
+    const root = egDriveRoot();
+    if (root && root.id) return root;
+    if (!interactive) {
+      const e = new Error("Pasta do Drive ainda não conectada.");
+      e.code = "eg/no-folder";
+      throw e;
+    }
+    const created = await egDriveCreateFolder(null, EG_DRIVE_ROOT_NAME, true);
+    const folder = { id: created.id, name: created.name || EG_DRIVE_ROOT_NAME };
+    await egDriveSaveRoot(folder);
+    showToast(`Pasta “${folder.name}” criada na conta separada ${EG_DRIVE_ACCOUNT}. Compartilhe-a com sua conta principal para acessar pelo computador.`, "success");
+    return folder;
+  }
+  async function egDriveEnsureOrderFolder(order, interactive) {
+    if (order.driveFolderId) {
+      try {
+        const meta = await egDriveJson(`/drive/v3/files/${order.driveFolderId}?fields=id,name,trashed`, {}, interactive);
+        if (meta && !meta.trashed) return { id: meta.id, name: meta.name };
+      } catch (e) { if (!interactive) throw e; }
+    }
+    const root = await egDriveEnsureRoot(interactive);
+    const name = egDriveFolderName(order);
+    let folder = await egDriveFindFolder(root.id, name, interactive).catch(() => null);
+    if (!folder) folder = await egDriveCreateFolder(root.id, name, interactive);
+    if (order.driveFolderId !== folder.id) {
+      order.driveFolderId = folder.id;
+      try {
+        await getDocRefForOrder(order.id).update({
+          driveFolderId: folder.id, driveFolderName: folder.name || name,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) { /* metadado local basta para esta sessão */ }
+    }
+    return folder;
+  }
+  function egLoadPicker() {
+    if (window.google && google.picker) return Promise.resolve();
+    if (egPickerLoading) return egPickerLoading;
+    egPickerLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://apis.google.com/js/api.js";
+      script.onload = () => {
+        if (!window.gapi) return reject(new Error("Google Picker não carregou."));
+        gapi.load("picker", { callback: resolve, onerror: () => reject(new Error("Google Picker não carregou.")) });
+      };
+      script.onerror = () => reject(new Error("Google Picker não carregou (sem sinal?)."));
+      document.head.appendChild(script);
+    });
+    return egPickerLoading;
+  }
+  async function egOpenPicker({ foldersOnly, multiselect, onPicked }) {
+    const token = await egDriveToken(true, egDriveFullRead() ? [EG_DRIVE_SCOPE_READ] : []);
+    await egLoadPicker();
+    const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
+      .setIncludeFolders(true)
+      .setSelectFolderEnabled(Boolean(foldersOnly));
+    if (foldersOnly) view.setMimeTypes(EG_DRIVE_FOLDER_MIME);
+    const builder = new google.picker.PickerBuilder()
+      .setAppId(firebaseConfig.messagingSenderId)
+      .setDeveloperKey(firebaseConfig.apiKey)
+      .setOAuthToken(token)
+      .addView(view)
+      .setCallback((data) => {
+        if (data.action === google.picker.Action.PICKED) onPicked(data.docs || []);
+      });
+    if (multiselect) builder.enableFeature(google.picker.Feature.MULTISELECT_ENABLED);
+    builder.build().setVisible(true);
+  }
+  window.egConnectDriveFolder = async function (orderId) {
+    try {
+      await egOpenPicker({
+        foldersOnly: true,
+        onPicked: async (docs) => {
+          const doc = docs[0];
+          if (!doc) return;
+          await egDriveSaveRoot({ id: doc.id, name: doc.name || EG_DRIVE_ROOT_NAME });
+          showToast(`Pasta “${doc.name}” conectada. Os anexos das ordens vão morar nela.`, "success");
+          if (orderId && state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+        }
+      });
+    } catch (err) {
+      showToast("Não abriu o seletor de pasta: " + err.message + " Você pode colar o link da pasta no botão ao lado.", "error");
+    }
+  };
+  window.egPasteDriveFolder = async function (orderId) {
+    const text = window.prompt("Cole o link da pasta da conta separada " + EG_DRIVE_ACCOUNT + " (ou o ID dela):");
+    if (!text) return;
+    const id = egParseDriveFolderId(text);
+    if (!id) { showToast("Não reconheci esse link/ID de pasta.", "error"); return; }
+    try {
+      const meta = await egDriveJson(`/drive/v3/files/${id}?fields=id,name,mimeType`, {}, true);
+      if (meta.mimeType !== EG_DRIVE_FOLDER_MIME) { showToast("Isso não é uma pasta do Drive.", "error"); return; }
+      await egDriveSaveRoot({ id: meta.id, name: meta.name });
+      showToast(`Pasta “${meta.name}” conectada.`, "success");
+      if (orderId && state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+    } catch (err) { showToast(err.message, "error"); }
+  };
+  window.egDriveFullReadGrant = async function (orderId) {
+    try {
+      await egDriveToken(true, [EG_DRIVE_SCOPE_READ]);
+      localStorage.setItem("eg_drive_fullread", "1");
+      showToast("Leitura da pasta liberada: arquivos colocados manualmente no Drive agora aparecem no dossiê.", "success");
+      if (orderId) window.egSyncDriveAttachments(orderId, true);
+    } catch (err) { showToast(err.message, "error"); }
+  };
   function egIdb() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open("eletrogestao-anexos", 1);
@@ -5251,27 +5543,61 @@ Clique fora da imagem ou em Fechar para voltar.
       return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
     } catch (e) { return file; }
   }
-  async function egUploadAttachment(order, kind, file) {
-    if (!egStorage) throw new Error("Firebase Storage indisponível neste aparelho/navegador.");
-    const safeName = file.name.replace(/[^\w.\-]+/g, "_");
-    const path = `artifacts/${ARTIFACT_APP_ID}/users/${order.sourceUid || LEGACY_USER_DOC_ID}/orders/${order.id}/${kind}/${Date.now()}-${safeName}`;
-    const ref = egStorage.ref().child(path);
-    await ref.put(file, { contentType: file.type || "application/octet-stream" });
-    const url = await ref.getDownloadURL();
-    const meta = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      kind, name: file.name, size: file.size, contentType: file.type || "",
-      path, url, uploadedAt: new Date().toISOString(),
-      uploadedBy: state.user?.email || state.user?.uid || ""
-    };
+  async function egDriveUploadFile(folderId, file, interactive) {
+    const metadata = { name: file.name, parents: [folderId] };
+    const start = await egDriveFetch(
+      "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,mimeType,createdTime,webViewLink",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          "X-Upload-Content-Type": file.type || "application/octet-stream",
+          "X-Upload-Content-Length": String(file.size)
+        },
+        body: JSON.stringify(metadata)
+      }, interactive);
+    const sessionUrl = start.headers.get("Location");
+    if (!sessionUrl) throw new Error("O Drive não abriu a sessão de envio. Tente de novo.");
+    const token = await egDriveToken(Boolean(interactive));
+    const resp = await fetch(sessionUrl, {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + token, "Content-Type": file.type || "application/octet-stream" },
+      body: file
+    });
+    if (!resp.ok) {
+      let body = null;
+      try { body = await resp.json(); } catch (e) {}
+      throw egDriveError(resp.status, body);
+    }
+    return resp.json();
+  }
+  async function egSaveAttachmentMeta(order, meta) {
     const current = state.orders.find((o) => o.id === order.id) || order;
-    const attachments = [...(Array.isArray(current.attachments) ? current.attachments : []), meta];
+    const existing = Array.isArray(current.attachments) ? current.attachments : [];
+    const attachments = existing.some((a) => a.driveFileId && a.driveFileId === meta.driveFileId)
+      ? existing.map((a) => (a.driveFileId === meta.driveFileId ? { ...a, ...meta, kind: a.kind || meta.kind } : a))
+      : [...existing, meta];
     const payload = { attachments, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-    if (kind === "croqui" || kind === "preapr") {
-      payload.checklist = { ...(current.checklist || {}), [kind === "croqui" ? "croqui" : "apr"]: true };
+    if (meta.kind === "croqui" || meta.kind === "preapr") {
+      payload.checklist = { ...(current.checklist || {}), [meta.kind === "croqui" ? "croqui" : "apr"]: true };
     }
     await getDocRefForOrder(order.id).update(payload);
+    current.attachments = attachments;
+    if (payload.checklist) current.checklist = payload.checklist;
     return meta;
+  }
+  async function egUploadAttachment(order, kind, file, interactive) {
+    const folder = await egDriveEnsureOrderFolder(order, interactive);
+    const up = await egDriveUploadFile(folder.id, file, interactive);
+    const meta = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      kind, name: up.name || file.name,
+      size: Number(up.size || file.size), contentType: up.mimeType || file.type || "",
+      driveFileId: up.id, driveFolderId: folder.id, webViewLink: up.webViewLink || "",
+      source: "app", uploadedAt: up.createdTime || new Date().toISOString(),
+      uploadedBy: state.user?.email || state.user?.uid || ""
+    };
+    return egSaveAttachmentMeta(order, meta);
   }
   window.egAttachFile = async function (orderId, kind, input) {
     const order = state.orders.find((o) => o.id === orderId);
@@ -5285,21 +5611,105 @@ Clique fora da imagem ou em Fechar para voltar.
       }
       if (!navigator.onLine) {
         await egQueueAttachment({ orderId, kind, name: file.name, type: file.type, blob: file, queuedAt: Date.now() });
-        showToast("Sem sinal: anexo guardado na fila e enviado quando a internet voltar.", "warn");
+        showToast("Sem sinal: anexo guardado na fila e enviado ao Drive quando a internet voltar.", "warn");
         return;
       }
-      showToast(`Enviando ${egAttachKindMeta(kind).label}…`, "info");
-      await egUploadAttachment(order, kind, file);
-      showToast("Anexo guardado no dossiê da ordem.", "success");
+      if (!egDriveRoot()) {
+        showToast("Primeiro conecte a pasta compartilhada do Drive. Depois toque em Anexar de novo.", "warn");
+        window.egConnectDriveFolder(orderId);
+        return;
+      }
+      showToast(`Enviando ${egAttachKindMeta(kind).label} para o Drive…`, "info");
+      await egUploadAttachment(order, kind, file, true);
+      showToast("Anexo guardado na pasta da ordem no Drive.", "success");
       if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
     } catch (err) {
-      const code = err && err.code ? ` (${err.code})` : "";
-      if (err && (err.code === "storage/unauthorized" || err.code === "storage/unknown")) {
-        showToast(`O Firebase Storage recusou o envio${code}. É preciso liberar as regras do Storage no console do Firebase.`, "error");
-      } else {
-        showToast("Erro ao anexar: " + (err.message || err) + code, "error");
-      }
+      showToast(err.message || String(err), "error");
     } finally { if (input) input.value = ""; }
+  };
+  window.egAddFromDrive = async function (orderId, kind) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) return;
+    try {
+      await egOpenPicker({
+        multiselect: true,
+        onPicked: async (docs) => {
+          let saved = 0;
+          for (const doc of docs) {
+            if (doc.mimeType === EG_DRIVE_FOLDER_MIME) continue;
+            try {
+              const meta = await egDriveJson(
+                `/drive/v3/files/${doc.id}?fields=id,name,size,mimeType,createdTime,webViewLink,parents`, {}, true);
+              await egSaveAttachmentMeta(order, {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                kind, name: meta.name, size: Number(meta.size || 0),
+                contentType: meta.mimeType || "", driveFileId: meta.id,
+                driveFolderId: (meta.parents && meta.parents[0]) || "",
+                webViewLink: meta.webViewLink || "", source: "picker",
+                uploadedAt: meta.createdTime || new Date().toISOString(),
+                uploadedBy: state.user?.email || state.user?.uid || ""
+              });
+              saved++;
+            } catch (e) { showToast(e.message, "error"); }
+          }
+          if (saved) showToast(`${saved} arquivo(s) do Drive ligados ao dossiê.`, "success");
+          if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+        }
+      });
+    } catch (err) { showToast(err.message, "error"); }
+  };
+  window.egSyncDriveAttachments = async function (orderId, interactive) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order || egDriveSyncBusy[orderId]) return;
+    if (!navigator.onLine) { if (interactive) showToast("Sem sinal para atualizar do Drive.", "warn"); return; }
+    egDriveSyncBusy[orderId] = true;
+    try {
+      const scopes = egDriveFullRead() ? [EG_DRIVE_SCOPE_READ] : [];
+      const folder = await egDriveEnsureOrderFolder(order, Boolean(interactive));
+      const q = encodeURIComponent(`'${folder.id}' in parents and trashed = false`);
+      const data = await egDriveJson(
+        `/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType,createdTime,webViewLink)&pageSize=100&orderBy=createdTime`,
+        { scopes }, Boolean(interactive));
+      const listed = (data.files || []).filter((f) => f.mimeType !== EG_DRIVE_FOLDER_MIME);
+      const current = state.orders.find((o) => o.id === orderId) || order;
+      const existing = Array.isArray(current.attachments) ? current.attachments : [];
+      const byId = new Map(existing.filter((a) => a.driveFileId).map((a) => [a.driveFileId, a]));
+      const merged = existing.filter((a) =>
+        !a.driveFileId || a.driveFolderId !== folder.id || listed.some((f) => f.id === a.driveFileId));
+      let added = 0;
+      for (const f of listed) {
+        if (byId.has(f.id)) continue;
+        merged.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          kind: egClassifyDriveFile(f.name, f.mimeType), name: f.name,
+          size: Number(f.size || 0), contentType: f.mimeType || "",
+          driveFileId: f.id, driveFolderId: folder.id, webViewLink: f.webViewLink || "",
+          source: "drive", uploadedAt: f.createdTime || new Date().toISOString(),
+          uploadedBy: state.user?.email || state.user?.uid || ""
+        });
+        added++;
+      }
+      const changed = added > 0 || merged.length !== existing.length;
+      if (changed) {
+        const payload = { attachments: merged, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+        const kinds = new Set(merged.map((a) => a.kind));
+        if (kinds.has("croqui") || kinds.has("preapr")) {
+          payload.checklist = { ...(current.checklist || {}) };
+          if (kinds.has("croqui")) payload.checklist.croqui = true;
+          if (kinds.has("preapr")) payload.checklist.apr = true;
+        }
+        await getDocRefForOrder(orderId).update(payload);
+        current.attachments = merged;
+        if (payload.checklist) current.checklist = payload.checklist;
+        if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+      }
+      if (interactive) {
+        showToast(added ? `${added} arquivo(s) novo(s) puxado(s) da pasta da ordem.`
+          : "Dossiê atualizado: nada novo na pasta da ordem.", "success");
+      }
+    } catch (err) {
+      if (interactive) showToast(err.message || String(err), "error");
+    } finally { egDriveSyncBusy[orderId] = false; }
   };
   async function egFlushAttachQueue() {
     if (!navigator.onLine || !state.user) return;
@@ -5316,20 +5726,25 @@ Clique fora da imagem ou em Fechar para voltar.
       };
       cur.onerror = () => resolve(out);
     });
+    if (!items.length) return;
+    if (!egDriveCachedToken([EG_DRIVE_SCOPE_FILE]) || !egDriveRoot()) {
+      showToast("Há anexo na fila offline aguardando reconectar a pasta do Drive.", "warn");
+      return;
+    }
     for (const { key, value } of items) {
       const order = state.orders.find((o) => o.id === value.orderId);
       if (!order) continue;
       try {
         const file = new File([value.blob], value.name, { type: value.type });
-        await egUploadAttachment(order, value.kind, file);
+        await egUploadAttachment(order, value.kind, file, false);
         await new Promise((resolve) => {
           const tx = dbq.transaction("fila", "readwrite");
           tx.objectStore("fila").delete(key);
           tx.oncomplete = resolve; tx.onerror = resolve;
         });
-        showToast("Anexo da fila offline enviado para o dossiê.", "success");
+        showToast("Anexo da fila offline enviado para a pasta da ordem no Drive.", "success");
         if (state.detailOrderId === value.orderId) renderOrderDetailContent(value.orderId);
-      } catch (e) { /* mantém na fila para a próxima volta do sinal */ }
+      } catch (e) { /* mantém na fila para a próxima volta do sinal/token */ }
     }
   }
   window.addEventListener("online", () => { egFlushAttachQueue(); });
@@ -5338,34 +5753,63 @@ Clique fora da imagem ou em Fechar para voltar.
     if (!order) return;
     const att = (order.attachments || []).find((a) => a.id === attachId);
     if (!att) return;
-    if (!window.confirm(`Remover "${att.name}" do dossiê desta ordem?`)) return;
+    if (!window.confirm(`Remover "${att.name}" do dossiê e apagar o arquivo da pasta da ordem no Drive?`)) return;
     try {
-      if (egStorage && att.path) { try { await egStorage.ref().child(att.path).delete(); } catch (e) {} }
+      if (att.driveFileId) {
+        try {
+          await egDriveFetch(`/drive/v3/files/${att.driveFileId}`, { method: "DELETE" }, true);
+        } catch (e) {
+          if (!/não encontrado/i.test(e.message)) {
+            showToast("Não apaguei no Drive: " + e.message + " Removi só do dossiê.", "warn");
+          }
+        }
+      }
+      const attachments = (order.attachments || []).filter((a) => a.id !== attachId);
       await getDocRefForOrder(orderId).update({
-        attachments: (order.attachments || []).filter((a) => a.id !== attachId),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        attachments, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
+      order.attachments = attachments;
       showToast("Anexo removido.", "success");
       if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
     } catch (err) { showToast("Erro ao remover anexo: " + err.message, "error"); }
   };
-  window.egViewAttachment = function (orderId, attachId) {
+  window.egViewAttachment = async function (orderId, attachId) {
     const order = state.orders.find((o) => o.id === orderId);
     const att = order && (order.attachments || []).find((a) => a.id === attachId);
-    if (!att || !att.url) return;
+    if (!att) return;
     const isPdf = (att.contentType || "").includes("pdf") || /\.pdf$/i.test(att.name);
     const isImg = (att.contentType || "").startsWith("image/");
-    if (isPdf) {
-      const frame = document.getElementById("egPdfFrame");
-      const title = document.getElementById("egPdfTitle");
-      if (frame) frame.src = att.url;
-      if (title) title.textContent = att.name;
-      document.getElementById("egPdfModal")?.classList.remove("hidden");
-    } else if (isImg) {
-      window.openPhotoLightbox(att.url, att.name, att.name.replace(/\.[^.]+$/, ""));
-    } else {
-      window.open(att.url, "_blank", "noopener,noreferrer");
+    if (!att.driveFileId && att.url) { // anexo antigo (v29, Firebase Storage)
+      if (isPdf) {
+        const frame = document.getElementById("egPdfFrame");
+        const title = document.getElementById("egPdfTitle");
+        if (frame) frame.src = att.url;
+        if (title) title.textContent = att.name;
+        document.getElementById("egPdfModal")?.classList.remove("hidden");
+      } else if (isImg) window.openPhotoLightbox(att.url, att.name, att.name.replace(/\.[^.]+$/, ""));
+      else window.open(att.url, "_blank", "noopener,noreferrer");
+      return;
     }
+    try {
+      showToast("Abrindo do Drive…", "info");
+      const resp = await egDriveFetch(`/drive/v3/files/${att.driveFileId}?alt=media`, {}, true);
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      if (isPdf) {
+        const frame = document.getElementById("egPdfFrame");
+        const title = document.getElementById("egPdfTitle");
+        if (frame) frame.src = blobUrl;
+        if (title) title.textContent = att.name;
+        document.getElementById("egPdfModal")?.classList.remove("hidden");
+      } else if (isImg) {
+        window.openPhotoLightbox(blobUrl, att.name, att.name.replace(/\.[^.]+$/, ""));
+      } else {
+        const a = document.createElement("a");
+        a.href = blobUrl; a.download = att.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast("Pré-APR baixada do Drive.", "success");
+      }
+    } catch (err) { showToast(err.message || String(err), "error"); }
   };
   window.egClosePdfModal = function () {
     const frame = document.getElementById("egPdfFrame");
@@ -5373,22 +5817,40 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("egPdfModal")?.classList.add("hidden");
   };
   function egDossieHtml(order) {
+    egDriveLoadSettings(order.id);
+    const root = egDriveRoot();
     const atts = Array.isArray(order.attachments) ? order.attachments : [];
     const rows = EG_ATTACH_KINDS.map((kind) => {
       const mine = atts.filter((a) => a.kind === kind.id);
       const list = mine.length ? mine.map((a) => `
         <div class="eg-attach-row">
-          <button type="button" class="eg-attach-name" onclick='window.egViewAttachment(${jsString(order.id)}, ${jsString(a.id)})'>📎 ${escapeHtml(a.name)} <span>${egFmtBytes(a.size)} · ${formatDateBR(a.uploadedAt)}</span></button>
+          <button type="button" class="eg-attach-name" onclick='window.egViewAttachment(${jsString(order.id)}, ${jsString(a.id)})'>📎 ${escapeHtml(a.name)} <span>${egFmtBytes(a.size)} · ${formatDateBR(a.uploadedAt)}${a.source === "drive" ? " · veio da pasta" : ""}</span></button>
           <button type="button" class="eg-attach-del" aria-label="Remover anexo" onclick='window.egRemoveAttachment(${jsString(order.id)}, ${jsString(a.id)})'>✕</button>
         </div>`).join("") : `<div class="eg-attach-empty">Nada anexado ainda</div>`;
       return `<div class="eg-attach-kind">
         <div class="eg-attach-head"><strong>${escapeHtml(kind.label)}</strong>
-          <label class="eg-attach-add">＋ Anexar<input type="file" class="hidden" accept="${kind.accept}" onchange='window.egAttachFile(${jsString(order.id)}, ${jsString(kind.id)}, this)'></label>
+          <span class="eg-attach-actions">
+            <button type="button" class="eg-attach-drive" onclick='window.egAddFromDrive(${jsString(order.id)}, ${jsString(kind.id)})'>Do Drive</button>
+            <label class="eg-attach-add">＋ Anexar<input type="file" class="hidden" accept="${kind.accept}" onchange='window.egAttachFile(${jsString(order.id)}, ${jsString(kind.id)}, this)'></label>
+          </span>
         </div>${list}</div>`;
     }).join("");
+    const driveBar = root
+      ? `<div class="eg-drive-bar"><span>📁 Pasta conectada: <strong>${escapeHtml(root.name || EG_DRIVE_ROOT_NAME)}</strong> (conta separada ${EG_DRIVE_ACCOUNT})${order.driveFolderName ? ` · subpasta <strong>${escapeHtml(order.driveFolderName)}</strong>` : ""}. Compartilhe essa pasta com sua conta principal para acessar pelo computador.</span>
+          <span class="eg-attach-actions">
+            <button type="button" class="eg-attach-drive" onclick='window.egSyncDriveAttachments(${jsString(order.id)}, true)'>↻ Atualizar do Drive</button>
+            <button type="button" class="eg-attach-drive" onclick='window.egConnectDriveFolder(${jsString(order.id)})'>Trocar pasta</button>
+          </span></div>
+        ${egDriveFullRead() ? "" : `<p class="eg-dossie-note">Arquivo colocado manualmente na pasta pelo computador só aparece aqui depois de selecionado uma vez em “Do Drive”, ou liberando a leitura da pasta: <button type="button" class="eg-drive-link" onclick='window.egDriveFullReadGrant(${jsString(order.id)})'>liberar leitura da pasta</button></p>`}`
+      : `<div class="eg-drive-bar"><span>📁 Os anexos moram numa pasta da conta separada <strong>${EG_DRIVE_ACCOUNT}</strong>, fora da sua conta principal e sem custo. Ao conectar, escolha essa conta na tela do Google. Depois, compartilhe a pasta com sua conta principal para abrir tudo pelo computador.</span>
+          <span class="eg-attach-actions">
+            <button type="button" class="eg-attach-add" onclick='window.egConnectDriveFolder(${jsString(order.id)})'>Conectar pasta do Drive</button>
+            <button type="button" class="eg-attach-drive" onclick='window.egPasteDriveFolder(${jsString(order.id)})'>Colar link da pasta</button>
+          </span></div>`;
     return `<div class="eg-dossie">
       <h4>🗂️ Dossiê da ordem</h4>
-      <p class="eg-dossie-note">Croqui, pré-APR, demanda e fotos ficam guardados aqui, sem procurar em pastas. Limite de 15 MB por arquivo; sem sinal, o anexo entra na fila e sobe sozinho.</p>
+      <p class="eg-dossie-note">Croqui, pré-APR, demanda e fotos ficam na subpasta desta ordem, na conta separada ${EG_DRIVE_ACCOUNT}. Limite de 15 MB por arquivo; sem sinal, o anexo entra na fila e sobe sozinho quando voltar.</p>
+      ${driveBar}
       ${rows}</div>`;
   }
   function egStageDetailHtml(order) {
