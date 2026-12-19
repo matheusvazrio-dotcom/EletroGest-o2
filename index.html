@@ -1328,10 +1328,10 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-sm space-y-4 transition-colors">
 
 <!-- Active Filters Chips Bar -->
-<div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800 text-xs">
-<span class="text-slate-400 font-bold uppercase text-[10px]">Filtro Ativo:</span>
+<div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 text-sm" role="status">
+<span class="font-black text-amber-800 dark:text-amber-200">⚠️ Filtro ativo — ordens fora dele não aparecem:</span>
 <div id="activeFiltersChips" class="flex flex-wrap gap-1.5 items-center"></div>
-<button type="button" onclick="window.clearDashboardFilters()" class="text-amber-600 hover:underline font-bold text-[11px] ml-2">Limpar Filtros</button>
+<button type="button" onclick="window.clearDashboardFilters()" class="ml-auto px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-sm shadow-sm">Limpar e mostrar ativas</button>
 </div>
 
 
@@ -1342,6 +1342,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" class="eg-chip" data-quick="critical" aria-pressed="false" onclick="window.setQuickFilter('critical')">Críticas</button>
 <button type="button" class="eg-chip" data-quick="no_gps" aria-pressed="false" onclick="window.setQuickFilter('no_gps')">Sem GPS</button>
 <button type="button" class="eg-chip" data-quick="no_photo" aria-pressed="false" onclick="window.setQuickFilter('no_photo')">Sem foto</button>
+<button type="button" class="eg-chip" data-quick="executed" aria-pressed="false" onclick="window.setQuickFilter('executed')">🔍 Executadas · fiscalizar (<span id="quickExecutedCount">0</span>)</button>
 <button type="button" class="eg-chip" data-quick="concluded" aria-pressed="false" onclick="window.setQuickFilter('concluded')">✅ Concluídas (<span id="quickConcludedCount">0</span>)</button>
 </div>
 <div class="eg-filters">
@@ -3725,9 +3726,12 @@ Clique fora da imagem ou em Fechar para voltar.
 
     const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || stageFilter === "concluida" || state.dashFilter?.value === "CONCLUÍDO" || state.dashFilter?.type === "stage";
     const visibleOrders = state.orders.filter((o) => !isTrashed(o));
+    // Visão padrão = ativas pela ETAPA da esteira (não pelo status legado):
+    // Executada/Fiscalizada continuam ativas até Concluída, mesmo se o status
+    // antigo estiver dessincronizado.
     let list = includeConcluded
       ? [...visibleOrders]
-      : visibleOrders.filter((o) => o.status !== "CONCLUÍDO");
+      : visibleOrders.filter((o) => egOrderStage(o) !== "concluida");
 
     if (search) {
       list = list.filter((o) => {
@@ -3772,15 +3776,15 @@ Clique fora da imagem ou em Fechar para voltar.
       } else if (type === "fiscalizadas") {
         list = list.filter((o) => Boolean(o.fiscalizadaAt || (o.urgencia && o.urgencia !== "Não Avaliada") || o.fiscalizarObs));
       } else if (type === "critical") {
-        list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
+        list = list.filter((o) => egOrderStage(o) !== "concluida" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
       } else if (type === "emergencias") {
-        list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
+        list = list.filter((o) => egOrderStage(o) !== "concluida" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
       } else if (type === "no_gps") {
-        list = list.filter((o) => o.status !== "CONCLUÍDO" && !hasValidCoords(o));
+        list = list.filter((o) => egOrderStage(o) !== "concluida" && !hasValidCoords(o));
       } else if (type === "no_photo") {
-        list = list.filter((o) => o.status !== "CONCLUÍDO" && !o.photoBase64);
+        list = list.filter((o) => egOrderStage(o) !== "concluida" && !o.photoBase64);
       } else if (type === "alimentador") {
-        list = list.filter((o) => o.status !== "CONCLUÍDO" && (o.alimentador || "Sem alimentador") === value);
+        list = list.filter((o) => egOrderStage(o) !== "concluida" && (o.alimentador || "Sem alimentador") === value);
       } else if (type === "stage") {
         list = list.filter((o) => egOrderStage(o) === value);
       } else if (type === "status") {
@@ -3821,18 +3825,34 @@ Clique fora da imagem ou em Fechar para voltar.
     const chipsEl = document.getElementById("activeFiltersChips");
     if (!bar || !chipsEl) return;
 
+    // Qualquer filtro que esconda ordens fica óbvio: rápido, etapa/status/
+    // categoria/alimentador manuais e busca. Sem filtro, sem barra.
+    const labels = [];
+    if (state.dashFilter) labels.push(state.dashFilter.label || `${state.dashFilter.type}: ${state.dashFilter.value || ""}`);
+    const selLabel = (id, prefix) => {
+      const el = document.getElementById(id);
+      if (el && el.value) labels.push(`${prefix}: ${el.options[el.selectedIndex]?.textContent || el.value}`);
+    };
     if (!state.dashFilter) {
+      selLabel("listFilterStage", "Etapa");
+      selLabel("listFilterStatus", "Status");
+      selLabel("listFilterCategory", "Categoria");
+      selLabel("listFilterFeeder", "Alimentador");
+    }
+    const search = (document.getElementById("searchInput")?.value || "").trim();
+    if (search) labels.push(`Busca: “${search}”`);
+
+    if (!labels.length) {
       bar.classList.add("hidden");
       chipsEl.innerHTML = "";
       return;
     }
 
     bar.classList.remove("hidden");
-    const label = state.dashFilter.label || `${state.dashFilter.type}: ${state.dashFilter.value || ""}`;
-    chipsEl.innerHTML = `
-      <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold">
+    chipsEl.innerHTML = labels.map((label) => `
+      <span class="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-950/60 text-amber-900 dark:text-amber-100 border border-amber-500/50 font-black">
         ${escapeHtml(label)}
-      </span>`;
+      </span>`).join("");
   }
 
   window.onSearchInput = function () {
@@ -3842,6 +3862,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
   window.onManualFilterChange = function () {
     state.dashFilter = null;
+    state.quickFilter = ""; // nenhum chip rápido aceso: quem manda é o filtro manual
     state.currentPage = 1;
     renderOrdersList();
   };
@@ -3853,15 +3874,19 @@ Clique fora da imagem ou em Fechar para voltar.
 
   window.clearDashboardFilters = function () {
     state.dashFilter = null;
+    state.quickFilter = "all";
     const statusSel = document.getElementById("listFilterStatus");
     const catSel = document.getElementById("listFilterCategory");
     const feederSel = document.getElementById("listFilterFeeder");
     const stageSel = document.getElementById("listFilterStage");
+    const searchEl = document.getElementById("searchInput");
     if (statusSel) statusSel.value = "";
     if (catSel) catSel.value = "";
     if (feederSel) feederSel.value = "";
     if (stageSel) stageSel.value = "";
+    if (searchEl) searchEl.value = "";
     state.currentPage = 1;
+    updateQuickChips();
     renderOrdersList();
   };
 
@@ -4006,7 +4031,8 @@ Clique fora da imagem ou em Fechar para voltar.
       const emptyHtml = `
         <div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-2">
           <div class="text-2xl">📭</div>
-          <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Nenhuma ordem encontrada com os filtros atuais.</p>
+          <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Nenhuma ordem encontrada com os filtros atuais. A ordem pode estar fora do filtro ativo — ela não foi apagada.</p>
+          <button type="button" onclick="window.clearDashboardFilters()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">Limpar filtros e mostrar ativas</button>
         </div>`;
       if (cardsEl) {
         cardsEl.classList.add("hidden");
@@ -5407,6 +5433,29 @@ Clique fora da imagem ou em Fechar para voltar.
     if (egConcludedNoticeTimer) clearTimeout(egConcludedNoticeTimer);
     egConcludedNoticeTimer = setTimeout(close, 15000);
   };
+  let egExecutedNoticeTimer = null;
+  window.egShowExecutedNotice = function () {
+    document.getElementById("egExecutedNotice")?.remove();
+    const wasFiltered = state.quickFilter !== "all" && state.quickFilter !== "executed" || Boolean(state.dashFilter && !(state.dashFilter.type === "stage" && state.dashFilter.value === "executada"));
+    const box = document.createElement("div");
+    box.id = "egExecutedNotice";
+    box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;background:#0f766e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px;align-items:center";
+    box.innerHTML = `<span style="flex:1 1 240px;font-weight:800">🔍 Ordem executada, falta fiscalizar.${wasFiltered ? " Ela saiu do filtro que estava ativo, mas não sumiu:" : ""} continua nas ativas (Demandas &gt; Todos) e em Início &gt; Cobrar hoje &gt; Executada, falta fiscalizar.</span>
+      <button type="button" id="egExecutedViewBtn" style="background:#fff;color:#0f766e;font-weight:900;border-radius:10px;padding:9px 14px">Ver executadas</button>
+      <button type="button" id="egExecutedCloseBtn" aria-label="Fechar aviso" style="color:#fff;font-weight:900;padding:9px 6px">✕</button>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); if (egExecutedNoticeTimer) clearTimeout(egExecutedNoticeTimer); };
+    box.querySelector("#egExecutedCloseBtn").onclick = close;
+    box.querySelector("#egExecutedViewBtn").onclick = () => {
+      close();
+      if (window.closeOrderDetailModal) window.closeOrderDetailModal();
+      window.setQuickFilter("executed");
+      window.switchTab("list");
+    };
+    if (egExecutedNoticeTimer) clearTimeout(egExecutedNoticeTimer);
+    egExecutedNoticeTimer = setTimeout(close, 15000);
+  };
   window.egConfirmStage = async function () {
     const order = state.orders.find((o) => o.id === egStageCtx.orderId);
     if (!order || !egStageCtx.dest) { showToast("Escolha a etapa de destino.", "warn"); return; }
@@ -5435,6 +5484,7 @@ Clique fora da imagem ou em Fechar para voltar.
       const destStage = egStageCtx.dest;
       window.egCloseStageModal();
       if (destStage === "concluida") window.egShowConcludedNotice(order.id, fromStage);
+      else if (destStage === "executada") window.egShowExecutedNotice();
       else showToast(`Ordem agora em: ${egStageMeta(destStage).label}`, "success");
       if (state.detailOrderId === order.id) renderOrderDetailContent(order.id);
       refreshAllViews();
@@ -6219,8 +6269,10 @@ Clique fora da imagem ou em Fechar para voltar.
   window.egFilterStage = function (stageId) {
     if (state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === stageId) {
       state.dashFilter = null;
+      state.quickFilter = "all";
     } else {
       state.dashFilter = { type: "stage", value: stageId, label: `Mostrando só: ${egStageMeta(stageId).label}` };
+      state.quickFilter = stageId === "executada" ? "executed" : stageId === "concluida" ? "concluded" : "";
     }
     state.currentPage = 1;
     window.switchTab("list");
@@ -6259,6 +6311,7 @@ Clique fora da imagem ou em Fechar para voltar.
     set("egSumReturned", visible.filter((o) => egProgrammingReturns(o) > 0).length);
     set("egSumConcluded", visible.filter((o) => egOrderStage(o) === "concluida").length);
     set("quickConcludedCount", visible.filter((o) => egOrderStage(o) === "concluida").length);
+    set("quickExecutedCount", visible.filter((o) => egOrderStage(o) === "executada").length);
     const funnel = document.getElementById(funnelId);
     if (funnel) {
       const counts = EG_STAGES.map((s, i) => {
@@ -6392,7 +6445,7 @@ Clique fora da imagem ou em Fechar para voltar.
   function renderHome() {
     if (!state.user) return;
     const visible = state.orders.filter((o) => !isTrashed(o));
-    const active = visible.filter((o) => o.status !== "CONCLUÍDO");
+    const active = visible.filter((o) => egOrderStage(o) !== "concluida");
     const critical = active.filter((o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA");
     const today = toInputDateValue(new Date());
     const scheduledToday = active.filter((o) => o.status === "PROGRAMADO" && toInputDateValue(o.scheduledDate) === today);
@@ -6415,13 +6468,18 @@ Clique fora da imagem ou em Fechar para voltar.
     document.querySelectorAll("[data-quick]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.quick === state.quickFilter));
     });
+    const visible = state.orders.filter((o) => !isTrashed(o));
+    const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n); };
+    setCount("quickExecutedCount", visible.filter((o) => egOrderStage(o) === "executada").length);
+    setCount("quickConcludedCount", visible.filter((o) => egOrderStage(o) === "concluida").length);
   }
   window.setQuickFilter = function (kind) {
     state.quickFilter = kind;
     const statusSel = document.getElementById("listFilterStatus");
     const stageSel = document.getElementById("listFilterStage");
-    if (stageSel && kind !== "concluded") stageSel.value = "";
-    if (kind === "all") { state.dashFilter = null; if (statusSel) statusSel.value = ""; }
+    if (stageSel && kind !== "concluded" && kind !== "executed") stageSel.value = "";
+    if (kind === "all") { state.dashFilter = null; if (statusSel) statusSel.value = ""; if (stageSel) stageSel.value = ""; }
+    else if (kind === "executed") { state.dashFilter = { type: "stage", value: "executada", label: "Executadas · falta fiscalizar" }; if (statusSel) statusSel.value = ""; if (stageSel) stageSel.value = "executada"; }
     else if (kind === "concluded") { state.dashFilter = { type: "stage", value: "concluida", label: "Concluídas" }; if (statusSel) statusSel.value = "CONCLUÍDO"; if (stageSel) stageSel.value = "concluida"; }
     else if (kind === "pending") { state.dashFilter = { type: "pendentes", label: "Pendentes" }; if (statusSel) statusSel.value = "PENDENTE"; }
     else if (kind === "programmed") { state.dashFilter = { type: "status", value: "PROGRAMADO", label: "Programadas" }; if (statusSel) statusSel.value = "PROGRAMADO"; }
