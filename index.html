@@ -8125,6 +8125,24 @@ Clique fora da imagem ou em Fechar para voltar.
   }
   function egReincDocId(it) { return egReincKeyOf(it).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 400); }
   function egReincDate(it) { return parseDateValue(it.dataHora || it.data); }
+  function egReincNum(v) { if (v === null || v === undefined || v === "") return null; const n = Number(String(v).trim().replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isFinite(n) ? n : null; }
+  function egFmtNum(n) { return n === null || n === undefined ? "—" : Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 0 }); }
+  function egFmtPct(n) { return n === null || n === undefined ? "" : Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%"; }
+  function egReincChiText(g) { return g.hasChi ? `CHI ${egFmtNum(g.chi)}${g.percentualChiGestor !== null ? " (" + egFmtPct(g.percentualChiGestor) + " do CHI do gestor)" : ""}${g.clientesMax !== null ? " · clientes máx. " + egFmtNum(g.clientesMax) : ""}` : "CHI não informado no relatório"; }
+  function egReincPeriodSummary(items) {
+    const vals = (k) => items.map((i) => egReincNum(i[k])).filter((v) => v !== null);
+    const inc = vals("incidenciasPeriodo"), tot = vals("chiTotalPeriodo"), top = vals("chiTop8Periodo");
+    if (!inc.length && !tot.length && !top.length) return null;
+    return { incidencias: inc.length ? Math.max(...inc) : null, chiTotal: tot.length ? Math.max(...tot) : null, chiTop8: top.length ? Math.max(...top) : null };
+  }
+  function egReincPeriodText(items) {
+    const r = egReincPeriodSummary(items || egReinc.items); if (!r) return "";
+    const parts = [];
+    if (r.incidencias !== null) parts.push(egFmtNum(r.incidencias) + " incidência(s) no período");
+    if (r.chiTotal !== null) parts.push("CHI total " + egFmtNum(r.chiTotal));
+    if (r.chiTop8 !== null) parts.push("top 8 com CHI " + egFmtNum(r.chiTop8) + (r.chiTotal ? " (" + egFmtPct(r.chiTop8 / r.chiTotal * 100) + ")" : ""));
+    return parts.join(" · ");
+  }
   function egReincRespCol() {
     const uid = egReincUid(); if (!db || !uid) return null;
     return db.collection("artifacts").doc(ARTIFACT_APP_ID).collection("users").doc(uid).collection("respostas_reincidencia");
@@ -8168,6 +8186,14 @@ Clique fora da imagem ou em Fechar para voltar.
     return Array.from(map.values()).map((g) => {
       g.items.sort((a, b) => egReincDate(b) - egReincDate(a));
       g.count = g.items.reduce((n, it) => n + (Number(it.quantidade) || 1), 0);
+      const chiVals = g.items.map((it) => egReincNum(it.chi)).filter((v) => v !== null);
+      g.hasChi = chiVals.length > 0;
+      g.chi = g.hasChi ? chiVals.reduce((a, b) => a + b, 0) : null;
+      const cliVals = g.items.map((it) => egReincNum(it.clientesMax)).filter((v) => v !== null);
+      g.clientesMax = cliVals.length ? Math.max(...cliVals) : null;
+      const percVals = g.items.map((it) => egReincNum(it.percentualChiGestor)).filter((v) => v !== null);
+      const totVals = g.items.map((it) => egReincNum(it.chiTotalPeriodo)).filter((v) => v !== null);
+      g.percentualChiGestor = percVals.length === 1 ? percVals[0] : (g.hasChi && totVals.length ? g.chi / Math.max(...totVals) * 100 : (percVals.length ? percVals.reduce((a,b)=>a+b,0) : null));
       g.last = egReincDate(g.items[0]);
       const causas = {}; g.items.forEach((it) => { const c = it.causa || "Não informada"; causas[c] = (causas[c] || 0) + (Number(it.quantidade) || 1); });
       g.causaTop = Object.entries(causas).sort((a, b) => b[1] - a[1])[0];
@@ -8225,7 +8251,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const motivo = String(r.motivoEncontrado || "").trim();
     const acao = String(r.acao || "").trim();
     const prazo = String(r.prazoStatus || "").trim();
-    return `${g.ponto} (${g.alimentador}) — ${g.count} desarme(s) no período. Motivo: ${motivo || "a preencher"}. Ação: ${acao || "a preencher"}. Prazo/status: ${prazo || "a preencher"}.`;
+    return `${g.ponto} (${g.alimentador}) — ${g.count} desarme(s) no período${g.hasChi ? ", CHI " + egFmtNum(g.chi) + (g.percentualChiGestor !== null ? " (" + egFmtPct(g.percentualChiGestor) + " do CHI do gestor)" : "") : ""}. Motivo: ${motivo || "a preencher"}. Ação: ${acao || "a preencher"}. Prazo/status: ${prazo || "a preencher"}.`;
   }
   function egReincAllGroups() { return egReincGroups(egReinc.items); }
   function egReincGroupByKey(key) { return egReincAllGroups().find((g) => g.key === key) || null; }
@@ -8328,7 +8354,8 @@ Clique fora da imagem ou em Fechar para voltar.
   window.egReincCopyAll = async function () {
     const done = egReincAnsweredGroups();
     if (!done.length) { showToast("Nenhum ponto respondido ainda. Fiscalize e preencha motivo, ação e prazo.", "warn"); return; }
-    const text = done.map((g) => { const r = egReincRespOf(g); return String(r.respostaTexto || "").trim() || egReincRespText(g, r); }).join("\n\n");
+    const periodo = egReincPeriodText(egReinc.items);
+    const text = (periodo ? "Resumo do período: " + periodo + ".\n\n" : "") + done.map((g) => { const r = egReincRespOf(g); const saved = String(r.respostaTexto || "").trim(); return (saved && (!g.hasChi || /CHI/.test(saved))) ? saved : egReincRespText(g, r); }).join("\n\n");
     showToast(await egReincCopy(text) ? done.length + " resposta(s) copiada(s) de uma vez." : "Não consegui copiar; exporte em texto.", "success");
   };
   window.egReincExport = function (fmt) {
@@ -8337,15 +8364,16 @@ Clique fora da imagem ou em Fechar para voltar.
     let content, name, type;
     if (fmt === "csv") {
       const esc = (v) => '"' + String(v || "").replace(/"/g, '""') + '"';
-      content = "ponto;alimentador;desarmes;estado;motivoEncontrado;acao;prazoStatus;resposta\n" + groups.map((g) => {
-        const r = egReincRespOf(g);
-        return [g.ponto, g.alimentador, g.count, egReincRespState(g), r.motivoEncontrado, r.acao, r.prazoStatus, String(r.respostaTexto || "").trim() || egReincRespText(g, r)].map(esc).join(";");
+      content = "ponto;alimentador;desarmes;chi;clientesMax;percentualChiGestor;estado;motivoEncontrado;acao;prazoStatus;resposta\n" + groups.map((g) => {
+        const r = egReincRespOf(g); const saved = String(r.respostaTexto || "").trim();
+        return [g.ponto, g.alimentador, g.count, g.hasChi ? g.chi : "", g.clientesMax ?? "", g.percentualChiGestor === null ? "" : String(g.percentualChiGestor.toFixed(2)).replace(".", ","), egReincRespState(g), r.motivoEncontrado, r.acao, r.prazoStatus, (saved && (!g.hasChi || /CHI/.test(saved))) ? saved : egReincRespText(g, r)].map(esc).join(";");
       }).join("\n");
       name = "respostas-reincidencia.csv"; type = "text/csv;charset=utf-8";
     } else {
-      content = groups.map((g) => {
-        const r = egReincRespOf(g);
-        return `[${egReincRespState(g)}] ` + (String(r.respostaTexto || "").trim() || egReincRespText(g, r));
+      const periodo = egReincPeriodText(egReinc.items);
+      content = (periodo ? "Resumo do período: " + periodo + ".\n\n" : "") + groups.map((g) => {
+        const r = egReincRespOf(g); const saved = String(r.respostaTexto || "").trim();
+        return `[${egReincRespState(g)}] ` + ((saved && (!g.hasChi || /CHI/.test(saved))) ? saved : egReincRespText(g, r));
       }).join("\n\n");
       name = "respostas-reincidencia.txt"; type = "text/plain;charset=utf-8";
     }
@@ -8358,7 +8386,8 @@ Clique fora da imagem ou em Fechar para voltar.
   function egReincRespFormHtml(g, ordens) {
     const r = egReincRespOf(g);
     const sid = egReincSafeId(g.key);
-    const texto = String(r.respostaTexto || "").trim() || egReincRespText(g, r);
+    const savedTexto = String(r.respostaTexto || "").trim();
+    const texto = (savedTexto && (!g.hasChi || /CHI/.test(savedTexto))) ? savedTexto : egReincRespText(g, r);
     const selOrder = r.orderId || (ordens.find((o) => egOrderStage(o) !== "concluida") || ordens[0] || {}).id || "";
     return `<div class="mt-4 pt-3 border-t-2 border-amber-200 dark:border-amber-900">
       <h4 class="font-black">📣 Resposta ao chefe ${egReincRespBadge(g)}</h4>
@@ -8485,6 +8514,7 @@ Clique fora da imagem ou em Fechar para voltar.
         const div=document.createElement("div");
         div.innerHTML=`<div style="margin-top:.7rem;padding:.75rem;border-radius:.9rem;background:#fff7ed;border:2px solid #fdba74;color:#7c2d12">
           <div style="font-weight:900">🔁 Reincidência: ${g.count} desarme(s) no período</div>
+          <div style="font-size:.82rem;margin-top:.25rem">${egReincChiText(g)}</div>
           <div style="font-size:.82rem;margin-top:.25rem">${estadoTxt}</div>
           <div style="font-size:.82rem;margin-top:.25rem">${ordens.length?ordens.length+" ordem(ns) neste ponto"+(abertas.length?" · "+abertas.length+" aberta(s)":""):"Sem ordem neste ponto ainda."}</div>
           ${pt.fromOrder?`<div style="font-size:.78rem;margin-top:.25rem">Coordenada da ordem vinculada ${escapeHtml(String(pt.fromOrder))}.</div>`:""}
@@ -8523,6 +8553,8 @@ Clique fora da imagem ou em Fechar para voltar.
       <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Pontos reincidentes</span><strong class="block text-4xl mt-1">${groups.filter((g) => g.count >= 2).length}</strong></div>
       <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Pior ponto</span><strong class="block text-2xl mt-1">${pior ? escapeHtml(pior.ponto) : "—"}</strong><span class="text-sm text-slate-500">${pior ? escapeHtml(pior.alimentador) + " · " + pior.count + " desarmes" : ""}</span></div>
       <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Voltou após concluir</span><strong class="block text-4xl mt-1 text-red-600">${cobrar.length}</strong></div></div>`;
+    const periodoTxt = egReincPeriodText(items);
+    if (periodoTxt) html += `<div class="eg-reinc-card"><h3 class="font-black">📊 Resumo do período para o chefe</h3><p class="text-sm mt-1">${escapeHtml(periodoTxt)}. Ranking segue por frequência de desarmes; CHI aparece ao lado de cada ponto.</p></div>`;
     html += `<div class="flex flex-wrap gap-2 items-center">
       ${[7, 30, 90].map((d) => `<button type="button" class="eg-reinc-chip ${egReinc.period === d ? "on" : ""}" onclick="window.egReincSetPeriod(${d})">${d} dias</button>`).join("")}
       <select class="eg-reinc-chip" onchange="window.egReincSetFeeder(this.value)"><option value="">Todos os alimentadores</option>${feeders.map((f) => `<option value="${escapeHtml(f)}" ${egReinc.feeder === f ? "selected" : ""}>${escapeHtml(f)}</option>`).join("")}</select>
@@ -8531,7 +8563,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const respondidos = groups.length - pendentes.length;
     html += `<div class="eg-reinc-card border-amber-400"><h3 class="font-black mb-1">📣 Resposta ao chefe — falta responder: ${pendentes.length} de ${groups.length} ponto(s)</h3>
       <p class="text-sm text-slate-500 mb-2">${respondidos} respondido(s). Fiscalize cada ponto, preencha motivo, ação e prazo no detalhe dele e copie a resposta pronta.</p>
-      ${pendentes.length ? pendentes.map((g) => `<button type="button" class="eg-reinc-row mb-2" style="--c:#f59e0b" onclick="window.egReincDetail(${jsString(g.key)})"><strong class="text-lg">${escapeHtml(g.ponto)}</strong><span class="flex-1">${escapeHtml(g.alimentador)} · ${g.count} desarme(s)</span>${egReincRespBadge(g)}</button>`).join("") : `<p class="text-sm font-black text-emerald-600">✅ Todos os pontos deste filtro respondidos.</p>`}
+      ${pendentes.length ? pendentes.map((g) => `<button type="button" class="eg-reinc-row mb-2" style="--c:#f59e0b" onclick="window.egReincDetail(${jsString(g.key)})"><strong class="text-lg">${escapeHtml(g.ponto)}</strong><span class="flex-1">${escapeHtml(g.alimentador)} · ${g.count} desarme(s)${g.hasChi ? " · CHI " + egFmtNum(g.chi) : ""}</span>${egReincRespBadge(g)}</button>`).join("") : `<p class="text-sm font-black text-emerald-600">✅ Todos os pontos deste filtro respondidos.</p>`}
       <div class="flex flex-wrap gap-2 mt-2">
         <button type="button" class="eg-reinc-route-btn" onclick="window.egReincRoutePendentes()">🧭 Rota dos pendentes</button>
         <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCopyAll()">📋 Copiar todas as respostas</button>
@@ -8549,14 +8581,15 @@ Clique fora da imagem ou em Fechar para voltar.
         let row = `<div class="flex gap-2 items-stretch"><button type="button" class="eg-reinc-row flex-1 min-w-0" style="--c:${cor(g.count)}" onclick="window.egReincDetail(${jsString(g.key)})">
           <strong class="text-2xl w-10 shrink-0">${i + 1}º</strong>
           <span class="flex-1 min-w-0"><strong class="text-xl block">${escapeHtml(g.ponto)}</strong>
-          <span class="text-sm text-slate-500">${escapeHtml(g.alimentador)}${g.tipo ? " · " + escapeHtml(g.tipo) : ""} · último ${formatDateBR(g.last)}${g.intervalo !== null ? " · a cada ~" + g.intervalo + "d" : ""}${g.causaTop ? " · causa: " + escapeHtml(g.causaTop[0]) : ""}${abertas ? " · " + abertas + " ordem(ns) aberta(s)" : " · sem ordem aberta"}</span></span>
+          <span class="text-sm text-slate-500">${escapeHtml(g.alimentador)}${g.tipo ? " · " + escapeHtml(g.tipo) : ""} · último ${formatDateBR(g.last)}${g.intervalo !== null ? " · a cada ~" + g.intervalo + "d" : ""}${g.causaTop ? " · causa: " + escapeHtml(g.causaTop[0]) : ""}${abertas ? " · " + abertas + " ordem(ns) aberta(s)" : " · sem ordem aberta"}${g.hasChi ? " · CHI " + egFmtNum(g.chi) + (g.percentualChiGestor !== null ? " (" + egFmtPct(g.percentualChiGestor) + ")" : "") : ""}</span></span>
           <span class="shrink-0 text-right"><strong class="text-3xl block" style="color:${cor(g.count)}">${g.count}</strong>${egReincRespBadge(g)}</span></button><button type="button" class="eg-reinc-mapbtn" onclick="window.egReincShowOnMap(${jsString(g.key)})">🗺 Ver no mapa</button></div>`;
         if (egReinc.detailKey === g.key) {
           row += `<div class="eg-reinc-card ml-2">
             <h4 class="font-black mb-2">${escapeHtml(g.ponto)} · ${escapeHtml(g.alimentador)}</h4>
+            <p class="text-sm mb-2"><strong>${egReincChiText(g)}</strong></p>
             <p class="text-sm mb-2"><strong>Causas:</strong> ${Object.entries(g.items.reduce((m, it) => { const c = it.causa || "Não informada"; m[c] = (m[c] || 0) + (Number(it.quantidade) || 1); return m; }, {})).map(([c, n]) => escapeHtml(c) + " (" + n + ")").join(" · ")}</p>
             <p class="text-sm font-black mt-3">Desarmes do relatório</p>
-            ${g.items.map((it) => `<div class="text-sm py-1 border-b border-slate-100 dark:border-slate-800">${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "causa não informada")}${it.quantidade > 1 ? " · " + it.quantidade + "x" : ""}${it.origemRelatorio ? " · " + escapeHtml(it.origemRelatorio) : ""}</div>`).join("")}
+            ${g.items.map((it) => `<div class="text-sm py-1 border-b border-slate-100 dark:border-slate-800">${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "causa não informada")}${it.quantidade > 1 ? " · " + it.quantidade + "x" : ""}${egReincNum(it.chi) !== null ? " · CHI " + egFmtNum(egReincNum(it.chi)) : ""}${it.origemRelatorio ? " · " + escapeHtml(it.origemRelatorio) : ""}</div>`).join("")}
             <p class="text-sm font-black mt-3">Ordens suas neste ponto</p>
             ${ordens.length ? ordens.map((o) => `<button type="button" class="block text-left text-sm py-1 text-amber-700 dark:text-amber-400 font-bold" onclick="window.openOrderDetailModal(${jsString(o.id)})">${escapeHtml(o.osProject || o.id)} · ${escapeHtml(o.category || "")} · etapa ${escapeHtml(egOrderStage(o))}</button>`).join("") : "<p class='text-sm text-slate-500'>Nenhuma ordem neste ponto ainda.</p>"}
             ${egReincRespFormHtml(g, ordens)}
@@ -8574,8 +8607,8 @@ Clique fora da imagem ou em Fechar para voltar.
   function egReincPreviewHtml() {
     const pv = egReinc.preview; if (!pv) return "";
     return `<div class="eg-reinc-card border-amber-400"><h3 class="font-black">Prévia da importação — ${escapeHtml(pv.origem)}</h3>
-      <p class="text-sm mt-1">${pv.novos.length} incidência(s) nova(s) · ${pv.duplicadas} duplicada(s) ignorada(s) · ${pv.invalidas} linha(s) inválida(s)</p>
-      <div class="text-sm mt-2 max-h-48 overflow-auto">${pv.novos.slice(0, 30).map((it) => `<div class="py-1 border-b border-slate-100 dark:border-slate-800">${escapeHtml(it.ponto)} · ${escapeHtml(it.alimentador)} · ${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "")}</div>`).join("")}${pv.novos.length > 30 ? "<div>… e mais " + (pv.novos.length - 30) + "</div>" : ""}</div>
+      <p class="text-sm mt-1">${pv.novos.length} incidência(s) nova(s) · ${(pv.atualizacoes || []).length} atualização(ões) de CHI/dados sem duplicar · ${pv.duplicadas} duplicada(s) ignorada(s) · ${pv.invalidas} linha(s) inválida(s)</p>
+      <div class="text-sm mt-2 max-h-48 overflow-auto">${pv.novos.concat(pv.atualizacoes || []).slice(0, 30).map((it) => `<div class="py-1 border-b border-slate-100 dark:border-slate-800">${escapeHtml(it.ponto)} · ${escapeHtml(it.alimentador)} · ${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "")}${egReincNum(it.chi) !== null ? " · CHI " + egFmtNum(egReincNum(it.chi)) : ""}</div>`).join("")}${pv.novos.length + (pv.atualizacoes || []).length > 30 ? "<div>… e mais " + (pv.novos.length + (pv.atualizacoes || []).length - 30) + "</div>" : ""}</div>
       <div class="flex gap-2 mt-3"><button type="button" class="px-5 py-3 rounded-2xl bg-emerald-600 text-white font-black" onclick="window.egReincConfirmImport()">Confirmar importação</button>
       <button type="button" class="px-5 py-3 rounded-2xl border-2 font-black" onclick="window.egReincCancelImport()">Cancelar</button></div></div>`;
   }
@@ -8585,13 +8618,13 @@ Clique fora da imagem ou em Fechar para voltar.
     if (!pv || !col) { showToast("Faça login para importar.", "error"); return; }
     try {
       let batch = db.batch(); let n = 0;
-      for (const it of pv.novos) {
-        batch.set(col.doc(egReincDocId(it)), it, { merge: false }); n++;
+      for (const it of pv.novos.concat(pv.atualizacoes || [])) {
+        batch.set(col.doc(egReincDocId(it)), it, { merge: true }); n++;
         if (n % 400 === 0) { await batch.commit(); batch = db.batch(); }
       }
       await batch.commit();
       egReinc.preview = null;
-      showToast(n + " incidência(s) importada(s) para a reincidência.", "success");
+      showToast(n + " registro(s) importado(s)/atualizado(s) na reincidência, sem duplicar.", "success");
     } catch (e) { showToast("Não importou: " + (e && e.message || e), "error"); }
   };
   function egReincParseCsv(text) {
@@ -8623,6 +8656,12 @@ Clique fora da imagem ou em Fechar para voltar.
       origemRelatorio: String(get("origemRelatorio", "origem", "relatorio") || origem).trim(),
       importadoEm: new Date().toISOString()
     };
+    const chi = egReincNum(get("chi", "chiPonto", "chiTotalPonto")); if (chi !== null) it.chi = chi;
+    const clientesMax = egReincNum(get("clientesMax", "clientesmax", "clientes", "clientesMaximos")); if (clientesMax !== null) it.clientesMax = clientesMax;
+    const perc = egReincNum(get("percentualChiGestor", "percentualchigestor", "percentualChi", "percChiGestor")); if (perc !== null) it.percentualChiGestor = perc;
+    const incPer = egReincNum(get("incidenciasPeriodo", "incidenciasperiodo", "incidenciasTotalPeriodo")); if (incPer !== null) it.incidenciasPeriodo = incPer;
+    const chiTotPer = egReincNum(get("chiTotalPeriodo", "chitotalperiodo", "chiGestorPeriodo")); if (chiTotPer !== null) it.chiTotalPeriodo = chiTotPer;
+    const chiTop = egReincNum(get("chiTop8Periodo", "chitop8periodo", "chiTop8")); if (chiTop !== null) it.chiTop8Periodo = chiTop;
     it.chave = egReincKeyOf(it);
     return it;
   }
@@ -8634,15 +8673,23 @@ Clique fora da imagem ou em Fechar para voltar.
       let rows;
       if (/\.json$/i.test(file.name)) { const j = JSON.parse(text); rows = Array.isArray(j) ? j : (j.incidencias || j.items || []); }
       else rows = egReincParseCsv(text);
-      const existentes = new Set(egReinc.items.map(egReincKeyOf));
-      const vistos = new Set(); const novos = []; let duplicadas = 0, invalidas = 0;
+      const existentes = new Map(egReinc.items.map((x) => [egReincKeyOf(x), x]));
+      const vistos = new Set(); const novos = []; const atualizacoes = []; let duplicadas = 0, invalidas = 0;
       rows.forEach((r) => {
         const it = egReincNormalizeRow(r, file.name);
         if (!it) { invalidas++; return; }
-        if (existentes.has(it.chave) || vistos.has(it.chave)) { duplicadas++; return; }
-        vistos.add(it.chave); novos.push(it);
+        if (vistos.has(it.chave)) { duplicadas++; return; }
+        vistos.add(it.chave);
+        const old = existentes.get(it.chave);
+        if (old) {
+          const campos = ["chi", "clientesMax", "percentualChiGestor", "incidenciasPeriodo", "chiTotalPeriodo", "chiTop8Periodo"];
+          if (campos.some((c) => it[c] !== undefined && egReincNum(old[c]) !== it[c])) atualizacoes.push(it);
+          else duplicadas++;
+          return;
+        }
+        novos.push(it);
       });
-      egReinc.preview = { origem: file.name, novos, duplicadas, invalidas };
+      egReinc.preview = { origem: file.name, novos, atualizacoes, duplicadas, invalidas };
       window.egRenderReincidencia();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) { showToast("Arquivo não lido: " + (e && e.message || e), "error"); }
