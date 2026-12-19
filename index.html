@@ -166,6 +166,7 @@ main{width:100%}
 .eg-choice{min-height:56px;border-radius:1rem;border:2px solid #e2e8f0;background:#fff;color:#1f2937;font-weight:900;padding:.65rem}
 .dark .eg-choice{background:#020617;color:#f8fafc;border-color:#334155}
 .eg-choice[aria-pressed="true"]{border-color:var(--eg-amber);background:#fffbeb;color:#92400e;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.eg-choice[aria-pressed="true"]::before{content:"✓ "}
 .dark .eg-choice[aria-pressed="true"]{background:#451a03;color:#fde68a}
 .eg-native-select{position:absolute!important;opacity:0!important;pointer-events:none!important;height:1px!important;min-height:1px!important}
 .eg-home-kpi{text-align:left;width:100%}
@@ -2211,7 +2212,15 @@ Clique fora da imagem ou em Fechar para voltar.
   }
 
   function jsString(str) {
-    return JSON.stringify(String(str ?? ""));
+    // Literal JS seguro dentro de atributo HTML (onclick="...' ou '...'):
+    // sem escapar as aspas, onclick="fn("Motivo")" quebra e o botão morre
+    // (foi o bug do MOTIVO/urgência na fiscalização, v39). O navegador
+    // decodifica as entidades antes de executar o handler.
+    return JSON.stringify(String(str ?? ""))
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;")
+      .replace(/</g, "&lt;");
   }
 
   function nowFormattedBR() {
@@ -5351,7 +5360,9 @@ Clique fora da imagem ou em Fechar para voltar.
     }
     if (!egStageCtx.dest) { showToast("Escolha a etapa de destino.", "warn"); return; }
     if ((egStageCtx.mode === "back" || egStageCtx.inspect === "pendencia") && !egStageCtx.reason) {
-      showToast("Escolha o motivo.", "warn"); return;
+      showToast("Falta o motivo: toque numa opção em MOTIVO, acima.", "warn");
+      document.getElementById("egStageReasonWrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
     }
     const done = document.getElementById("egStageDone")?.value.trim() || "";
     const missing = document.getElementById("egStageMissing")?.value.trim() || "";
