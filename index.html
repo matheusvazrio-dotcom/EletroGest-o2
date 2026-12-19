@@ -985,6 +985,10 @@ main{justify-content:flex-start!important}
 
 /* ===== eg-esteira-v29 ===== */
 .eg-stage-return{background:#f2a007!important;color:#3d2c00!important;border:1px solid #d98e00;font-weight:900}
+.eg-emergency-badge{background:#dc2626!important;color:#fff!important;border:1px solid #b91c1c;font-weight:900}
+.eg-btn-emergency{grid-column:1/-1;min-height:56px;border-radius:14px;font-weight:900;padding:.7rem 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;background:#fff1f2;border:2.5px solid #dc2626;color:#991b1b}
+.dark .eg-btn-emergency{background:#2a1215;color:#fca5a5}
+.eg-btn-emergency span{font-size:.68rem;font-weight:700;opacity:.8}
 .eg-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}@media(min-width:768px){.eg-summary{grid-template-columns:repeat(4,1fr)}}.eg-summary>button{text-align:left;background:#fff;border:1px solid #bbf7d0;border-radius:16px;padding:1rem;box-shadow:0 2px 10px rgba(13,43,62,.06);cursor:pointer}.dark .eg-summary>button{background:#16222c;border-color:#14532d}.eg-summary>button strong{display:block;font-size:2rem;line-height:1;font-weight:900;color:#15803d}.eg-summary>button span{font-size:.8rem;font-weight:700;color:#5b6d7a}
 .eg-summary>div{background:#fff;border:1px solid #d7e0e7;border-radius:16px;padding:1rem;box-shadow:0 2px 10px rgba(13,43,62,.06)}
 .dark .eg-summary>div{background:#16222c;border-color:#2a3b47}
@@ -2060,6 +2064,9 @@ Clique fora da imagem ou em Fechar para voltar.
 <div><label for="egStageMissing" class="block text-xs font-bold uppercase text-slate-500 mb-1">O que faltou *</label>
 <input type="text" id="egStageMissing" placeholder="Ex.: 4 vãos perto do transformador — precisa desligamento" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
 </div>
+<div id="egStageEmergencyWrap" class="hidden"><label for="egStageEmergencyDate" class="block text-xs font-bold uppercase text-slate-500 mb-1">Data em que foi executada *</label>
+<input type="date" id="egStageEmergencyDate" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-red-500">
+<p class="text-[11px] text-slate-500 mt-1">Hoje ou um dia anterior. A execução emergencial pula as etapas de programação e fica registrada na linha do tempo com esta data.</p></div>
 <div id="egStageSchedWrap" class="hidden"><label for="egStageSchedDate" class="block text-xs font-bold uppercase text-slate-500 mb-1">Data da programação *</label>
 <input type="date" id="egStageSchedDate" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
 <div id="egStageProtoWrap" class="hidden"><label for="egStageProtocol" class="block text-xs font-bold uppercase text-slate-500 mb-1">Nº do projeto / protocolo</label>
@@ -4096,7 +4103,7 @@ Clique fora da imagem ou em Fechar para voltar.
       <span class="eg-list-cell eg-list-feeder">${escapeHtml(o.alimentador || "—")}</span>
       <span class="eg-list-cell eg-list-type" title="${escapeHtml(cat)}">${egIcon(cat)}<span class="eg-type-label">${escapeHtml(cat)}</span></span>
       <span class="eg-list-cell eg-col-origem">${escapeHtml(egDemandOriginLabel(o))}</span>
-      <span class="eg-list-cell eg-list-stage"><span class="eg-stage-pill" title="${escapeHtml(meta.label)}" style="background:${meta.color}1f;color:${meta.color};border:1px solid ${meta.color}55"><i style="background:${meta.color}"></i>${escapeHtml(EG_STAGE_SHORT[meta.id] || meta.label)}</span>${returns > 0 ? `<span class="eg-return-badge" title="Voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira">↩ ${returns + 1}ª<span class="eg-return-word"> programação</span></span>` : ""}</span>
+      <span class="eg-list-cell eg-list-stage"><span class="eg-stage-pill" title="${escapeHtml(meta.label)}" style="background:${meta.color}1f;color:${meta.color};border:1px solid ${meta.color}55"><i style="background:${meta.color}"></i>${escapeHtml(EG_STAGE_SHORT[meta.id] || meta.label)}</span>${o.emergencyExecution ? `<span class="eg-return-badge" style="background:#dc2626;color:#fff" title="Executada emergencialmente${o.emergencyExecutionDate ? " em " + escapeHtml(formatDateBR(o.emergencyExecutionDate)) : ""}">🚨<span class="eg-return-word"> emergencial</span></span>` : ""}${returns > 0 ? `<span class="eg-return-badge" title="Voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira">↩ ${returns + 1}ª<span class="eg-return-word"> programação</span></span>` : ""}</span>
       <span class="eg-list-cell eg-list-days ${daysCls}" title="${days} ${days === 1 ? "dia" : "dias"} nesta etapa">${days}d</span>
     </div>`;
   }
@@ -5025,6 +5032,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const meta = egStageMeta(egOrderStage(o));
     const returns = egProgrammingReturns(o);
     return `<span class="eg2-badge" style="background:${meta.color}1f;color:${meta.color};border:1px solid ${meta.color}55">${escapeHtml(meta.label)}</span>`
+      + (o && o.emergencyExecution ? `<span class="eg2-badge eg-emergency-badge" title="Executada emergencialmente${o.emergencyExecutionDate ? " em " + escapeHtml(formatDateBR(o.emergencyExecutionDate)) : ""}">🚨 emergencial</span>` : "")
       + (returns > 0 ? `<span class="eg2-badge eg-stage-return">${returns + 1}ª programação</span>` : "");
   }
   function egStageEntry(from, to, reason, done, missing) {
@@ -5038,6 +5046,8 @@ Clique fora da imagem ou em Fechar para voltar.
     opts = opts || {};
     const from = egOrderStage(order);
     const entry = egStageEntry(from, dest, opts.reason, opts.done, opts.missing);
+    if (opts.entryDate) entry.date = opts.entryDate;
+    if (opts.emergencyExecutionDate) entry.emergencyExecutionDate = opts.emergencyExecutionDate;
     const stageHistory = [...(Array.isArray(order.stageHistory) ? order.stageHistory : []), entry];
     const history = [...(Array.isArray(order.history) ? order.history : []), {
       date: nowFormattedBR(),
@@ -5084,7 +5094,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const order = state.orders.find((o) => o.id === orderId);
     if (!order) return;
     egStageCtx.orderId = orderId;
-    egStageCtx.mode = mode === "back" ? "back" : mode === "fiscalizar" ? "fiscalizar" : "advance";
+    egStageCtx.mode = mode === "back" ? "back" : mode === "fiscalizar" ? "fiscalizar" : mode === "emergencial" ? "emergencial" : "advance";
     egStageCtx.reason = null;
     egStageCtx.inspect = null;
     egStageCtx.photoFile = null;
@@ -5095,20 +5105,21 @@ Clique fora da imagem ou em Fechar para voltar.
     // finaliza; com pendências, reprograma. O Voltar etapa genérico continua.
     const isInspect = egStageCtx.mode === "advance" && cur === "executada";
     const isFiscalizar = egStageCtx.mode === "fiscalizar";
+    const isEmergency = egStageCtx.mode === "emergencial";
     const title = document.getElementById("egStageModalTitle");
     const sub = document.getElementById("egStageModalSub");
-    if (title) title.textContent = isInspect ? "🔍 Fiscalizar a execução" : isFiscalizar ? "🔍 Fiscalizar em campo" : egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
+    if (title) title.textContent = isEmergency ? "🚨 Executada emergencialmente" : isInspect ? "🔍 Fiscalizar a execução" : isFiscalizar ? "🔍 Fiscalizar em campo" : egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
     if (sub) sub.textContent = `${order.osProject || order.id} · etapa atual: ${egStageMeta(cur).label}`;
     const destLabel = document.getElementById("egStageDestLabel");
-    if (destLabel) destLabel.textContent = isInspect ? "Como foi a fiscalização?" : "Vai para onde?";
+    if (destLabel) destLabel.textContent = isEmergency ? "Como ficou o serviço?" : isInspect ? "Como foi a fiscalização?" : "Vai para onde?";
     document.getElementById("egStageDestWrap")?.classList.toggle("hidden", isFiscalizar);
     const destBox = document.getElementById("egStageDestChoices");
     let dests = [];
-    if (isInspect) {
+    if (isInspect || isEmergency) {
       egStageCtx.dest = null;
       if (destBox) destBox.innerHTML =
-        `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="ok" aria-pressed="false" onclick="window.egPickInspect('ok')">✅ Fiscalizada — serviço OK, finalizar<span>registra a fiscalização e conclui a ordem</span></button>`
-        + `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="pendencia" aria-pressed="false" onclick="window.egPickInspect('pendencia')">⚠️ Fiscalizada — com pendências, reprogramar<span>volta para a programação sem perder o histórico</span></button>`;
+        `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="ok" aria-pressed="false" onclick="window.egPickInspect('ok')">✅ ${isEmergency ? "Executada emergencialmente — serviço OK, finalizar" : "Fiscalizada — serviço OK, finalizar"}<span>${isEmergency ? "pula a programação, registra a data e conclui a ordem" : "registra a fiscalização e conclui a ordem"}</span></button>`
+        + `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="pendencia" aria-pressed="false" onclick="window.egPickInspect('pendencia')">⚠️ ${isEmergency ? "Executada emergencialmente — com pendências, reprogramar" : "Fiscalizada — com pendências, reprogramar"}<span>volta para a programação sem perder o histórico</span></button>`;
     } else if (isFiscalizar) {
       egStageCtx.dest = cur === "origem" ? "validada" : cur;
       if (destBox) destBox.innerHTML = "";
@@ -5127,7 +5138,7 @@ Clique fora da imagem ou em Fechar para voltar.
       dests = backTargets.filter((t) => egStageIndex(t.id) < idx)
         .map((t) => ({ id: t.id, label: t.label, color: egStageMeta(t.id).color }));
     }
-    if (!isInspect && !isFiscalizar) {
+    if (!isInspect && !isFiscalizar && !isEmergency) {
       egStageCtx.dest = dests.length ? dests[0].id : null;
       if (destBox) {
         destBox.innerHTML = dests.length ? dests.map((d) =>
@@ -5145,7 +5156,7 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("egStageInspectDestWrap")?.classList.add("hidden");
     // Fiscalização unificada: urgência, equipe, checklist e foto na mesma
     // tela, tanto em Executada quanto na vistoria das outras etapas.
-    const showInspectFields = isInspect || isFiscalizar;
+    const showInspectFields = isInspect || isFiscalizar || isEmergency;
     document.getElementById("egStageInspectFields")?.classList.toggle("hidden", !showInspectFields);
     document.getElementById("egStageInspectPhotoWrap")?.classList.toggle("hidden", !showInspectFields);
     if (showInspectFields) {
@@ -5159,9 +5170,14 @@ Clique fora da imagem ou em Fechar para voltar.
       chk("egStageChkApr", order.checklist?.apr || atts.some((a) => a.kind === "preapr"));
       chk("egStageChkSgm", order.checklist?.sgm);
       const photoLabel = document.getElementById("egStagePhotoLabel");
-      if (photoLabel) photoLabel.textContent = cur === "executada" ? "Foto depois (opcional)" : "Foto da vistoria (opcional)";
+      if (photoLabel) photoLabel.textContent = (cur === "executada" || isEmergency) ? "Foto depois (opcional)" : "Foto da vistoria (opcional)";
       const photoStatus = document.getElementById("egStagePhotoStatus");
       if (photoStatus) photoStatus.textContent = "Vai para a subpasta da ordem no Drive ao confirmar, comprimida e com fila offline. Também dá para anexar depois, no dossiê.";
+    }
+    document.getElementById("egStageEmergencyWrap")?.classList.toggle("hidden", !isEmergency);
+    if (isEmergency) {
+      const dateEl = document.getElementById("egStageEmergencyDate");
+      if (dateEl) { dateEl.max = toInputDateValue(new Date()); dateEl.value = toInputDateValue(new Date()); }
     }
     const confirmBtn = document.getElementById("egStageConfirmBtn");
     if (confirmBtn) confirmBtn.textContent = isFiscalizar ? (cur === "origem" ? "✅ Registrar vistoria e validar" : "✅ Registrar vistoria") : "Confirmar";
@@ -5215,7 +5231,9 @@ Clique fora da imagem ou em Fechar para voltar.
       egStageCtx.dest = "concluida";
     }
     const confirmBtn = document.getElementById("egStageConfirmBtn");
-    if (confirmBtn) confirmBtn.textContent = pendencia ? "↩ Reprogramar ordem" : "✅ Finalizar ordem";
+    if (confirmBtn) confirmBtn.textContent = egStageCtx.mode === "emergencial"
+      ? (pendencia ? "🚨 Registrar emergencial e reprogramar" : "🚨 Registrar emergencial e finalizar")
+      : (pendencia ? "↩ Reprogramar ordem" : "✅ Finalizar ordem");
     egSyncStageModalFields(state.orders.find((o) => o.id === egStageCtx.orderId));
   };
   window.egPickUrgencia = function (urgencia) {
@@ -5358,6 +5376,17 @@ Clique fora da imagem ou em Fechar para voltar.
     if (egOrderStage(order) === "executada" && egStageCtx.mode === "advance" && !egStageCtx.inspect) {
       showToast("Escolha: serviço OK, finalizar — ou com pendências, reprogramar.", "warn"); return;
     }
+    if (egStageCtx.mode === "emergencial" && !egStageCtx.inspect) {
+      showToast("Escolha: serviço OK, finalizar — ou com pendências, reprogramar.", "warn"); return;
+    }
+    const emergencyDate = egStageCtx.mode === "emergencial"
+      ? document.getElementById("egStageEmergencyDate")?.value || "" : "";
+    if (egStageCtx.mode === "emergencial" && !emergencyDate) {
+      showToast("Informe a data em que o serviço foi executado.", "warn"); return;
+    }
+    if (egStageCtx.mode === "emergencial" && emergencyDate > toInputDateValue(new Date())) {
+      showToast("A data da execução não pode ser futura.", "warn"); return;
+    }
     if (!egStageCtx.dest) { showToast("Escolha a etapa de destino.", "warn"); return; }
     if ((egStageCtx.mode === "back" || egStageCtx.inspect === "pendencia") && !egStageCtx.reason) {
       showToast("Falta o motivo: toque numa opção em MOTIVO, acima.", "warn");
@@ -5379,7 +5408,7 @@ Clique fora da imagem ou em Fechar para voltar.
       showToast("Informe a data da programação.", "warn"); return;
     }
     const fromStage = egOrderStage(order);
-    const inspectExtra = (egStageCtx.inspect || egStageCtx.mode === "fiscalizar")
+    const inspectExtra = (egStageCtx.inspect || egStageCtx.mode === "fiscalizar" || egStageCtx.mode === "emergencial")
       ? { ...egCollectInspectExtra(order), ...(note ? { fiscalizarObs: note } : {}) } : null;
     const btn = document.getElementById("egStageConfirmBtn");
     if (btn) btn.disabled = true;
@@ -5405,6 +5434,26 @@ Clique fora da imagem ou em Fechar para voltar.
           Object.assign(order, inspectExtra);
           order.history = history;
         }
+      } else if (egStageCtx.mode === "emergencial") {
+        // Execução emergencial: pula a programação sem apagar o histórico.
+        // Registra Executada com a data informada, depois Fiscalizada e,
+        // conforme a rota, Concluída ou volta para a programação.
+        const entryDate = new Date(emergencyDate + "T12:00:00").toISOString();
+        await egApplyStage(order, "executada", {
+          reason: `Execução emergencial em ${formatDateBR(emergencyDate)}`,
+          done: done || note, missing,
+          entryDate, emergencyExecutionDate: emergencyDate,
+          extra: { ...inspectExtra, emergencyExecution: true, emergencyExecutionDate: emergencyDate, scheduledDate: null }
+        });
+        if (egStageCtx.inspect === "ok") {
+          await egApplyStage(order, "fiscalizada", { reason: note ? `Serviço OK — ${note}` : "Serviço OK" });
+          await egApplyStage(order, "concluida", { reason: "Fiscalizada — serviço OK", extra: { completionDate: emergencyDate } });
+        } else {
+          await egApplyStage(order, "fiscalizada", {
+            reason: `Com pendências — ${egStageCtx.reason}${note ? ` — ${note}` : ""}`, done, missing
+          });
+          await egApplyStage(order, destStage, { reason: egStageCtx.reason, done, missing, scheduledDate });
+        }
       } else if (egStageCtx.inspect === "ok") {
         // Registra a fiscalização e conclui na sequência, sem pular etapa
         // na linha do tempo: Executada → Fiscalizada → Concluída.
@@ -5429,7 +5478,7 @@ Clique fora da imagem ou em Fechar para voltar.
       // (comprimida, fila offline), aparecendo no dossiê. A foto antiga
       // base64 continua exibida na ficha, sem apagar nada.
       if (egStageCtx.photoFile) {
-        const kind = fromStage === "executada" ? "foto-depois" : "foto-antes";
+        const kind = (fromStage === "executada" || egStageCtx.mode === "emergencial") ? "foto-depois" : "foto-antes";
         await window.egAttachFileCore(order.id, kind, egStageCtx.photoFile);
         egStageCtx.photoFile = null;
       }
@@ -6214,12 +6263,14 @@ Clique fora da imagem ou em Fechar para voltar.
       <div class="eg-stagebox-head">
         <h4>🧭 Esteira da ordem</h4>
         <span class="eg2-badge" style="background:${egStageMeta(cur).color}1f;color:${egStageMeta(cur).color};border:1px solid ${egStageMeta(cur).color}55">${escapeHtml(egStageMeta(cur).label)} · há ${egStageDays(order)}d</span>
+        ${order.emergencyExecution ? `<span class="eg2-badge eg-emergency-badge">🚨 emergencial${order.emergencyExecutionDate ? " · " + escapeHtml(formatDateBR(order.emergencyExecutionDate)) : ""}</span>` : ""}
         ${returns > 0 ? `<span class="eg2-badge eg-stage-return">${returns + 1}ª programação</span>` : ""}
       </div>
       <div class="eg-steps">${steps}</div>
       ${returns > 0 ? `<div class="eg-return-warn">↩ Esta ordem já voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira. O motivo está na linha do tempo, nada foi apagado.</div>` : ""}
       <div class="eg-stage-actions">
         ${idx > 0 ? `<button type="button" class="eg-btn-back" onclick='window.egOpenStageModal(${jsString(order.id)}, "back")'>↩ Voltar etapa<span>reprogramar sem perder o histórico</span></button>` : `<button type="button" class="eg-btn-back" disabled>↩ Voltar etapa<span>já está no início da esteira</span></button>`}
+        ${idx < egStageIndex("executada") ? `<button type="button" class="eg-btn-emergency" onclick='window.egOpenStageModal(${jsString(order.id)}, "emergencial")'>🚨 Executada emergencialmente<span>pulou a programação · informar a data da execução</span></button>` : ""}
         ${idx < EG_STAGES.length - 1 ? `<button type="button" class="eg-btn-advance" onclick='window.egOpenStageModal(${jsString(order.id)}, "advance")'>${escapeHtml(EG_ADVANCE_LABELS[cur] || "Avançar")}<span>${cur === "executada" ? "serviço OK finaliza · com pendência reprograma" : `vai para: ${escapeHtml(EG_STAGES[idx + 1].label)} · registra a data de hoje`}</span></button>` : `<span class="eg-stage-done">Ordem concluída<span>fora da lista de abertas</span></span>`}
       </div>
       <div class="eg-timeline"><h5>Linha do tempo</h5>${timeline}</div>
