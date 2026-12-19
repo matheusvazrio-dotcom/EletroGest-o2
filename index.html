@@ -1830,7 +1830,7 @@ Ver todas por idade →
 ✏️ Editar Ordem
 </button>
 <button type="button" id="detailFiscalizarBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all flex items-center gap-1.5">
-🔍 Fiscalizar Ordem
+🔍 Fiscalizar em campo
 </button>
 </div>
 </div>
@@ -1987,91 +1987,7 @@ Ver todas por idade →
 </div>
 </div>
 
-<!-- MODAL: FISCALIZAR -->
-<div id="fiscalizarModal" role="dialog" aria-modal="true" aria-labelledby="fiscalizarModalTitle" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
-<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-950">
-<h3 id="fiscalizarModalTitle" class="text-sm font-black text-amber-600 dark:text-amber-500">Fiscalizar Ordem</h3>
-<button type="button" onclick="window.closeFiscalizarModal()" aria-label="Fechar" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">✕</button>
-</div>
-<div class="p-5 space-y-4 overflow-y-auto">
-<div id="fiscalizarSummary" aria-live="polite"></div>
-<div>
-<label for="fiscalizarStatusSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Novo Status</label><div id="fiscalizarStatusChoices" class="eg-choice-grid" role="group" aria-label="Escolher novo status"></div>
-<select id="fiscalizarStatusSelect" class="eg-native-select" tabindex="-1" aria-hidden="true" onchange="window.toggleFiscalizarScheduledFields()">
-<option value="PENDENTE">PENDENTE</option>
-<option value="PROGRAMADO">PROGRAMADO</option>
-<option value="PARCIAL">PARCIAL</option>
-<option value="CONCLUÍDO">CONCLUÍDO (Arquivar)</option>
-</select>
-</div>
-
-<!-- Scheduled Fields & Checklist in Fiscalizar -->
-<div id="fiscalizarScheduledSection" class="hidden space-y-3 bg-amber-500/5 p-3 rounded-xl border border-amber-500/20">
-<div>
-<label for="fiscalizarScheduledDate" class="block text-xs font-bold text-amber-600 dark:text-amber-400 uppercase mb-1">Data da Programação *</label>
-<input type="date" id="fiscalizarScheduledDate" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500">
-</div>
-<div>
-<span class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Checklist de Programação</span>
-<div class="space-y-1.5 text-xs">
-<label class="flex items-center gap-2 cursor-pointer">
-<input type="checkbox" id="fiscChkCroqui" class="w-4 h-4 accent-amber-500 rounded">
-<span>Croqui realizado</span>
-</label>
-<label class="flex items-center gap-2 cursor-pointer">
-<input type="checkbox" id="fiscChkApr" class="w-4 h-4 accent-amber-500 rounded">
-<span>Pré-APR emitida</span>
-</label>
-<label class="flex items-center gap-2 cursor-pointer">
-<input type="checkbox" id="fiscChkSgm" class="w-4 h-4 accent-amber-500 rounded">
-<span>Anexo SGM anexado</span>
-</label>
-</div>
-</div>
-</div>
-
-<div>
-<label for="fiscalizarUrgenciaSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Nível de Urgência</label><div id="fiscalizarUrgenciaChoices" class="eg-choice-grid" role="group" aria-label="Escolher nível de urgência"></div>
-<select id="fiscalizarUrgenciaSelect" class="eg-native-select w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500">
-<option value="Não Avaliada">Não Avaliada</option>
-<option value="Baixa">Baixa (Manutenção Preventiva)</option>
-<option value="Média">Média (Acompanhar)</option>
-<option value="Alta">Alta (Risco Material)</option>
-<option value="Emergência">Emergência (Risco Imediato)</option>
-</select>
-</div>
-
-<div>
-<label for="fiscalizarEquipeSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Equipe Sugerida</label>
-<select id="fiscalizarEquipeSelect" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500">
-<option value="Não definida">Não definida</option>
-<option value="Linha Viva">Linha Viva</option>
-<option value="Linha Morta">Linha Morta</option>
-<option value="Leve">Leve</option>
-<option value="Pesada">Pesada</option>
-</select>
-</div>
-
-<div>
-<label for="fiscalizarPhotoInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Foto da Vistoria (Opcional - Compactada &lt; 50KB)</label>
-<input type="file" id="fiscalizarPhotoInput" accept="image/*" onchange="window.processFiscalizarPhoto(event)" class="w-full text-slate-500 dark:text-slate-400 text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-600 dark:file:text-amber-400 cursor-pointer">
-<div id="photoCompressStatus" class="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-semibold hidden">⌛ Processando e otimizando imagem...</div>
-<img id="fiscalizarPhotoPreview" onclick="window.openPhotoLightbox(this.src, 'Vistoria')" alt="Pré-visualização da foto da vistoria" class="hidden mt-2 w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-800 cursor-zoom-in">
-</div>
-
-<div>
-<label for="fiscalizarObsInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Observações da Fiscalização</label>
-<textarea id="fiscalizarObsInput" rows="3" placeholder="Detalhes da vistoria, materiais necessários, condições de acesso..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-</div>
-</div>
-
-<div class="eg-fisc-footer p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-950">
-<button type="button" onclick="window.closeFiscalizarModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">Cancelar</button>
-<button type="button" id="saveFiscalizarBtn" onclick="window.saveFiscalizar()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all">Salvar Vistoria</button>
-</div>
-</div>
-</div>
+<!-- Fiscalização unificada na esteira (v39): modal legado removido. -->
 
 <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO DEFINITIVA -->
 <div id="confirmDeleteModal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
@@ -2131,7 +2047,7 @@ Clique fora da imagem ou em Fechar para voltar.
 <button type="button" onclick="window.egCloseStageModal()" aria-label="Fechar" class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 font-black">✕</button>
 </div>
 <div class="p-4 space-y-4 overflow-y-auto">
-<div><div id="egStageDestLabel" class="text-xs font-black uppercase text-slate-500 mb-2">Vai para onde?</div>
+<div id="egStageDestWrap"><div id="egStageDestLabel" class="text-xs font-black uppercase text-slate-500 mb-2">Vai para onde?</div>
 <div id="egStageDestChoices" class="grid grid-cols-1 gap-2"></div></div>
 <div id="egStageInspectDestWrap" class="hidden"><div class="text-xs font-black uppercase text-slate-500 mb-2">Volta para onde?</div>
 <div id="egStageInspectDestChoices" class="grid grid-cols-1 gap-2"></div></div>
@@ -2149,9 +2065,27 @@ Clique fora da imagem ou em Fechar para voltar.
 <input type="text" id="egStageProtocol" placeholder="Ex: PRJ-2026-1184" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
 <div><label for="egStageNote" class="block text-xs font-bold uppercase text-slate-500 mb-1">Observação (opcional)</label>
 <input type="text" id="egStageNote" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
-<div id="egStageInspectPhotoWrap" class="hidden"><div class="text-xs font-bold uppercase text-slate-500 mb-1">Foto depois (opcional)</div>
+<div id="egStageInspectFields" class="hidden space-y-4">
+<div><div class="text-xs font-black uppercase text-slate-500 mb-2">Nível de urgência</div>
+<div id="egStageUrgenciaChoices" class="eg-choice-grid" role="group" aria-label="Escolher nível de urgência"></div></div>
+<div><label for="egStageEquipe" class="block text-xs font-bold uppercase text-slate-500 mb-1">Equipe sugerida</label>
+<select id="egStageEquipe" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+<option value="Não definida">Não definida</option>
+<option value="Linha Viva">Linha Viva</option>
+<option value="Linha Morta">Linha Morta</option>
+<option value="Leve">Leve</option>
+<option value="Pesada">Pesada</option>
+</select></div>
+<div><div class="text-xs font-black uppercase text-slate-500 mb-2">Checklist de programação</div>
+<div class="space-y-2 text-sm">
+<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="egStageChkCroqui" class="w-5 h-5 accent-amber-500 rounded"><span>Croqui realizado</span></label>
+<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="egStageChkApr" class="w-5 h-5 accent-amber-500 rounded"><span>Pré-APR emitida</span></label>
+<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="egStageChkSgm" class="w-5 h-5 accent-amber-500 rounded"><span>Anexo SGM anexado</span></label>
+</div></div>
+</div>
+<div id="egStageInspectPhotoWrap" class="hidden"><div id="egStagePhotoLabel" class="text-xs font-bold uppercase text-slate-500 mb-1">Foto depois (opcional)</div>
 <label class="eg-attach-add">📷 Anexar foto<input type="file" class="hidden" accept="image/*" onchange="window.egAttachInspectPhoto(this)"></label>
-<p class="text-[11px] text-slate-500 mt-1">Vai para a subpasta da ordem no Drive. Também dá para anexar depois, no dossiê.</p></div>
+<p id="egStagePhotoStatus" class="text-[11px] text-slate-500 mt-1">Vai para a subpasta da ordem no Drive ao confirmar, comprimida e com fila offline. Também dá para anexar depois, no dossiê.</p></div>
 <button type="button" id="egStageConfirmBtn" onclick="window.egConfirmStage()" class="w-full min-h-[56px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black">Confirmar</button>
 </div></div></div>
 <!-- MODAL: PDF DO DOSSIÊ -->
@@ -2867,7 +2801,10 @@ Clique fora da imagem ou em Fechar para voltar.
     bodyEl.innerHTML = `
       <div class="flex flex-wrap items-center gap-2">
         <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status || "PENDENTE")}</span>
-        <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${getUrgencyBadgeClass(order.urgencia)}">${escapeHtml(order.urgencia || "Não Avaliada")}</span>
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">Urgência
+          <select aria-label="Nível de urgência da ordem" onchange='window.egSetUrgencia(${jsString(order.id)}, this.value)' class="px-2.5 py-1.5 rounded-full text-xs font-black border ${getUrgencyBadgeClass(order.urgencia)} cursor-pointer">
+            ${["Não Avaliada", "Baixa", "Média", "Alta", "Emergência"].map((u) => `<option value="${u}"${(order.urgencia || "Não Avaliada") === u ? " selected" : ""}>${u}</option>`).join("")}
+          </select></label>
         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">⏱️ Idade: ${getAgeDays(order)}d</span>
         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">ID: ${escapeHtml(order.id)}</span>
       </div>
@@ -2987,10 +2924,10 @@ Clique fora da imagem ou em Fechar para voltar.
 
     const fiscBtn = document.getElementById("detailFiscalizarBtn");
     if (fiscBtn) {
-      fiscBtn.onclick = () => {
-        window.closeOrderDetailModal();
-        window.openFiscalizarModal(order.id);
-      };
+      // Fiscalização unificada (v39): mesmo botão amarelo, agora abre a
+      // fiscalização da esteira por cima da ficha, sem caminho legado.
+      fiscBtn.style.display = egOrderStage(order) === "concluida" ? "none" : "";
+      fiscBtn.onclick = () => window.openFiscalizarModal(order.id);
     }
   }
 
@@ -3791,7 +3728,7 @@ Clique fora da imagem ou em Fechar para voltar.
       } else if (type === "no_gps") {
         list = list.filter((o) => egOrderStage(o) !== "concluida" && !hasValidCoords(o));
       } else if (type === "no_photo") {
-        list = list.filter((o) => egOrderStage(o) !== "concluida" && !o.photoBase64);
+        list = list.filter((o) => egOrderStage(o) !== "concluida" && !egHasPhoto(o));
       } else if (type === "alimentador") {
         list = list.filter((o) => egOrderStage(o) !== "concluida" && (o.alimentador || "Sem alimentador") === value);
       } else if (type === "stage") {
@@ -4436,7 +4373,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
     const withGps = active.filter(hasValidCoords).length;
     const withoutGps = Math.max(0, active.length - withGps);
-    const withPhoto = active.filter((o) => Boolean(o.photoBase64)).length;
+    const withPhoto = active.filter((o) => egHasPhoto(o)).length;
     const withoutPhoto = Math.max(0, active.length - withPhoto);
 
     if (healthEl) {
@@ -4862,231 +4799,18 @@ Clique fora da imagem ou em Fechar para voltar.
     }
   };
 
+  // Fiscalização unificada (v39): não existe mais modal legado separado.
+  // Todo botão "Fiscalizar" cai na fiscalização da esteira: em Executada,
+  // serviço OK finaliza / pendência reprograma; nas outras etapas, registra
+  // a vistoria (urgência, equipe, checklist, foto no Drive, observação) e
+  // valida a ordem se ela ainda estiver na Origem.
   window.openFiscalizarModal = function (orderId) {
     const order = state.orders.find((o) => o.id === orderId);
     if (!order) { showToast("Não foi possível localizar a ordem para fiscalizar. Feche e abra a ficha novamente.", "error"); return; }
-
-    state.fiscalizingOrderId = orderId;
-    state.fiscalizarPhotoBase64 = order.photoBase64 || null;
-
-    const titleEl = document.getElementById("fiscalizarModalTitle");
-    if (titleEl) {
-      titleEl.textContent = `Fiscalizar: ${order.osProject || "Ordem"} (${order.pontoEletrico || "Sem Ponto"})`;
-    }
-
-    const summaryEl = document.getElementById("fiscalizarSummary");
-    if (summaryEl) {
-      summaryEl.innerHTML = `<b>${escapeHtml(order.osProject || "Ordem")} · ${escapeHtml((order.category || "OUTROS").toUpperCase())}</b>`
-        + `<span>Ponto ${escapeHtml(order.pontoEletrico || "—")} · Alimentador ${escapeHtml(order.alimentador || "—")} · ${escapeHtml(order.status || "PENDENTE")}</span>`
-        + (order.description ? `<p>${escapeHtml(order.description)}</p>` : "");
-    }
-
-    const statusSel = document.getElementById("fiscalizarStatusSelect");
-    if (statusSel) statusSel.value = order.status || "PENDENTE";
-
-    const schedDate = document.getElementById("fiscalizarScheduledDate");
-    if (schedDate) schedDate.value = toInputDateValue(order.scheduledDate);
-
-    const chkCroqui = document.getElementById("fiscChkCroqui");
-    const chkApr = document.getElementById("fiscChkApr");
-    const chkSgm = document.getElementById("fiscChkSgm");
-    if (chkCroqui) chkCroqui.checked = Boolean(order.checklist?.croqui);
-    if (chkApr) chkApr.checked = Boolean(order.checklist?.apr);
-    if (chkSgm) chkSgm.checked = Boolean(order.checklist?.sgm);
-
-    const urgSel = document.getElementById("fiscalizarUrgenciaSelect");
-    if (urgSel) urgSel.value = order.urgencia || "Não Avaliada";
-    egEnsureSelectValue("fiscalizarEquipeSelect", order.equipeSugerida || "Não definida");
-
-    const obsInput = document.getElementById("fiscalizarObsInput");
-    if (obsInput) obsInput.value = order.fiscalizarObs || "";
-
-    const photoInput = document.getElementById("fiscalizarPhotoInput");
-    if (photoInput) photoInput.value = "";
-
-    const statusDiv = document.getElementById("photoCompressStatus");
-    if (statusDiv) statusDiv.classList.add("hidden");
-
-    const preview = document.getElementById("fiscalizarPhotoPreview");
-    if (preview) {
-      if (state.fiscalizarPhotoBase64) {
-        preview.src = state.fiscalizarPhotoBase64;
-        preview.classList.remove("hidden");
-      } else {
-        preview.src = "";
-        preview.classList.add("hidden");
-      }
-    }
-
-    window.toggleFiscalizarScheduledFields();
-    document.getElementById("fiscalizarModal")?.classList.remove("hidden");
+    if (egOrderStage(order) === "concluida") { showToast("Ordem já concluída. Reabra pela esteira se precisar fiscalizar de novo.", "warn"); return; }
+    window.egOpenStageModal(orderId, egOrderStage(order) === "executada" ? "advance" : "fiscalizar");
   };
-
-  window.closeFiscalizarModal = function () {
-    state.fiscalizingOrderId = null;
-    state.fiscalizarPhotoBase64 = null;
-    document.getElementById("fiscalizarModal")?.classList.add("hidden");
-  };
-
-  window.toggleFiscalizarScheduledFields = function () {
-    const val = document.getElementById("fiscalizarStatusSelect")?.value;
-    const sec = document.getElementById("fiscalizarScheduledSection");
-    if (sec) sec.classList.toggle("hidden", val !== "PROGRAMADO");
-  };
-
-  function estimateBase64Bytes(dataUrl) {
-    const base64 = dataUrl.split(",")[1] || "";
-    return Math.floor((base64.length * 3) / 4);
-  }
-
-  window.processFiscalizarPhoto = function (event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const statusDiv = document.getElementById("photoCompressStatus");
-    const preview = document.getElementById("fiscalizarPhotoPreview");
-    if (statusDiv) {
-      statusDiv.textContent = "⌛ Processando e otimizando imagem...";
-      statusDiv.classList.remove("hidden");
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        let width = img.width;
-        let height = img.height;
-        const maxDim = 900;
-
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-
-        let quality = 0.72;
-        let resultDataUrl = "";
-        const maxBytes = 50 * 1024;
-
-        for (let attempt = 0; attempt < 8; attempt++) {
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.clearRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-          resultDataUrl = canvas.toDataURL("image/jpeg", quality);
-
-          if (estimateBase64Bytes(resultDataUrl) <= maxBytes) break;
-
-          if (quality > 0.25) {
-            quality -= 0.1;
-          } else {
-            width = Math.round(width * 0.78);
-            height = Math.round(height * 0.78);
-            if (width < 200 || height < 200) break;
-          }
-        }
-
-        const finalKb = (estimateBase64Bytes(resultDataUrl) / 1024).toFixed(1);
-        state.fiscalizarPhotoBase64 = resultDataUrl;
-
-        if (preview) {
-          preview.src = resultDataUrl;
-          preview.classList.remove("hidden");
-        }
-        if (statusDiv) {
-          statusDiv.textContent = `✅ Imagem otimizada (${finalKb} KB)`;
-        }
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  window.saveFiscalizar = async function () {
-    if (!state.fiscalizingOrderId) return;
-    const targetOrderId = state.fiscalizingOrderId;
-    const order = state.orders.find((o) => o.id === targetOrderId);
-    const docRef = getDocRefForOrder(targetOrderId);
-    if (!order || !docRef) { showToast("Não foi possível localizar a ordem para fiscalizar. Feche e abra a ficha novamente.", "error"); return; }
-
-    const newStatus = document.getElementById("fiscalizarStatusSelect")?.value || "PENDENTE";
-    const scheduledDate =
-      newStatus === "PROGRAMADO" ? document.getElementById("fiscalizarScheduledDate")?.value || "" : "";
-
-    if (newStatus === "PROGRAMADO" && !scheduledDate) {
-      showToast("Informe a data da programação.", "warn");
-      return;
-    }
-
-    const urgencia = document.getElementById("fiscalizarUrgenciaSelect")?.value || "Não Avaliada";
-    const equipeSugerida = document.getElementById("fiscalizarEquipeSelect")?.value || order.equipeSugerida || "Não definida";
-    const fiscalizarObs = document.getElementById("fiscalizarObsInput")?.value.trim() || "";
-    const completionDate =
-      newStatus === "CONCLUÍDO"
-        ? order.completionDate || new Date().toISOString().split("T")[0]
-        : null;
-
-    const checklist =
-      newStatus === "PROGRAMADO"
-        ? {
-            croqui: Boolean(document.getElementById("fiscChkCroqui")?.checked),
-            apr: Boolean(document.getElementById("fiscChkApr")?.checked),
-            sgm: Boolean(document.getElementById("fiscChkSgm")?.checked)
-          }
-        : null;
-
-    const nextHistory = Array.isArray(order.history) ? [...order.history] : [];
-    nextHistory.push({
-      date: nowFormattedBR(),
-      message: `Fiscalização registrada — Status: ${newStatus}, Urgência: ${urgencia}, Equipe: ${equipeSugerida}${fiscalizarObs ? ` • Obs: ${fiscalizarObs}` : ""}`,
-      author: state.user?.email || state.user?.uid || ""
-    });
-
-    const btn = document.getElementById("saveFiscalizarBtn");
-    if (btn) btn.disabled = true;
-
-    try {
-      const payload = {
-        ...egFiscalizarStagePayload(order, newStatus),
-        status: newStatus,
-        scheduledDate,
-        completionDate,
-        checklist,
-        urgencia,
-        equipeSugerida,
-        fiscalizarObs,
-        history: nextHistory,
-        fiscalizadaAt: firebase.firestore.FieldValue.serverTimestamp(),
-        fiscalizadaBy: state.user?.email || state.user?.uid || "",
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
-      if (state.fiscalizarPhotoBase64) {
-        payload.photoBase64 = state.fiscalizarPhotoBase64;
-      }
-
-      await docRef.update(payload);
-
-      if (newStatus === "CONCLUÍDO") {
-        state.selectedIds.delete(targetOrderId);
-        updateSelectedCountBadge();
-      }
-
-      showToast("Vistoria guardada com sucesso!", "success");
-      window.closeFiscalizarModal();
-      window.openOrderDetailModal(targetOrderId);
-    } catch (err) {
-      showToast("Erro ao salvar vistoria: " + err.message, "error");
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  };
+  window.closeFiscalizarModal = function () { window.egCloseStageModal(); };
 
   window.processExcelImport = function (event) {
     const file = event.target.files?.[0];
@@ -5247,7 +4971,9 @@ Clique fora da imagem ou em Fechar para voltar.
     { id: "foto-depois", label: "Foto depois", accept: "image/*" }
   ];
   const EG_ATTACH_MAX_BYTES = 15 * 1024 * 1024;
-  const egStageCtx = { orderId: null, mode: "advance", dest: null, reason: null, inspect: null };
+  const egStageCtx = { orderId: null, mode: "advance", dest: null, reason: null, inspect: null, urgencia: null, photoFile: null };
+  const EG_URGENCIAS = ["Não Avaliada", "Baixa", "Média", "Alta", "Emergência"];
+  function egHasPhoto(o) { return Boolean(o && (o.photoBase64 || (Array.isArray(o.attachments) && o.attachments.some((a) => String(a.kind || "").startsWith("foto"))))); }
 
   function egStageMeta(id) { return EG_STAGES.find((s) => s.id === id) || EG_STAGES[0]; }
   function egStageIndex(id) { const i = EG_STAGES.findIndex((s) => s.id === id); return i < 0 ? 0 : i; }
@@ -5328,6 +5054,7 @@ Clique fora da imagem ou em Fechar para voltar.
       payload.fiscalizadaAt = firebase.firestore.FieldValue.serverTimestamp();
       payload.fiscalizadaBy = state.user?.email || state.user?.uid || "";
     }
+    if (opts.extra) Object.assign(payload, opts.extra);
     await getDocRefForOrder(order.id).update(payload);
     // Atualiza a cópia local: permite encadear duas transições seguidas
     // (ex.: Executada → Fiscalizada → Concluída) sem perder histórico.
@@ -5339,6 +5066,7 @@ Clique fora da imagem ou em Fechar para voltar.
     if (payload.completionDate !== undefined) order.completionDate = payload.completionDate;
     if (payload.scheduledDate) order.scheduledDate = payload.scheduledDate;
     if (payload.projectProtocol !== undefined) order.projectProtocol = payload.projectProtocol;
+    if (opts.extra) Object.assign(order, opts.extra);
     return entry;
   }
 
@@ -5347,20 +5075,24 @@ Clique fora da imagem ou em Fechar para voltar.
     const order = state.orders.find((o) => o.id === orderId);
     if (!order) return;
     egStageCtx.orderId = orderId;
-    egStageCtx.mode = mode === "back" ? "back" : "advance";
+    egStageCtx.mode = mode === "back" ? "back" : mode === "fiscalizar" ? "fiscalizar" : "advance";
     egStageCtx.reason = null;
     egStageCtx.inspect = null;
+    egStageCtx.photoFile = null;
+    egStageCtx.urgencia = order.urgencia || "Não Avaliada";
     const cur = egOrderStage(order);
     const idx = egStageIndex(cur);
     // Fiscalização (v38): a partir de Executada são duas rotas — serviço OK
     // finaliza; com pendências, reprograma. O Voltar etapa genérico continua.
     const isInspect = egStageCtx.mode === "advance" && cur === "executada";
+    const isFiscalizar = egStageCtx.mode === "fiscalizar";
     const title = document.getElementById("egStageModalTitle");
     const sub = document.getElementById("egStageModalSub");
-    if (title) title.textContent = isInspect ? "🔍 Fiscalizar a execução" : egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
+    if (title) title.textContent = isInspect ? "🔍 Fiscalizar a execução" : isFiscalizar ? "🔍 Fiscalizar em campo" : egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
     if (sub) sub.textContent = `${order.osProject || order.id} · etapa atual: ${egStageMeta(cur).label}`;
     const destLabel = document.getElementById("egStageDestLabel");
     if (destLabel) destLabel.textContent = isInspect ? "Como foi a fiscalização?" : "Vai para onde?";
+    document.getElementById("egStageDestWrap")?.classList.toggle("hidden", isFiscalizar);
     const destBox = document.getElementById("egStageDestChoices");
     let dests = [];
     if (isInspect) {
@@ -5368,6 +5100,9 @@ Clique fora da imagem ou em Fechar para voltar.
       if (destBox) destBox.innerHTML =
         `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="ok" aria-pressed="false" onclick="window.egPickInspect('ok')">✅ Fiscalizada — serviço OK, finalizar<span>registra a fiscalização e conclui a ordem</span></button>`
         + `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="pendencia" aria-pressed="false" onclick="window.egPickInspect('pendencia')">⚠️ Fiscalizada — com pendências, reprogramar<span>volta para a programação sem perder o histórico</span></button>`;
+    } else if (isFiscalizar) {
+      egStageCtx.dest = cur === "origem" ? "validada" : cur;
+      if (destBox) destBox.innerHTML = "";
     } else if (egStageCtx.mode === "advance") {
       dests = idx < EG_STAGES.length - 1 ? [EG_STAGES[idx + 1]] : [];
     } else {
@@ -5383,7 +5118,7 @@ Clique fora da imagem ou em Fechar para voltar.
       dests = backTargets.filter((t) => egStageIndex(t.id) < idx)
         .map((t) => ({ id: t.id, label: t.label, color: egStageMeta(t.id).color }));
     }
-    if (!isInspect) {
+    if (!isInspect && !isFiscalizar) {
       egStageCtx.dest = dests.length ? dests[0].id : null;
       if (destBox) {
         destBox.innerHTML = dests.length ? dests.map((d) =>
@@ -5399,9 +5134,28 @@ Clique fora da imagem ou em Fechar para voltar.
         `<button type="button" class="eg-choice eg-stage-choice" data-reason="${escapeHtml(r)}" aria-pressed="false" onclick="window.egPickStageReason(${jsString(r)})">${escapeHtml(r)}</button>`).join("");
     }
     document.getElementById("egStageInspectDestWrap")?.classList.add("hidden");
-    document.getElementById("egStageInspectPhotoWrap")?.classList.add("hidden");
+    // Fiscalização unificada: urgência, equipe, checklist e foto na mesma
+    // tela, tanto em Executada quanto na vistoria das outras etapas.
+    const showInspectFields = isInspect || isFiscalizar;
+    document.getElementById("egStageInspectFields")?.classList.toggle("hidden", !showInspectFields);
+    document.getElementById("egStageInspectPhotoWrap")?.classList.toggle("hidden", !showInspectFields);
+    if (showInspectFields) {
+      const urgBox = document.getElementById("egStageUrgenciaChoices");
+      if (urgBox) urgBox.innerHTML = EG_URGENCIAS.map((u) =>
+        `<button type="button" class="eg-choice" data-value="${escapeHtml(u)}" aria-pressed="${String(egStageCtx.urgencia === u)}" onclick="window.egPickUrgencia(${jsString(u)})">${escapeHtml(u)}</button>`).join("");
+      egEnsureSelectValue("egStageEquipe", order.equipeSugerida || "Não definida");
+      const atts = Array.isArray(order.attachments) ? order.attachments : [];
+      const chk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+      chk("egStageChkCroqui", order.checklist?.croqui || atts.some((a) => a.kind === "croqui"));
+      chk("egStageChkApr", order.checklist?.apr || atts.some((a) => a.kind === "preapr"));
+      chk("egStageChkSgm", order.checklist?.sgm);
+      const photoLabel = document.getElementById("egStagePhotoLabel");
+      if (photoLabel) photoLabel.textContent = cur === "executada" ? "Foto depois (opcional)" : "Foto da vistoria (opcional)";
+      const photoStatus = document.getElementById("egStagePhotoStatus");
+      if (photoStatus) photoStatus.textContent = "Vai para a subpasta da ordem no Drive ao confirmar, comprimida e com fila offline. Também dá para anexar depois, no dossiê.";
+    }
     const confirmBtn = document.getElementById("egStageConfirmBtn");
-    if (confirmBtn) confirmBtn.textContent = "Confirmar";
+    if (confirmBtn) confirmBtn.textContent = isFiscalizar ? (cur === "origem" ? "✅ Registrar vistoria e validar" : "✅ Registrar vistoria") : "Confirmar";
     const partial = document.getElementById("egStagePartialWrap");
     if (partial) partial.classList.add("hidden");
     const doneEl = document.getElementById("egStageDone"); if (doneEl) doneEl.value = "";
@@ -5412,11 +5166,11 @@ Clique fora da imagem ou em Fechar para voltar.
   };
   function egSyncStageModalFields(order) {
     const schedWrap = document.getElementById("egStageSchedWrap");
-    if (schedWrap) schedWrap.classList.toggle("hidden", egStageCtx.dest !== "programada");
+    if (schedWrap) schedWrap.classList.toggle("hidden", egStageCtx.dest !== "programada" || egStageCtx.mode === "fiscalizar");
     const sched = document.getElementById("egStageSchedDate");
     if (sched && order) sched.value = toInputDateValue(order.scheduledDate);
     const protoWrap = document.getElementById("egStageProtoWrap");
-    if (protoWrap) protoWrap.classList.toggle("hidden", egStageCtx.dest !== "enviada" || Boolean(egStageCtx.inspect));
+    if (protoWrap) protoWrap.classList.toggle("hidden", egStageCtx.dest !== "enviada" || Boolean(egStageCtx.inspect) || egStageCtx.mode === "fiscalizar");
     const proto = document.getElementById("egStageProtocol");
     if (proto && order) proto.value = order.projectProtocol || "";
   }
@@ -5435,6 +5189,7 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("egStageInspectDestWrap")?.classList.toggle("hidden", !pendencia);
     document.getElementById("egStageReasonWrap")?.classList.toggle("hidden", !pendencia);
     document.getElementById("egStagePartialWrap")?.classList.toggle("hidden", !pendencia);
+    document.getElementById("egStageInspectFields")?.classList.remove("hidden");
     document.getElementById("egStageInspectPhotoWrap")?.classList.remove("hidden");
     const missLabel = document.querySelector('label[for="egStageMissing"]');
     if (missLabel) missLabel.textContent = pendencia ? "Pendência / o que faltou *" : "O que faltou *";
@@ -5454,8 +5209,48 @@ Clique fora da imagem ou em Fechar para voltar.
     if (confirmBtn) confirmBtn.textContent = pendencia ? "↩ Reprogramar ordem" : "✅ Finalizar ordem";
     egSyncStageModalFields(state.orders.find((o) => o.id === egStageCtx.orderId));
   };
+  window.egPickUrgencia = function (urgencia) {
+    egStageCtx.urgencia = urgencia;
+    document.querySelectorAll("#egStageUrgenciaChoices button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.value === urgencia)));
+  };
+  function egCollectInspectExtra(order) {
+    const atts = Array.isArray(order.attachments) ? order.attachments : [];
+    return {
+      urgencia: egStageCtx.urgencia || order.urgencia || "Não Avaliada",
+      equipeSugerida: document.getElementById("egStageEquipe")?.value || order.equipeSugerida || "Não definida",
+      checklist: {
+        croqui: Boolean(document.getElementById("egStageChkCroqui")?.checked) || atts.some((a) => a.kind === "croqui"),
+        apr: Boolean(document.getElementById("egStageChkApr")?.checked) || atts.some((a) => a.kind === "preapr"),
+        sgm: Boolean(document.getElementById("egStageChkSgm")?.checked)
+      }
+    };
+  }
+  window.egSetUrgencia = async function (orderId, urgencia) {
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order || !EG_URGENCIAS.includes(urgencia)) return;
+    const previous = order.urgencia || "Não Avaliada";
+    if (previous === urgencia) return;
+    try {
+      await getDocRefForOrder(orderId).update({
+        urgencia, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      order.urgencia = urgencia;
+      showToast(`Urgência da ordem: ${urgencia}.`, "success");
+      if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+      refreshAllViews();
+    } catch (err) {
+      showToast("Erro ao salvar a urgência: " + err.message, "error");
+      if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+    }
+  };
   window.egAttachInspectPhoto = function (input) {
-    if (egStageCtx.orderId) window.egAttachFile(egStageCtx.orderId, "foto-depois", input);
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    egStageCtx.photoFile = file;
+    const status = document.getElementById("egStagePhotoStatus");
+    if (status) status.textContent = `📷 ${file.name} — sobe para a subpasta da ordem no Drive ao confirmar (comprimida, fila offline se faltar sinal).`;
+    input.value = "";
   };
   window.egPickStageReason = function (reason) {
     egStageCtx.reason = reason;
@@ -5567,26 +5362,48 @@ Clique fora da imagem ou em Fechar para voltar.
       showToast("Na execução parcial, diga o que faltou fazer.", "warn"); return;
     }
     const note = document.getElementById("egStageNote")?.value.trim() || "";
-    const scheduledDate = egStageCtx.dest === "programada"
+    const scheduledDate = egStageCtx.dest === "programada" && egStageCtx.mode !== "fiscalizar"
       ? document.getElementById("egStageSchedDate")?.value || "" : "";
-    if (egStageCtx.dest === "programada" && !scheduledDate) {
+    if (egStageCtx.dest === "programada" && egStageCtx.mode !== "fiscalizar" && !scheduledDate) {
       showToast("Informe a data da programação.", "warn"); return;
     }
     const fromStage = egOrderStage(order);
+    const inspectExtra = (egStageCtx.inspect || egStageCtx.mode === "fiscalizar")
+      ? { ...egCollectInspectExtra(order), ...(note ? { fiscalizarObs: note } : {}) } : null;
     const btn = document.getElementById("egStageConfirmBtn");
     if (btn) btn.disabled = true;
     try {
       const destStage = egStageCtx.dest;
-      if (egStageCtx.inspect === "ok") {
+      if (egStageCtx.mode === "fiscalizar") {
+        if (fromStage === "origem") {
+          await egApplyStage(order, "validada", {
+            reason: note ? `Vistoria em campo — ${note}` : "Vistoria em campo", extra: inspectExtra
+          });
+        } else {
+          const history = [...(Array.isArray(order.history) ? order.history : []), {
+            date: nowFormattedBR(),
+            message: `Fiscalização registrada — Urgência: ${inspectExtra.urgencia}, Equipe: ${inspectExtra.equipeSugerida}${note ? ` • Obs: ${note}` : ""}`,
+            author: state.user?.email || state.user?.uid || ""
+          }];
+          await getDocRefForOrder(order.id).update({
+            ...inspectExtra, history,
+            fiscalizadaAt: firebase.firestore.FieldValue.serverTimestamp(),
+            fiscalizadaBy: state.user?.email || state.user?.uid || "",
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          Object.assign(order, inspectExtra);
+          order.history = history;
+        }
+      } else if (egStageCtx.inspect === "ok") {
         // Registra a fiscalização e conclui na sequência, sem pular etapa
         // na linha do tempo: Executada → Fiscalizada → Concluída.
-        await egApplyStage(order, "fiscalizada", { reason: note ? `Serviço OK — ${note}` : "Serviço OK" });
+        await egApplyStage(order, "fiscalizada", { reason: note ? `Serviço OK — ${note}` : "Serviço OK", extra: inspectExtra });
         await egApplyStage(order, "concluida", { reason: "Fiscalizada — serviço OK" });
       } else if (egStageCtx.inspect === "pendencia") {
         // Fiscalizada com pendências e volta para a programação:
         // Executada → Fiscalizada → Enviada/Programada, histórico inteiro.
         await egApplyStage(order, "fiscalizada", {
-          reason: `Com pendências — ${egStageCtx.reason}${note ? ` — ${note}` : ""}`, done, missing
+          reason: `Com pendências — ${egStageCtx.reason}${note ? ` — ${note}` : ""}`, done, missing, extra: inspectExtra
         });
         await egApplyStage(order, destStage, { reason: egStageCtx.reason, done, missing, scheduledDate });
       } else {
@@ -5597,8 +5414,18 @@ Clique fora da imagem ou em Fechar para voltar.
             ? document.getElementById("egStageProtocol")?.value.trim() || "" : undefined
         });
       }
+      // Foto da fiscalização: sempre para a subpasta da ordem no Drive
+      // (comprimida, fila offline), aparecendo no dossiê. A foto antiga
+      // base64 continua exibida na ficha, sem apagar nada.
+      if (egStageCtx.photoFile) {
+        const kind = fromStage === "executada" ? "foto-depois" : "foto-antes";
+        await window.egAttachFileCore(order.id, kind, egStageCtx.photoFile);
+        egStageCtx.photoFile = null;
+      }
       window.egCloseStageModal();
-      if (egStageCtx.inspect === "pendencia") {
+      if (egStageCtx.mode === "fiscalizar") {
+        showToast(fromStage === "origem" ? "Vistoria registrada e ordem validada." : "Vistoria registrada.", "success");
+      } else if (egStageCtx.inspect === "pendencia") {
         window.egShowReprogrammedNotice(destStage, egProgrammingReturns(order) + 1);
       } else if (destStage === "concluida") {
         window.egShowConcludedNotice(order.id, egStageCtx.inspect === "ok" ? "fiscalizada" : fromStage);
@@ -6063,8 +5890,13 @@ Clique fora da imagem ou em Fechar para voltar.
     return egSaveAttachmentMeta(order, meta);
   }
   window.egAttachFile = async function (orderId, kind, input) {
+    const file = input && input.files && input.files[0];
+    try { await window.egAttachFileCore(orderId, kind, file); }
+    finally { if (input) input.value = ""; }
+  };
+  window.egAttachFileCore = async function (orderId, kind, rawFile) {
     const order = state.orders.find((o) => o.id === orderId);
-    let file = input && input.files && input.files[0];
+    let file = rawFile;
     if (!order || !file) return;
     try {
       file = await egCompressImage(file);
@@ -6094,7 +5926,7 @@ Clique fora da imagem ou em Fechar para voltar.
       } catch (e) {
         showToast(err.message || String(err), "error");
       }
-    } finally { if (input) input.value = ""; }
+    }
   };
   window.egAddFromDrive = async function (orderId, kind) {
     const order = state.orders.find((o) => o.id === orderId);
@@ -6463,19 +6295,6 @@ Clique fora da imagem ou em Fechar para voltar.
         </div>`).join("");
     }
   }
-  function egFiscalizarStagePayload(order, newStatus) {
-    const cur = egOrderStage(order);
-    let dest = null;
-    if (newStatus === "CONCLUÍDO" && cur !== "concluida") dest = "concluida";
-    else if (newStatus === "PROGRAMADO" && egStageIndex(cur) < egStageIndex("programada")) dest = "programada";
-    if (!dest) return {};
-    const entry = egStageEntry(cur, dest, "Fiscalização", "", "");
-    return {
-      stage: dest, stageSince: entry.date,
-      stageHistory: [...(Array.isArray(order.stageHistory) ? order.stageHistory : []), entry]
-    };
-  }
-
   // ===== Repaginada: início, filtros rápidos, voltar, offline =====
   function isTrashed(order) { return Boolean(order && order.deletedAt); }
   function urgencyStripeColor(u) {
@@ -6531,17 +6350,17 @@ Clique fora da imagem ou em Fechar para voltar.
       egStageBadgeHtml(o),
       `<span class="eg2-badge eg2-b-${egUrgencyKey(o.urgencia)}">${escapeHtml((o.urgencia||"Não Avaliada").toUpperCase())}</span>`,
       o.equipeSugerida && o.equipeSugerida!=="Não definida"?`<span class="eg2-badge eg2-b-team">${escapeHtml(o.equipeSugerida)}</span>`:"",
-      o.photoBase64?"":`<span class="eg2-badge eg2-b-nophoto">Sem foto</span>`,
+      egHasPhoto(o)?"":`<span class="eg2-badge eg2-b-nophoto">Sem foto</span>`,
       egIsToday(o)?`<span class="eg2-badge eg2-b-today">Hoje</span>`:"",
       hasValidCoords(o)?"":`<span class="eg2-badge eg2-b-nogps">Sem GPS</span>`
     ].join("");
     const mainBtn = opts.mapCard
-      ? `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Fiscalizar</button>
+      ? `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Fiscalizar em campo</button>
          <button type="button" aria-label="Abrir ficha da ordem" title="Ficha" onclick='window.openOrderDetailModal(${jsString(o.id)})' class="eg2-btn-icon" style="font-size:.95rem;font-weight:900;width:auto;padding:0 .4rem">Ficha</button>
          <button type="button" aria-label="Traçar rota" title="Rota" onclick='window.routeToOrder(${jsString(o.id)})' class="eg2-btn-icon">${egIcon("route")}</button>`
       : `${isConcluded
           ? `<button type="button" onclick='window.reopenOrder(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Reabrir</button>`
-          : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Fiscalizar</button>`}
+          : `<button type="button" onclick='window.openFiscalizarModal(${jsString(o.id)})' class="eg2-btn-fisc">${egIcon("clipboard")}Fiscalizar em campo</button>`}
          <button type="button" aria-label="Traçar rota" title="Rota" onclick='window.routeToOrder(${jsString(o.id)})' class="eg2-btn-icon">${egIcon("route")}</button>
          <button type="button" aria-label="Ver no mapa" title="Mapa" onclick='window.focusOrderOnMap(${jsString(o.id)})' class="eg2-btn-icon">${egIcon("pin")}</button>
          ${opts.trash?`<button type="button" aria-label="Mover para a lixeira" title="Mover para a lixeira" onclick='window.requestPermanentDelete(${jsString(o.id)})' class="eg2-btn-trash">${egIcon("trash")}</button>`:""}`;
@@ -6654,11 +6473,6 @@ Clique fora da imagem ou em Fechar para voltar.
       syncCreateCategoryGrid();
     }));
   }
-  function syncFiscalizarChoices() {
-    buildChoiceCards("fiscalizarStatusSelect", "fiscalizarStatusChoices");
-    buildChoiceCards("fiscalizarUrgenciaSelect", "fiscalizarUrgenciaChoices");
-  }
-
   // Voltar do Android: fecha card/modal do topo; sem card, volta ao Início
   const egOriginalSwitchTab = window.switchTab;
   const egModalStack = [];
@@ -6669,7 +6483,6 @@ Clique fora da imagem ou em Fechar para voltar.
     ["editOrderModal", "openEditOrderModal", "closeEditOrderModal"],
     ["archivedModal", "openArchivedModal", "closeArchivedModal"],
     ["unmappedModal", "openUnmappedModal", "closeUnmappedModal"],
-    ["fiscalizarModal", "openFiscalizarModal", "closeFiscalizarModal"],
     ["confirmDeleteModal", "requestPermanentDelete", "closeConfirmDeleteModal"],
     ["photoLightboxModal", "openPhotoLightbox", "closePhotoLightbox"],
     ["egStageModal", "egOpenStageModal", "egCloseStageModal"],
@@ -6716,7 +6529,6 @@ Clique fora da imagem ou em Fechar para voltar.
     window[openName] = function (...args) {
       const result = originalOpen.apply(this, args);
       if (!document.getElementById(id)?.classList.contains("hidden")) egModalOpened(id);
-      if (id === "fiscalizarModal") syncFiscalizarChoices();
       return result;
     };
     window[closeName] = function (...args) {
@@ -8189,7 +8001,6 @@ Clique fora da imagem ou em Fechar para voltar.
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    syncFiscalizarChoices();
     syncCreateCategoryGrid();
     const savedTheme = localStorage.getItem("eletrogestao_theme");
     const prefersDark = savedTheme ? savedTheme === "dark" : false;
