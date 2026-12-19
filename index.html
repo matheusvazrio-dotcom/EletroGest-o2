@@ -1089,6 +1089,15 @@ main{justify-content:flex-start!important}
 .eg-reinc-chip{min-height:48px;padding:.6rem 1rem;border-radius:999px;border:2px solid #e2e8f0;font-weight:900;background:#fff}
 .dark .eg-reinc-chip{background:#0f172a;border-color:#334155}
 .eg-reinc-chip.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+/* ===== eg-resposta-chefe-v45 ===== */
+.eg-resp-badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;font-weight:900;border:1px solid}
+.eg-resp-pend{color:#b45309;background:#fffbeb;border-color:#f59e0b}
+.eg-resp-part{color:#1d4ed8;background:#eff6ff;border-color:#60a5fa}
+.eg-resp-done{color:#047857;background:#ecfdf5;border-color:#34d399}
+.dark .eg-resp-pend{background:#451a03}.dark .eg-resp-part{background:#172554}.dark .eg-resp-done{background:#022c22}
+.eg-resp-input{width:100%;min-height:50px;border:2px solid #e2e8f0;border-radius:1rem;padding:.7rem .9rem;font-size:16px;background:#fff;color:inherit}
+.dark .eg-resp-input{background:#020617;border-color:#334155}
+.eg-resp-label{display:block;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#64748b;margin:.8rem 0 .3rem}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -8099,7 +8108,7 @@ Clique fora da imagem ou em Fechar para voltar.
 
 
   // ===== eg-reincidencia-v44: aba alimentada pelo relatório de desarmes =====
-  const egReinc = { items: [], unsub: null, uid: null, period: 30, feeder: "", tipo: "", detailKey: "", preview: null };
+  const egReinc = { items: [], respostas: {}, unsub: null, unsubResp: null, uid: null, period: 30, feeder: "", tipo: "", detailKey: "", preview: null, respPhoto: {} };
   function egReincUid() { return (state.user && state.user.uid) || (auth && auth.currentUser && auth.currentUser.uid) || null; }
   function egReincCol() {
     const uid = egReincUid(); if (!db || !uid) return null;
@@ -8112,15 +8121,26 @@ Clique fora da imagem ou em Fechar para voltar.
   }
   function egReincDocId(it) { return egReincKeyOf(it).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 400); }
   function egReincDate(it) { return parseDateValue(it.dataHora || it.data); }
+  function egReincRespCol() {
+    const uid = egReincUid(); if (!db || !uid) return null;
+    return db.collection("artifacts").doc(ARTIFACT_APP_ID).collection("users").doc(uid).collection("respostas_reincidencia");
+  }
   function egSubscribeReincidencia() {
     const uid = egReincUid(); if (uid === egReinc.uid) return;
     if (egReinc.unsub) { egReinc.unsub(); egReinc.unsub = null; }
-    egReinc.uid = uid || null; egReinc.items = [];
+    if (egReinc.unsubResp) { egReinc.unsubResp(); egReinc.unsubResp = null; }
+    egReinc.uid = uid || null; egReinc.items = []; egReinc.respostas = {};
     const col = egReincCol(); if (!col) { window.egRenderReincidencia && window.egRenderReincidencia(); return; }
     egReinc.unsub = col.onSnapshot((snap) => {
       egReinc.items = snap.docs.map((d) => Object.assign({ id: d.id }, d.data() || {}));
       if (state.activeTab === "reincidencia") window.egRenderReincidencia();
     }, (err) => console.warn("Reincidência:", err && err.message));
+    const rcol = egReincRespCol();
+    if (rcol) egReinc.unsubResp = rcol.onSnapshot((snap) => {
+      egReinc.respostas = {};
+      snap.docs.forEach((d) => { const v = d.data() || {}; if (v.chavePonto) egReinc.respostas[v.chavePonto] = Object.assign({ id: d.id }, v); });
+      if (state.activeTab === "reincidencia") window.egRenderReincidencia();
+    }, (err) => console.warn("Respostas reincidência:", err && err.message));
   }
   if (auth) auth.onAuthStateChanged(() => setTimeout(egSubscribeReincidencia, 0));
   setInterval(egSubscribeReincidencia, 3000);
@@ -8182,6 +8202,182 @@ Clique fora da imagem ou em Fechar para voltar.
       if (cat && /CTL|RELIGADOR|REGULADOR/i.test(tipo || "")) { cat.value = "EQUIPAMENTOS"; cat.dispatchEvent(new Event("change", { bubbles: true })); }
     }, 60);
   };
+
+  // ===== eg-resposta-chefe-v45: fiscalizar o ponto e responder ao chefe =====
+  function egReincRespOf(g) { return egReinc.respostas[g.key] || {}; }
+  function egReincRespState(g) {
+    const r = egReincRespOf(g);
+    const filled = [r.motivoEncontrado, r.acao, r.prazoStatus].filter((v) => String(v || "").trim()).length;
+    return filled === 3 ? "respondido" : filled > 0 ? "parcial" : "aguardando";
+  }
+  function egReincRespBadge(g) {
+    const st = egReincRespState(g);
+    if (st === "respondido") return `<span class="eg-resp-badge eg-resp-done">✅ respondido</span>`;
+    if (st === "parcial") return `<span class="eg-resp-badge eg-resp-part">✏️ em preenchimento</span>`;
+    return `<span class="eg-resp-badge eg-resp-pend">⏳ aguardando fiscalização</span>`;
+  }
+  function egReincRespText(g, r) {
+    r = r || egReincRespOf(g);
+    const motivo = String(r.motivoEncontrado || "").trim();
+    const acao = String(r.acao || "").trim();
+    const prazo = String(r.prazoStatus || "").trim();
+    return `${g.ponto} (${g.alimentador}) — ${g.count} desarme(s) no período. Motivo: ${motivo || "a preencher"}. Ação: ${acao || "a preencher"}. Prazo/status: ${prazo || "a preencher"}.`;
+  }
+  function egReincAllGroups() { return egReincGroups(egReinc.items); }
+  function egReincGroupByKey(key) { return egReincAllGroups().find((g) => g.key === key) || null; }
+  function egReincSafeId(key) { return String(key).replace(/[^A-Za-z0-9_-]/g, "_"); }
+  function egReincFormEl(key, field) { return document.getElementById("egResp-" + field + "-" + egReincSafeId(key)); }
+  function egReincReadForm(key) {
+    const get = (f) => { const el = egReincFormEl(key, f); return el ? el.value.trim() : ""; };
+    return { motivoEncontrado: get("motivo"), acao: get("acao"), prazoStatus: get("prazo"), orderId: get("ordem"), respostaTexto: get("texto") };
+  }
+  window.egReincGenResp = function (key) {
+    const g = egReincGroupByKey(key); if (!g) return;
+    const form = egReincReadForm(key);
+    const ta = egReincFormEl(key, "texto");
+    if (ta) { ta.value = egReincRespText(g, form); ta.dataset.edited = ""; }
+  };
+  window.egReincRespPhoto = function (key, input) {
+    const file = input && input.files && input.files[0];
+    if (file) {
+      egReinc.respPhoto[key] = file;
+      const st = egReincFormEl(key, "fotostatus");
+      if (st) st.textContent = "📷 " + file.name + " — sobe para o Drive ao salvar.";
+    }
+    if (input) input.value = "";
+  };
+  async function egReincUploadRespPhoto(g, orderId, file) {
+    if (orderId) { await window.egAttachFileCore(orderId, "foto-depois", file); return { fotoNome: file.name, fotoOrdemId: orderId }; }
+    const root = await egDriveEnsureRoot(true);
+    const name = ("REINCIDENCIA " + g.ponto).replace(/[\\/:*?"<>|]/g, "-");
+    let folder = await egDriveFindFolder(root.id, name, true).catch(() => null);
+    if (!folder) folder = await egDriveCreateFolder(root.id, name, true);
+    const up = await egDriveUploadFile(folder.id, await egCompressImage(file), true);
+    return { fotoNome: up.name || file.name, fotoDriveFileId: up.id, fotoDriveFolderId: folder.id, fotoLink: up.webViewLink || "" };
+  }
+  window.egReincSaveResp = async function (key) {
+    const g = egReincGroupByKey(key); const col = egReincRespCol();
+    if (!g) return;
+    if (!col) { showToast("Faça login para salvar a fiscalização.", "error"); return; }
+    const form = egReincReadForm(key);
+    const ta = egReincFormEl(key, "texto");
+    const texto = (ta && ta.dataset.edited && form.respostaTexto) ? form.respostaTexto : egReincRespText(g, form);
+    const prev = egReincRespOf(g);
+    const done = Boolean(form.motivoEncontrado && form.acao && form.prazoStatus);
+    const payload = {
+      chavePonto: g.key, ponto: g.ponto, alimentador: g.alimentador, dispositivo: g.tipo || "",
+      motivoEncontrado: form.motivoEncontrado, acao: form.acao, prazoStatus: form.prazoStatus,
+      respostaTexto: texto, estado: done ? "respondido" : "aguardando-fiscalizacao",
+      orderId: form.orderId || prev.orderId || "",
+      fiscalizadoEm: prev.fiscalizadoEm || new Date().toISOString(),
+      atualizadoEm: new Date().toISOString(),
+      atualizadoPor: state.user?.email || state.user?.uid || ""
+    };
+    try {
+      await col.doc(egReincSafeId(key)).set(payload, { merge: true });
+      egReinc.respostas[key] = Object.assign({}, prev, payload);
+      // Conversa com a ordem do ponto na esteira, sem mudar a etapa dela.
+      if (payload.orderId) {
+        const order = state.orders.find((o) => o.id === payload.orderId);
+        if (order) {
+          const history = [...(Array.isArray(order.history) ? order.history : []), {
+            date: nowFormattedBR(),
+            message: `Reincidência fiscalizada — Motivo: ${form.motivoEncontrado || "a preencher"} • Ação: ${form.acao || "a preencher"} • Prazo/status: ${form.prazoStatus || "a preencher"}`,
+            author: state.user?.email || state.user?.uid || ""
+          }];
+          const upd = { reincidenciaMotivo: form.motivoEncontrado, reincidenciaAcao: form.acao, reincidenciaPrazo: form.prazoStatus, history, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+          if (!order.fiscalizarObs && form.motivoEncontrado) upd.fiscalizarObs = form.motivoEncontrado;
+          try { await getDocRefForOrder(order.id).update(upd); Object.assign(order, upd); } catch (e) { console.warn("Ordem x reincidência:", e && e.message); }
+        }
+      }
+      const photo = egReinc.respPhoto[key];
+      if (photo) {
+        try {
+          const meta = await egReincUploadRespPhoto(g, payload.orderId, photo);
+          await col.doc(egReincSafeId(key)).set(meta, { merge: true });
+          Object.assign(egReinc.respostas[key], meta);
+          delete egReinc.respPhoto[key];
+        } catch (e) { showToast("Fiscalização salva, mas a foto não subiu: " + (e.message || e), "warn"); }
+      }
+      showToast(done ? "✅ Ponto respondido. Resposta pronta para copiar." : "Salvo. Ainda falta preencher para responder ao chefe.", done ? "success" : "warn");
+      window.egRenderReincidencia();
+    } catch (e) { showToast("Não salvou: " + (e && e.message || e), "error"); }
+  };
+  async function egReincCopy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (err) {}
+      ta.remove(); return ok;
+    }
+  }
+  window.egReincCopyResp = async function (key) {
+    const g = egReincGroupByKey(key); if (!g) return;
+    const ta = egReincFormEl(key, "texto");
+    const text = ta && ta.value.trim() ? ta.value.trim() : egReincRespText(g);
+    showToast(await egReincCopy(text) ? "Resposta copiada. É só colar para o chefe." : "Não consegui copiar; selecione o texto e copie na mão.", "success");
+  };
+  function egReincAnsweredGroups() {
+    return egReincAllGroups().filter((g) => egReincRespState(g) === "respondido");
+  }
+  window.egReincCopyAll = async function () {
+    const done = egReincAnsweredGroups();
+    if (!done.length) { showToast("Nenhum ponto respondido ainda. Fiscalize e preencha motivo, ação e prazo.", "warn"); return; }
+    const text = done.map((g) => { const r = egReincRespOf(g); return String(r.respostaTexto || "").trim() || egReincRespText(g, r); }).join("\n\n");
+    showToast(await egReincCopy(text) ? done.length + " resposta(s) copiada(s) de uma vez." : "Não consegui copiar; exporte em texto.", "success");
+  };
+  window.egReincExport = function (fmt) {
+    const groups = egReincAllGroups();
+    if (!groups.length) { showToast("Nada para exportar ainda.", "warn"); return; }
+    let content, name, type;
+    if (fmt === "csv") {
+      const esc = (v) => '"' + String(v || "").replace(/"/g, '""') + '"';
+      content = "ponto;alimentador;desarmes;estado;motivoEncontrado;acao;prazoStatus;resposta\n" + groups.map((g) => {
+        const r = egReincRespOf(g);
+        return [g.ponto, g.alimentador, g.count, egReincRespState(g), r.motivoEncontrado, r.acao, r.prazoStatus, String(r.respostaTexto || "").trim() || egReincRespText(g, r)].map(esc).join(";");
+      }).join("\n");
+      name = "respostas-reincidencia.csv"; type = "text/csv;charset=utf-8";
+    } else {
+      content = groups.map((g) => {
+        const r = egReincRespOf(g);
+        return `[${egReincRespState(g)}] ` + (String(r.respostaTexto || "").trim() || egReincRespText(g, r));
+      }).join("\n\n");
+      name = "respostas-reincidencia.txt"; type = "text/plain;charset=utf-8";
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + content], { type }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast("Exportado: " + name + ". Mande ao Max se quiser revisão.", "success");
+  };
+  function egReincRespFormHtml(g, ordens) {
+    const r = egReincRespOf(g);
+    const sid = egReincSafeId(g.key);
+    const texto = String(r.respostaTexto || "").trim() || egReincRespText(g, r);
+    const selOrder = r.orderId || (ordens.find((o) => egOrderStage(o) !== "concluida") || ordens[0] || {}).id || "";
+    return `<div class="mt-4 pt-3 border-t-2 border-amber-200 dark:border-amber-900">
+      <h4 class="font-black">📣 Resposta ao chefe ${egReincRespBadge(g)}</h4>
+      <p class="text-sm text-slate-500">Fiscalize o ponto e preencha curto. Campo vazio fica pendente — nada é inventado.</p>
+      <label class="eg-resp-label" for="egResp-motivo-${sid}">Motivo encontrado</label>
+      <input class="eg-resp-input" id="egResp-motivo-${sid}" value="${escapeHtml(r.motivoEncontrado || "")}" placeholder="Ex.: vegetação encostando no tronco">
+      <label class="eg-resp-label" for="egResp-acao-${sid}">Ação tomada ou programada</label>
+      <input class="eg-resp-input" id="egResp-acao-${sid}" value="${escapeHtml(r.acao || "")}" placeholder="Ex.: poda programada / trocado o fusível">
+      <label class="eg-resp-label" for="egResp-prazo-${sid}">Prazo ou status</label>
+      <input class="eg-resp-input" id="egResp-prazo-${sid}" value="${escapeHtml(r.prazoStatus || "")}" placeholder="Ex.: até 23/12 · aguardando desligamento · concluído">
+      ${ordens.length ? `<label class="eg-resp-label" for="egResp-ordem-${sid}">Ordem vinculada neste ponto</label>
+      <select class="eg-resp-input" id="egResp-ordem-${sid}"><option value="">Sem vincular</option>${ordens.map((o) => `<option value="${escapeHtml(o.id)}" ${selOrder === o.id ? "selected" : ""}>${escapeHtml(o.osProject || o.id)} · ${escapeHtml(o.category || "")} · ${escapeHtml(egStageMeta(egOrderStage(o)).label)}</option>`).join("")}</select>` : `<input type="hidden" id="egResp-ordem-${sid}" value="">`}
+      <label class="eg-resp-label">Foto da fiscalização (opcional, vai ao Drive)</label>
+      <label class="eg-attach-add">📷 Anexar foto<input type="file" class="hidden" accept="image/*" onchange="window.egReincRespPhoto(${jsString(g.key)},this)"></label>
+      <p class="text-[11px] text-slate-500 mt-1" id="egResp-fotostatus-${sid}">${r.fotoNome ? "📷 " + escapeHtml(r.fotoNome) + " já guardada no Drive." : "Com ordem vinculada, vai para a subpasta da ordem; sem ordem, para a pasta do ponto."}</p>
+      <label class="eg-resp-label" for="egResp-texto-${sid}">Resposta curta (editável antes de copiar)</label>
+      <textarea class="eg-resp-input" rows="3" id="egResp-texto-${sid}" oninput="this.dataset.edited='1'">${escapeHtml(texto)}</textarea>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" class="px-4 py-3 rounded-2xl bg-emerald-600 text-white font-black" onclick="window.egReincSaveResp(${jsString(g.key)})">💾 Salvar fiscalização</button>
+        <button type="button" class="px-4 py-3 rounded-2xl border-2 border-emerald-600 font-black" onclick="window.egReincGenResp(${jsString(g.key)})">↻ Gerar resposta</button>
+        <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCopyResp(${jsString(g.key)})">📋 Copiar resposta</button>
+      </div></div>`;
+  }
   function egReincBars(title, entries) {
     if (!entries.length) return "";
     const max = Math.max(...entries.map((e) => e[1]), 1);
@@ -8218,6 +8414,16 @@ Clique fora da imagem ou em Fechar para voltar.
       ${[7, 30, 90].map((d) => `<button type="button" class="eg-reinc-chip ${egReinc.period === d ? "on" : ""}" onclick="window.egReincSetPeriod(${d})">${d} dias</button>`).join("")}
       <select class="eg-reinc-chip" onchange="window.egReincSetFeeder(this.value)"><option value="">Todos os alimentadores</option>${feeders.map((f) => `<option value="${escapeHtml(f)}" ${egReinc.feeder === f ? "selected" : ""}>${escapeHtml(f)}</option>`).join("")}</select>
       <select class="eg-reinc-chip" onchange="window.egReincSetTipo(this.value)"><option value="">Todos os dispositivos</option>${tipos.map((t) => `<option value="${escapeHtml(t)}" ${egReinc.tipo === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select></div>`;
+    const pendentes = groups.filter((g) => egReincRespState(g) !== "respondido");
+    const respondidos = groups.length - pendentes.length;
+    html += `<div class="eg-reinc-card border-amber-400"><h3 class="font-black mb-1">📣 Resposta ao chefe — falta responder: ${pendentes.length} de ${groups.length} ponto(s)</h3>
+      <p class="text-sm text-slate-500 mb-2">${respondidos} respondido(s). Fiscalize cada ponto, preencha motivo, ação e prazo no detalhe dele e copie a resposta pronta.</p>
+      ${pendentes.length ? pendentes.map((g) => `<button type="button" class="eg-reinc-row mb-2" style="--c:#f59e0b" onclick="window.egReincDetail(${jsString(g.key)})"><strong class="text-lg">${escapeHtml(g.ponto)}</strong><span class="flex-1">${escapeHtml(g.alimentador)} · ${g.count} desarme(s)</span>${egReincRespBadge(g)}</button>`).join("") : `<p class="text-sm font-black text-emerald-600">✅ Todos os pontos deste filtro respondidos.</p>`}
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCopyAll()">📋 Copiar todas as respostas</button>
+        <button type="button" class="px-4 py-3 rounded-2xl border-2 font-black" onclick="window.egReincExport('txt')">⬇ Exportar texto</button>
+        <button type="button" class="px-4 py-3 rounded-2xl border-2 font-black" onclick="window.egReincExport('csv')">⬇ Exportar CSV</button>
+      </div></div>`;
     if (egReinc.preview) html += egReincPreviewHtml();
     if (cobrar.length) html += `<div class="eg-reinc-card border-red-300"><h3 class="font-black text-red-600 mb-2">🚨 Cobrar hoje — voltou a desarmar após ordem concluída</h3>` +
       cobrar.map((c) => `<button type="button" class="eg-reinc-row mb-2" style="--c:#dc2626" onclick="window.egReincDetail(${jsString(c.g.key)})"><strong class="text-lg">${escapeHtml(c.g.ponto)}</strong><span>${escapeHtml(c.g.alimentador)} · ordem ${escapeHtml(c.order.osProject || "")} concluída em ${formatDateBR(c.fim)} · ${c.depois.length} desarme(s) depois</span></button>`).join("") + "</div>";
@@ -8230,7 +8436,7 @@ Clique fora da imagem ou em Fechar para voltar.
           <strong class="text-2xl w-10 shrink-0">${i + 1}º</strong>
           <span class="flex-1 min-w-0"><strong class="text-xl block">${escapeHtml(g.ponto)}</strong>
           <span class="text-sm text-slate-500">${escapeHtml(g.alimentador)}${g.tipo ? " · " + escapeHtml(g.tipo) : ""} · último ${formatDateBR(g.last)}${g.intervalo !== null ? " · a cada ~" + g.intervalo + "d" : ""}${g.causaTop ? " · causa: " + escapeHtml(g.causaTop[0]) : ""}${abertas ? " · " + abertas + " ordem(ns) aberta(s)" : " · sem ordem aberta"}</span></span>
-          <strong class="text-3xl" style="color:${cor(g.count)}">${g.count}</strong></button>`;
+          <span class="shrink-0 text-right"><strong class="text-3xl block" style="color:${cor(g.count)}">${g.count}</strong>${egReincRespBadge(g)}</span></button>`;
         if (egReinc.detailKey === g.key) {
           row += `<div class="eg-reinc-card ml-2">
             <h4 class="font-black mb-2">${escapeHtml(g.ponto)} · ${escapeHtml(g.alimentador)}</h4>
@@ -8239,6 +8445,7 @@ Clique fora da imagem ou em Fechar para voltar.
             ${g.items.map((it) => `<div class="text-sm py-1 border-b border-slate-100 dark:border-slate-800">${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "causa não informada")}${it.quantidade > 1 ? " · " + it.quantidade + "x" : ""}${it.origemRelatorio ? " · " + escapeHtml(it.origemRelatorio) : ""}</div>`).join("")}
             <p class="text-sm font-black mt-3">Ordens suas neste ponto</p>
             ${ordens.length ? ordens.map((o) => `<button type="button" class="block text-left text-sm py-1 text-amber-700 dark:text-amber-400 font-bold" onclick="window.openOrderDetailModal(${jsString(o.id)})">${escapeHtml(o.osProject || o.id)} · ${escapeHtml(o.category || "")} · etapa ${escapeHtml(egOrderStage(o))}</button>`).join("") : "<p class='text-sm text-slate-500'>Nenhuma ordem neste ponto ainda.</p>"}
+            ${egReincRespFormHtml(g, ordens)}
             <div class="flex flex-wrap gap-2 mt-3">
               <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCreateOrder(${jsString(g.ponto)},${jsString(g.alimentador)},${jsString(g.tipo)})">＋ Criar ordem neste ponto</button>
               <button type="button" class="px-4 py-3 rounded-2xl border-2 border-amber-500 font-black" onclick="window.egReincCreateOrder(${jsString(g.ponto)},${jsString(g.alimentador)},${jsString(g.tipo)})">Cadastrar defeito aqui</button>
