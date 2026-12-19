@@ -336,7 +336,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .eg2-card.has-select .eg2-age{margin-right:2rem}
 .eg2-meta{margin-top:.6rem;color:#64748b;font-size:.95rem;font-weight:600}
 #homeQueue .eg2-card,#ordersListCards .eg2-card,#ordersListRowContainer .eg2-card{margin-bottom:0}
-#ordersListRowContainer{display:flex;flex-direction:column;gap:1rem}
+#ordersListRowContainer{display:block}
 #priorityWatchlistContainer{display:flex;flex-direction:column;gap:1rem;border:0}
 #priorityWatchlistContainer>div{border:0!important}
 /* Mapa protótipo */
@@ -464,13 +464,65 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 #fiscalizarSummary p{margin-top:.25rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Rota desabilitada com zero selecionadas */
 #routeBtn[disabled]{opacity:.45;filter:grayscale(.6);cursor:not-allowed;box-shadow:none}
-/* Lista x Cards: lista compacta de verdade */
-#ordersListRowContainer .eg2-card{padding:.75rem .85rem .75rem 1.05rem;border-radius:1.1rem}
-#ordersListRowContainer .eg2-title{font-size:1.02rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin:.4rem 0 .2rem}
-#ordersListRowContainer .eg2-caticon{width:42px;height:42px}#ordersListRowContainer .eg2-caticon svg{width:23px;height:23px}
-#ordersListRowContainer .eg2-check,#ordersListRowContainer .eg2-meta{display:none}
-#ordersListRowContainer .eg2-badge{font-size:.72rem;padding:.3rem .55rem}
-#ordersListRowContainer .eg2-btn-fisc,#ordersListRowContainer .eg2-btn-icon,#ordersListRowContainer .eg2-btn-trash{min-height:46px}
+/* eg-lista-v31: Demandas em lista de verdade — uma ordem por linha, colunas ordenáveis */
+#ordersListRowContainer.eg-list-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:1.1rem;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.dark #ordersListRowContainer.eg-list-wrap{background:#0f172a;border-color:#1e293b}
+.eg-list-grid{display:grid;grid-template-columns:30px minmax(118px,1.3fr) minmax(82px,.8fr) minmax(126px,1fr) minmax(138px,1.1fr) minmax(148px,1.2fr) 74px;gap:.5rem;align-items:center;padding:.5rem .8rem}
+.eg-list-head{background:#f8fafc;border-bottom:2px solid #e2e8f0;padding-top:.35rem;padding-bottom:.35rem}
+.dark .eg-list-head{background:#020617;border-bottom-color:#1e293b}
+.eg-list-head button{display:flex;align-items:center;gap:.22rem;min-height:38px;font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#64748b;text-align:left;white-space:nowrap;overflow:hidden}
+.eg-list-head button:hover{color:#0f172a}.dark .eg-list-head button:hover{color:#fff}
+.eg-list-head button .arr{font-size:.62rem;color:#d97706;flex:0 0 auto}
+.eg-list-head button[aria-sort="ascending"],.eg-list-head button[aria-sort="descending"]{color:#b45309}
+.dark .eg-list-head button[aria-sort="ascending"],.dark .eg-list-head button[aria-sort="descending"]{color:#fbbf24}
+.eg-list-head .eg-col-dias{justify-content:flex-end}
+.eg-list-head .eg-label-short{display:none}
+.eg-list-row{border-bottom:1px solid #f1f5f9;border-left:5px solid var(--eg2-stripe,#94a3b8);cursor:pointer;min-height:54px;background:#fff}
+.dark .eg-list-row{background:#0f172a;border-bottom-color:#1e293b}
+.eg-list-row:last-child{border-bottom:0}
+.eg-list-row:hover,.eg-list-row:active{background:#fffbeb}
+.dark .eg-list-row:hover,.dark .eg-list-row:active{background:#1e293b}
+.eg-list-row.is-selected{background:#fef3c7}
+.dark .eg-list-row.is-selected{background:#451a03}
+.eg-list-cell{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem;font-weight:700;color:#334155}
+.dark .eg-list-cell{color:#cbd5e1}
+.eg-list-num{font-size:1.02rem;font-weight:900;color:#0f172a}
+.dark .eg-list-num{color:#fff}
+.eg-list-feeder{font-weight:900;color:#0f766e}
+.dark .eg-list-feeder{color:#5eead4}
+.eg-list-type{display:flex;align-items:center;gap:.42rem;font-weight:900;color:#0f172a}
+.dark .eg-list-type{color:#f8fafc}
+.eg-list-type svg{width:21px;height:21px;flex:0 0 auto;color:#b45309}
+.dark .eg-list-type svg{color:#fbbf24}
+.eg-list-stage{display:flex;align-items:center;gap:.35rem;overflow:hidden}
+.eg-stage-pill{display:inline-flex;align-items:center;gap:.32rem;max-width:100%;padding:.24rem .55rem;border-radius:9999px;font-size:.74rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg-stage-pill i{width:8px;height:8px;border-radius:9999px;flex:0 0 auto}
+.eg-return-badge{flex:0 0 auto;padding:.2rem .45rem;border-radius:9999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:.7rem;font-weight:900;white-space:nowrap}
+.dark .eg-return-badge{background:#451a03;color:#fcd34d;border-color:#92400e}
+.eg-list-days{text-align:right;font-weight:900;font-size:.92rem}
+.eg-days-ok{color:#059669}.eg-days-warn{color:#d97706}.eg-days-risk{color:#dc2626}
+.eg-list-check{width:21px;height:21px;accent-color:#f59e0b;cursor:pointer}
+@media (max-width:860px){
+  .eg-list-grid{grid-template-columns:28px minmax(104px,1.25fr) minmax(74px,.75fr) minmax(112px,1fr) minmax(132px,1.15fr) 66px}
+  .eg-col-origem{display:none!important}
+}
+@media (max-width:640px){
+  .eg-list-grid{grid-template-columns:22px minmax(58px,1.25fr) 50px 28px minmax(74px,1fr) 38px;gap:.3rem;padding:.45rem}
+  .eg-list-head .eg-label-full{display:none}
+  .eg-list-head .eg-label-short{display:inline}
+  .eg-list-head button{font-size:.6rem;min-height:34px;gap:.12rem}
+  .eg-list-row{min-height:50px;border-left-width:4px}
+  .eg-list-cell{font-size:.78rem}
+  .eg-list-num{font-size:.9rem}
+  .eg-list-type .eg-type-label{display:none}
+  .eg-list-type svg{width:20px;height:20px}
+  .eg-stage-pill{font-size:.66rem;padding:.2rem .42rem;gap:.24rem}
+  .eg-stage-pill i{width:7px;height:7px}
+  .eg-return-badge{font-size:.64rem;padding:.16rem .34rem}
+  .eg-return-badge .eg-return-word{display:none}
+  .eg-list-days{font-size:.84rem}
+  .eg-list-check{width:19px;height:19px}
+}
 .eg-inline-icon{width:18px;height:18px;display:inline-block;vertical-align:-3px}
 
 /* ===== eg-pontos-pin-v7: base de pontos elétricos PIN ===== */
@@ -1312,17 +1364,33 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <option value="CONCLUÍDO">CONCLUÍDO</option>
 </select>
 
+<select id="listFilterFeeder" aria-label="Filtrar por Alimentador" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
+<option value="">Alimentadores</option>
+</select>
+
+<select id="listFilterStage" aria-label="Filtrar por Etapa da esteira" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
+<option value="">Etapas</option>
+<option value="origem">Origem</option>
+<option value="validada">Validada</option>
+<option value="projeto">Projeto feito</option>
+<option value="enviada">Enviada à programação</option>
+<option value="programada">Programada</option>
+<option value="executada">Executada</option>
+<option value="fiscalizada">Fiscalizada</option>
+<option value="concluida">Concluída</option>
+</select>
+
 <select id="listSortOrder" aria-label="Ordenar ordens" onchange="window.onFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
 <option value="recent">Mais Recentes</option>
 <option value="oldest">Mais Antigos (Aging)</option>
 </select>
 
 <div class="eg-viewtoggle flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-300 dark:border-slate-800">
-<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center">
-Cards
-</button>
-<button type="button" onclick="window.setListViewMode('rowlist')" id="viewModeRowListBtn" aria-label="Visualização em Lista" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
+<button type="button" onclick="window.setListViewMode('rowlist')" id="viewModeRowListBtn" aria-label="Visualização em Lista" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center">
 Lista
+</button>
+<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
+Cards
 </button>
 </div>
 </div>
@@ -1344,7 +1412,7 @@ Traçar Rota (<span id="selectedCountBadge">0</span>)
 </div>
 
 <div id="ordersListCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden"></div>
-<div id="ordersListRowContainer" class="space-y-3"></div>
+<div id="ordersListRowContainer" class="eg-list-wrap"></div>
 
 <!-- Pagination Container -->
 <div id="paginationContainer" class="flex items-center justify-between pt-4 pb-2 px-2 text-xs">
@@ -2124,7 +2192,8 @@ Clique fora da imagem ou em Fechar para voltar.
     quickFilter: "all",
     archiveView: "concluded",
     pendingWrites: false,
-    listViewMode: "cards",
+    listViewMode: (() => { try { return localStorage.getItem("egListViewMode") === "cards" ? "cards" : "rowlist"; } catch (e) { return "rowlist"; } })(),
+    egListSort: { key: "dias", dir: -1 },
     currentPage: 1,
     pageSize: 12,
     dashFilter: null,
@@ -3640,9 +3709,11 @@ Clique fora da imagem ou em Fechar para voltar.
     const search = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
     const cat = document.getElementById("listFilterCategory")?.value || "";
     const status = document.getElementById("listFilterStatus")?.value || "";
+    const feeder = document.getElementById("listFilterFeeder")?.value || "";
+    const stageFilter = document.getElementById("listFilterStage")?.value || "";
     const sort = document.getElementById("listSortOrder")?.value || "recent";
 
-    const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || state.dashFilter?.value === "CONCLUÍDO" || state.dashFilter?.type === "stage";
+    const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || stageFilter === "concluida" || state.dashFilter?.value === "CONCLUÍDO" || state.dashFilter?.type === "stage";
     const visibleOrders = state.orders.filter((o) => !isTrashed(o));
     let list = includeConcluded
       ? [...visibleOrders]
@@ -3676,6 +3747,14 @@ Clique fora da imagem ou em Fechar para voltar.
       list = list.filter((o) => o.status === status);
     }
 
+    if (feeder) {
+      list = list.filter((o) => (o.alimentador || "Sem alimentador") === feeder);
+    }
+
+    if (stageFilter) {
+      list = list.filter((o) => egOrderStage(o) === stageFilter);
+    }
+
     if (state.dashFilter) {
       const { type, value } = state.dashFilter;
       if (type === "pendentes") {
@@ -3705,11 +3784,24 @@ Clique fora da imagem ou em Fechar para voltar.
       }
     }
 
-    list.sort((a, b) => {
-      const dateA = (parseDateValue(a.orderDate) || parseDateValue(a.createdAt) || new Date(0)).getTime();
-      const dateB = (parseDateValue(b.orderDate) || parseDateValue(b.createdAt) || new Date(0)).getTime();
-      return sort === "oldest" ? dateA - dateB : dateB - dateA;
-    });
+    if (state.listViewMode === "rowlist" && state.egListSort && state.egListSort.key) {
+      const { key, dir } = state.egListSort;
+      list.sort((a, b) => {
+        const va = egListSortValue(a, key);
+        const vb = egListSortValue(b, key);
+        let cmp = 0;
+        if (typeof va === "number" && typeof vb === "number") cmp = va - vb;
+        else cmp = String(va).localeCompare(String(vb), "pt-BR", { numeric: true, sensitivity: "base" });
+        if (cmp === 0) cmp = egStageDays(b) - egStageDays(a);
+        return cmp * dir;
+      });
+    } else {
+      list.sort((a, b) => {
+        const dateA = (parseDateValue(a.orderDate) || parseDateValue(a.createdAt) || new Date(0)).getTime();
+        const dateB = (parseDateValue(b.orderDate) || parseDateValue(b.createdAt) || new Date(0)).getTime();
+        return sort === "oldest" ? dateA - dateB : dateB - dateA;
+      });
+    }
 
     return list;
   }
@@ -3753,8 +3845,12 @@ Clique fora da imagem ou em Fechar para voltar.
     state.dashFilter = null;
     const statusSel = document.getElementById("listFilterStatus");
     const catSel = document.getElementById("listFilterCategory");
+    const feederSel = document.getElementById("listFilterFeeder");
+    const stageSel = document.getElementById("listFilterStage");
     if (statusSel) statusSel.value = "";
     if (catSel) catSel.value = "";
+    if (feederSel) feederSel.value = "";
+    if (stageSel) stageSel.value = "";
     state.currentPage = 1;
     renderOrdersList();
   };
@@ -3811,9 +3907,12 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
   window.setListViewMode = function (mode) {
-    state.listViewMode = mode;
+    state.listViewMode = mode === "cards" ? "cards" : "rowlist";
+    try { localStorage.setItem("egListViewMode", state.listViewMode); } catch (e) {}
+    state.currentPage = 1;
     const cardsBtn = document.getElementById("viewModeCardsBtn");
     const rowBtn = document.getElementById("viewModeRowListBtn");
+    if (!cardsBtn || !rowBtn) { renderOrdersList(); return; }
 
     cardsBtn.setAttribute("aria-pressed", String(mode === "cards"));
     rowBtn.setAttribute("aria-pressed", String(mode !== "cards"));
@@ -3843,25 +3942,52 @@ Clique fora da imagem ou em Fechar para voltar.
     if (state.activeTab === "map") window.renderMap(false);
   };
 
+  function egEffectivePageSize() {
+    return state.listViewMode === "rowlist" ? 50 : state.pageSize;
+  }
+
+  function egPopulateFeederFilter() {
+    const sel = document.getElementById("listFilterFeeder");
+    if (!sel) return;
+    const current = sel.value;
+    const feeders = Array.from(new Set(state.orders.filter((o) => !isTrashed(o)).map((o) => o.alimentador || "Sem alimentador")))
+      .sort((a, b) => String(a).localeCompare(String(b), "pt-BR", { numeric: true }));
+    const html = `<option value="">Alimentadores</option>` + feeders.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+    if (sel.innerHTML !== html) sel.innerHTML = html;
+    sel.value = feeders.includes(current) ? current : "";
+  }
+
   window.changePage = function (delta) {
     const filtered = getFilteredOrders();
-    const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / egEffectivePageSize()));
     state.currentPage = Math.min(totalPages, Math.max(1, state.currentPage + delta));
     renderOrdersList();
   };
 
   function renderOrdersList() {
     if (!state.user) return;
+    const cardsBtn = document.getElementById("viewModeCardsBtn");
+    const rowBtn = document.getElementById("viewModeRowListBtn");
+    if (cardsBtn && rowBtn && cardsBtn.getAttribute("aria-pressed") !== String(state.listViewMode === "cards")) {
+      const activeCls = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center";
+      const idleCls = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
+      cardsBtn.setAttribute("aria-pressed", String(state.listViewMode === "cards"));
+      rowBtn.setAttribute("aria-pressed", String(state.listViewMode !== "cards"));
+      cardsBtn.className = state.listViewMode === "cards" ? activeCls : idleCls;
+      rowBtn.className = state.listViewMode !== "cards" ? activeCls : idleCls;
+    }
     renderActiveFilterChips();
     updateQuickChips();
 
+    egPopulateFeederFilter();
     const filtered = getFilteredOrders();
     const totalItems = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+    const pageSize = egEffectivePageSize();
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
     if (state.currentPage > totalPages) state.currentPage = totalPages;
 
-    const startIdx = (state.currentPage - 1) * state.pageSize;
-    const pageItems = filtered.slice(startIdx, startIdx + state.pageSize);
+    const startIdx = (state.currentPage - 1) * pageSize;
+    const pageItems = filtered.slice(startIdx, startIdx + pageSize);
 
     const cardsEl = document.getElementById("ordersListCards");
     const rowsEl = document.getElementById("ordersListRowContainer");
@@ -3896,7 +4022,7 @@ Clique fora da imagem ou em Fechar para voltar.
       }
       if (rowsEl) {
         rowsEl.classList.remove("hidden");
-        rowsEl.innerHTML = pageItems.map(buildOrderRowHtml).join("");
+        rowsEl.innerHTML = egListHeaderHtml() + pageItems.map(buildOrderRowHtml).join("");
       }
     }
 
@@ -3923,7 +4049,66 @@ Clique fora da imagem ou em Fechar para voltar.
 
   function buildOrderCardHtml(o) { return buildRichOrderCard(o, { select: true, trash: true }); }
 
-  function buildOrderRowHtml(o) { return buildRichOrderCard(o, { select: true, trash: true }); }
+  // ===== eg-lista-v31: linha resumida + ordenação por coluna =====
+  const EG_STAGE_SHORT = { origem: "Origem", validada: "Validada", projeto: "Projeto", enviada: "Enviada", programada: "Programada", executada: "Executada", fiscalizada: "Fiscalizada", concluida: "Concluída" };
+  const EG_LIST_COLUMNS = [
+    { key: "numero", label: "Ordem", cls: "eg-col-numero" },
+    { key: "alimentador", label: "Alimentador", short: "Alim.", cls: "eg-col-alimentador" },
+    { key: "tipo", label: "Tipo", cls: "eg-col-tipo" },
+    { key: "origem", label: "Origem", cls: "eg-col-origem" },
+    { key: "etapa", label: "Etapa", cls: "eg-col-etapa" },
+    { key: "dias", label: "Dias", cls: "eg-col-dias" }
+  ];
+
+  function egListSortValue(o, key) {
+    if (key === "numero") return String(o.osProject || o.id || "");
+    if (key === "alimentador") return String(o.alimentador || "Sem alimentador");
+    if (key === "tipo") return String((o.category || "OUTROS").toUpperCase());
+    if (key === "origem") return egDemandOriginLabel(o);
+    if (key === "etapa") return egStageIndex(egOrderStage(o));
+    return egStageDays(o);
+  }
+
+  window.egSortList = function (key) {
+    if (state.egListSort && state.egListSort.key === key) {
+      state.egListSort.dir = state.egListSort.dir === 1 ? -1 : 1;
+    } else {
+      state.egListSort = { key, dir: key === "dias" ? -1 : 1 };
+    }
+    state.currentPage = 1;
+    renderOrdersList();
+  };
+
+  function egListHeaderHtml() {
+    const sort = state.egListSort || { key: "dias", dir: -1 };
+    const cells = EG_LIST_COLUMNS.map((col) => {
+      const active = sort.key === col.key;
+      const arrow = active ? (sort.dir === 1 ? "▲" : "▼") : "";
+      const ariaSort = active ? (sort.dir === 1 ? "ascending" : "descending") : "none";
+      return `<button type="button" class="${col.cls}" aria-sort="${ariaSort}" title="Classificar por ${escapeHtml(col.label.toLowerCase())}" onclick="window.egSortList('${col.key}')"><span class="eg-label-full">${escapeHtml(col.label)}</span><span class="eg-label-short">${escapeHtml(col.short || col.label)}</span>${arrow ? `<span class="arr">${arrow}</span>` : ""}</button>`;
+    }).join("");
+    return `<div class="eg-list-grid eg-list-head" role="row"><span aria-hidden="true"></span>${cells}</div>`;
+  }
+
+  function buildOrderRowHtml(o) {
+    const cat = (o.category || "OUTROS").toUpperCase();
+    const meta = egStageMeta(egOrderStage(o));
+    const days = egStageDays(o);
+    const returns = egProgrammingReturns(o);
+    const isConcluded = o.status === "CONCLUÍDO";
+    const isSelected = !isConcluded && state.selectedIds.has(o.id);
+    const daysCls = days >= 30 ? "eg-days-risk" : days >= 14 ? "eg-days-warn" : "eg-days-ok";
+    const number = o.osProject || o.id || "Sem OS";
+    return `<div class="eg-list-grid eg-list-row${isSelected ? " is-selected" : ""}" role="button" tabindex="0" style="--eg2-stripe:${urgencyStripeColor(o.urgencia)}" title="Abrir o dossiê da ordem ${escapeHtml(number)}" onclick='window.openOrderDetailModal(${jsString(o.id)})' onkeydown='if(event.key==="Enter"||event.key===" "){event.preventDefault();window.openOrderDetailModal(${jsString(o.id)});}'>
+      <span>${isConcluded ? "" : `<input type="checkbox" class="eg-list-check" ${isSelected ? "checked" : ""} onclick="event.stopPropagation()" onchange='window.toggleSelectOrder(${jsString(o.id)})' aria-label="Selecionar ordem ${escapeHtml(number)} para rota">`}</span>
+      <span class="eg-list-cell eg-list-num">${escapeHtml(number)}</span>
+      <span class="eg-list-cell eg-list-feeder">${escapeHtml(o.alimentador || "—")}</span>
+      <span class="eg-list-cell eg-list-type" title="${escapeHtml(cat)}">${egIcon(cat)}<span class="eg-type-label">${escapeHtml(cat)}</span></span>
+      <span class="eg-list-cell eg-col-origem">${escapeHtml(egDemandOriginLabel(o))}</span>
+      <span class="eg-list-cell eg-list-stage"><span class="eg-stage-pill" title="${escapeHtml(meta.label)}" style="background:${meta.color}1f;color:${meta.color};border:1px solid ${meta.color}55"><i style="background:${meta.color}"></i>${escapeHtml(EG_STAGE_SHORT[meta.id] || meta.label)}</span>${returns > 0 ? `<span class="eg-return-badge" title="Voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira">↩ ${returns + 1}ª<span class="eg-return-word"> programação</span></span>` : ""}</span>
+      <span class="eg-list-cell eg-list-days ${daysCls}" title="${days} ${days === 1 ? "dia" : "dias"} nesta etapa">${days}d</span>
+    </div>`;
+  }
 
   window.deleteOrder = function (orderId) {
     window.requestPermanentDelete(orderId);
