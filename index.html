@@ -1056,6 +1056,10 @@ main{justify-content:flex-start!important}
 .eg-attach-drive{background:#fff;border:1.5px solid #1e7d4f;color:#14532d;font-weight:900;font-size:.72rem;border-radius:10px;padding:.5rem .8rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
 .dark .eg-attach-drive{background:#16222c;color:#7bd8a8}
 .eg-drive-link{color:#1e7d4f;font-weight:900;text-decoration:underline}
+/* Google Picker: caixa sempre centralizada na viewport (tablet e A54), sem arrastar a tela */
+.picker-dialog-bg{position:fixed!important;inset:0!important;z-index:10000!important}
+.picker-dialog{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;max-width:96vw!important;max-height:92dvh!important;z-index:10001!important;margin:0!important}
+.picker-dialog iframe{max-width:96vw!important;max-height:92dvh!important}
 .eg-mini-progress{display:flex;gap:3px;margin:.45rem 0}
 .eg-mini-progress i{flex:1;height:6px;border-radius:99px;background:#d7e0e7}
 .dark .eg-mini-progress i{background:#243644}
@@ -5597,12 +5601,32 @@ Clique fora da imagem ou em Fechar para voltar.
       e.code = "eg/no-folder";
       throw e;
     }
-    const created = await egDriveCreateFolder(null, EG_DRIVE_ROOT_NAME, true);
+    let created = await egDriveFindRootByName(true).catch(() => null);
+    if (!created) created = await egDriveCreateFolder(null, EG_DRIVE_ROOT_NAME, true);
     const folder = { id: created.id, name: created.name || EG_DRIVE_ROOT_NAME };
     await egDriveSaveRoot(folder);
     showToast(`Pasta “${folder.name}” criada na conta separada ${EG_DRIVE_ACCOUNT}. Compartilhe-a com sua conta principal para acessar pelo computador.`, "success");
     return folder;
   }
+  async function egDriveFindRootByName(interactive) {
+    const q = encodeURIComponent(
+      `name = '${egDriveQueryEscape(EG_DRIVE_ROOT_NAME)}' and mimeType = '${EG_DRIVE_FOLDER_MIME}' and trashed = false`);
+    const data = await egDriveJson(`/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=5`, {}, interactive);
+    return (data.files && data.files[0]) || null;
+  }
+  window.egCreateDriveRoot = async function (orderId) {
+    try {
+      await egDriveToken(true);
+      let folder = await egDriveFindRootByName(true).catch(() => null);
+      const existed = Boolean(folder);
+      if (!folder) folder = await egDriveCreateFolder(null, EG_DRIVE_ROOT_NAME, true);
+      await egDriveSaveRoot({ id: folder.id, name: folder.name || EG_DRIVE_ROOT_NAME });
+      showToast(existed
+        ? `Pasta “${folder.name || EG_DRIVE_ROOT_NAME}” já existia na conta separada e foi conectada.`
+        : `Pasta “${folder.name || EG_DRIVE_ROOT_NAME}” criada na conta separada ${EG_DRIVE_ACCOUNT} e conectada. Compartilhe-a com sua conta principal para acessar pelo computador.`, "success");
+      if (orderId && state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+    } catch (err) { showToast("Não consegui criar a pasta: " + err.message, "error"); }
+  };
   async function egDriveEnsureOrderFolder(order, interactive) {
     if (order.driveFolderId) {
       try {
@@ -5656,6 +5680,9 @@ Clique fora da imagem ou em Fechar para voltar.
         if (data.action === google.picker.Action.PICKED) onPicked(data.docs || []);
       });
     if (multiselect) builder.enableFeature(google.picker.Feature.MULTISELECT_ENABLED);
+    const vw = window.innerWidth || document.documentElement.clientWidth || 800;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 600;
+    builder.setSize(Math.max(320, Math.min(1051, vw - 24)), Math.max(400, Math.min(650, vh - 24)));
     builder.build().setVisible(true);
   }
   window.egConnectDriveFolder = async function (orderId) {
@@ -6029,7 +6056,8 @@ Clique fora da imagem ou em Fechar para voltar.
         ${egDriveFullRead() ? "" : `<p class="eg-dossie-note">Arquivo colocado manualmente na pasta pelo computador só aparece aqui depois de selecionado uma vez em “Do Drive”, ou liberando a leitura da pasta: <button type="button" class="eg-drive-link" onclick='window.egDriveFullReadGrant(${jsString(order.id)})'>liberar leitura da pasta</button></p>`}`
       : `<div class="eg-drive-bar"><span>📁 Os anexos moram numa pasta da conta separada <strong>${EG_DRIVE_ACCOUNT}</strong>, fora da sua conta principal e sem custo. Ao conectar, escolha essa conta na tela do Google. Depois, compartilhe a pasta com sua conta principal para abrir tudo pelo computador.</span>
           <span class="eg-attach-actions">
-            <button type="button" class="eg-attach-add" onclick='window.egConnectDriveFolder(${jsString(order.id)})'>Conectar pasta do Drive</button>
+            <button type="button" class="eg-attach-add" onclick='window.egCreateDriveRoot(${jsString(order.id)})'>Criar a pasta pra mim</button>
+            <button type="button" class="eg-attach-drive" onclick='window.egConnectDriveFolder(${jsString(order.id)})'>Selecionar pasta existente</button>
             <button type="button" class="eg-attach-drive" onclick='window.egPasteDriveFolder(${jsString(order.id)})'>Colar link da pasta</button>
           </span></div>`;
     return `<div class="eg-dossie">
