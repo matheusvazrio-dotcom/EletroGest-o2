@@ -1077,6 +1077,18 @@ main{justify-content:flex-start!important}
 .eg-stage-choice[aria-pressed="true"]{border-color:#f2a007!important;background:#fff7e0!important}
 .dark .eg-stage-choice[aria-pressed="true"]{background:#33270a!important}
 
+
+/* ===== eg-reincidencia-v44 ===== */
+#mobileNav{grid-template-columns:repeat(6,1fr)}
+#mobileNav button{font-size:.68rem}
+.eg-reinc-card{background:#fff;border:1px solid #e8ebf0;border-radius:1.4rem;padding:1.1rem;box-shadow:0 6px 22px rgba(15,23,42,.06)}
+.dark .eg-reinc-card{background:#0f172a;border-color:#1e293b}
+.eg-reinc-row{display:flex;gap:.8rem;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #e8ebf0;border-left:7px solid var(--c,#94a3b8);border-radius:1.1rem;padding:.9rem 1rem}
+.dark .eg-reinc-row{background:#0f172a;border-color:#1e293b}
+.eg-reinc-bar{height:14px;border-radius:999px;background:#f59e0b;min-width:4px}
+.eg-reinc-chip{min-height:48px;padding:.6rem 1rem;border-radius:999px;border:2px solid #e2e8f0;font-weight:900;background:#fff}
+.dark .eg-reinc-chip{background:#0f172a;border-color:#334155}
+.eg-reinc-chip.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -1110,6 +1122,7 @@ EletroGestão
 <button type="button" onclick="window.switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-2 justify-center">
 📊 Dashboard
 </button>
+<button type="button" onclick="window.switchTab('reincidencia')" id="nav-reincidencia" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-2 justify-center">🔁 Reincidência</button>
 <button type="button" onclick="window.switchTab('new')" id="nav-new" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-2 justify-center">
 ➕ Nova Ordem
 </button>
@@ -1644,6 +1657,16 @@ Ver todas por idade →
 </div>
 
 <!-- TAB 4: NOVA ORDEM DE SERVIÇO & IMPORTAÇÃO -->
+
+<div id="tab-reincidencia" class="tab-content hidden space-y-5">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div><h2 class="text-2xl font-black">🔁 Reincidência</h2>
+    <p class="text-sm text-slate-500 dark:text-slate-400">Desarmes por ponto, alimentados pelo relatório que você recebe. Envie o relatório ao Max e ele importa aqui.</p></div>
+    <label class="px-5 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black cursor-pointer">⬆ Importar relatório (CSV/JSON)
+      <input type="file" id="egReincFile" accept=".csv,.json,text/csv,application/json" class="hidden" onchange="window.egReincImportFile(event)"></label>
+  </div>
+  <div id="egReincBody"></div>
+</div>
 <div id="tab-new" class="tab-content hidden max-w-2xl mx-auto space-y-6">
 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl shadow-sm space-y-4">
 <div class="border-b border-slate-200/80 dark:border-slate-800 pb-3 flex items-center justify-between">
@@ -2618,7 +2641,7 @@ Clique fora da imagem ou em Fechar para voltar.
     }
     state.activeTab = tabName;
 
-    const tabs = ["home", "map", "list", "dashboard", "new"];
+    const tabs = ["home", "map", "list", "dashboard", "reincidencia", "new"];
     tabs.forEach((t) => {
       const content = document.getElementById(`tab-${t}`);
       if (content) content.classList.toggle("hidden", t !== tabName);
@@ -2656,6 +2679,8 @@ Clique fora da imagem ou em Fechar para voltar.
       renderOrdersList();
     } else if (tabName === "dashboard") {
       renderDashboard();
+    } else if (tabName === "reincidencia") {
+      if (window.egRenderReincidencia) window.egRenderReincidencia();
     } else if (tabName === "new") {
       const orderDateEl = document.getElementById("orderDate");
       if (orderDateEl && !orderDateEl.value) {
@@ -8072,6 +8097,234 @@ Clique fora da imagem ou em Fechar para voltar.
     setTimeout(() => clearInterval(hookTimer), 30000);
   });
 
+
+  // ===== eg-reincidencia-v44: aba alimentada pelo relatório de desarmes =====
+  const egReinc = { items: [], unsub: null, uid: null, period: 30, feeder: "", tipo: "", detailKey: "", preview: null };
+  function egReincUid() { return (state.user && state.user.uid) || (auth && auth.currentUser && auth.currentUser.uid) || null; }
+  function egReincCol() {
+    const uid = egReincUid(); if (!db || !uid) return null;
+    return db.collection("artifacts").doc(ARTIFACT_APP_ID).collection("users").doc(uid).collection("incidencias_desarme");
+  }
+  function egReincNorm(v) { return String(v || "").trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function egReincKeyOf(it) {
+    if (it.chave) return String(it.chave);
+    return [egReincNorm(it.ponto), egReincNorm(it.alimentador), String(it.dataHora || it.data || ""), egReincNorm(it.causa), egReincNorm(it.dispositivo || it.tipo)].join("|");
+  }
+  function egReincDocId(it) { return egReincKeyOf(it).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 400); }
+  function egReincDate(it) { return parseDateValue(it.dataHora || it.data); }
+  function egSubscribeReincidencia() {
+    const uid = egReincUid(); if (uid === egReinc.uid) return;
+    if (egReinc.unsub) { egReinc.unsub(); egReinc.unsub = null; }
+    egReinc.uid = uid || null; egReinc.items = [];
+    const col = egReincCol(); if (!col) { window.egRenderReincidencia && window.egRenderReincidencia(); return; }
+    egReinc.unsub = col.onSnapshot((snap) => {
+      egReinc.items = snap.docs.map((d) => Object.assign({ id: d.id }, d.data() || {}));
+      if (state.activeTab === "reincidencia") window.egRenderReincidencia();
+    }, (err) => console.warn("Reincidência:", err && err.message));
+  }
+  if (auth) auth.onAuthStateChanged(() => setTimeout(egSubscribeReincidencia, 0));
+  setInterval(egSubscribeReincidencia, 3000);
+
+  function egReincFiltered() {
+    const limite = Date.now() - egReinc.period * 86400000;
+    return egReinc.items.filter((it) => {
+      const d = egReincDate(it); if (!d || d.getTime() < limite) return false;
+      if (egReinc.feeder && egReincNorm(it.alimentador) !== egReinc.feeder) return false;
+      if (egReinc.tipo && egReincNorm(it.dispositivo || it.tipo) !== egReinc.tipo) return false;
+      return true;
+    }).sort((a, b) => egReincDate(b) - egReincDate(a));
+  }
+  function egReincGroups(items) {
+    const map = new Map();
+    items.forEach((it) => {
+      const k = egReincNorm(it.ponto) + "|" + egReincNorm(it.alimentador);
+      if (!map.has(k)) map.set(k, { key: k, ponto: it.ponto || "—", alimentador: it.alimentador || "—", tipo: it.dispositivo || it.tipo || "", items: [] });
+      map.get(k).items.push(it);
+    });
+    return Array.from(map.values()).map((g) => {
+      g.items.sort((a, b) => egReincDate(b) - egReincDate(a));
+      g.count = g.items.reduce((n, it) => n + (Number(it.quantidade) || 1), 0);
+      g.last = egReincDate(g.items[0]);
+      const causas = {}; g.items.forEach((it) => { const c = it.causa || "Não informada"; causas[c] = (causas[c] || 0) + (Number(it.quantidade) || 1); });
+      g.causaTop = Object.entries(causas).sort((a, b) => b[1] - a[1])[0];
+      const datas = g.items.map(egReincDate).filter(Boolean).sort((a, b) => a - b);
+      g.intervalo = datas.length > 1 ? Math.round((datas[datas.length - 1] - datas[0]) / 86400000 / (datas.length - 1)) : null;
+      return g;
+    }).sort((a, b) => b.count - a.count || b.last - a.last);
+  }
+  function egReincOrdersAt(g) {
+    return state.orders.filter((o) => !o.deletedAt && egReincNorm(o.pontoEletrico) === egReincNorm(g.ponto));
+  }
+  function egReincCobrar(groups) {
+    const out = [];
+    groups.forEach((g) => {
+      egReincOrdersAt(g).forEach((o) => {
+        if (egOrderStage(o) !== "concluida") return;
+        const fim = parseDateValue(o.completionDate) || parseDateValue(o.stageSince);
+        if (!fim) return;
+        const depois = g.items.filter((it) => egReincDate(it) > fim);
+        if (depois.length) out.push({ g, order: o, depois, fim });
+      });
+    });
+    return out;
+  }
+  window.egReincSetPeriod = function (d) { egReinc.period = d; window.egRenderReincidencia(); };
+  window.egReincSetFeeder = function (v) { egReinc.feeder = v; window.egRenderReincidencia(); };
+  window.egReincSetTipo = function (v) { egReinc.tipo = v; window.egRenderReincidencia(); };
+  window.egReincDetail = function (k) { egReinc.detailKey = egReinc.detailKey === k ? "" : k; window.egRenderReincidencia(); };
+  window.egReincCreateOrder = function (ponto, alimentador, tipo) {
+    window.switchTab("new");
+    setTimeout(() => {
+      const set = (id, v) => { const el = document.getElementById(id); if (el && v) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); } };
+      set("pontoEletrico", ponto); set("alimentador", alimentador);
+      set("description", "Ponto reincidente no relatório de desarmes" + (tipo ? " — dispositivo: " + tipo : "") + ". Verificar causa da reincidência.");
+      const cat = document.getElementById("category");
+      if (cat && /CTL|RELIGADOR|REGULADOR/i.test(tipo || "")) { cat.value = "EQUIPAMENTOS"; cat.dispatchEvent(new Event("change", { bubbles: true })); }
+    }, 60);
+  };
+  function egReincBars(title, entries) {
+    if (!entries.length) return "";
+    const max = Math.max(...entries.map((e) => e[1]), 1);
+    return `<div class="eg-reinc-card"><h3 class="font-black mb-3">${escapeHtml(title)}</h3>` +
+      entries.map(([label, n]) => `<div class="flex items-center gap-3 mb-2"><span class="w-24 shrink-0 text-xs font-black">${escapeHtml(label)}</span><div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"><div class="eg-reinc-bar" style="width:${Math.max(4, n / max * 100)}%"></div></div><strong>${n}</strong></div>`).join("") + "</div>";
+  }
+  window.egRenderReincidencia = function () {
+    const body = document.getElementById("egReincBody"); if (!body) return;
+    if (!egReinc.items.length) {
+      body.innerHTML = `<div class="eg-reinc-card text-center py-12">
+        <div class="text-5xl mb-3">📥</div>
+        <h3 class="text-xl font-black">Aguardando primeiro relatório — envie ao Max</h3>
+        <p class="text-sm text-slate-500 mt-2 max-w-lg mx-auto">Esta aba é alimentada pelo relatório de desarmes que você recebe, não só pelas suas fiscalizações. Mande o relatório ao Max (planilha, PDF ou print) e ele importa aqui. Sem relatório, sem número inventado.</p>
+        <p class="text-xs text-slate-400 mt-3">Importação manual também aceita CSV/JSON gerado a partir do relatório, com prévia e anti-duplicidade.</p></div>` +
+        (egReinc.preview ? egReincPreviewHtml() : "");
+      return;
+    }
+    const items = egReincFiltered();
+    const groups = egReincGroups(items);
+    const cobrar = egReincCobrar(groups);
+    const feeders = Array.from(new Set(egReinc.items.map((i) => egReincNorm(i.alimentador)).filter(Boolean))).sort();
+    const tipos = Array.from(new Set(egReinc.items.map((i) => egReincNorm(i.dispositivo || i.tipo)).filter(Boolean))).sort();
+    const total = items.reduce((n, i) => n + (Number(i.quantidade) || 1), 0);
+    const pior = groups[0];
+    const semanas = {}; items.forEach((it) => { const d = egReincDate(it); const ini = new Date(d); ini.setDate(d.getDate() - d.getDay()); const k = ini.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); semanas[k] = (semanas[k] || 0) + (Number(it.quantidade) || 1); });
+    const porAlim = {}; items.forEach((it) => { const k = it.alimentador || "—"; porAlim[k] = (porAlim[k] || 0) + (Number(it.quantidade) || 1); });
+    const cor = (n) => n >= 8 ? "#dc2626" : n >= 4 ? "#f59e0b" : "#94a3b8";
+    let html = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Desarmes no período</span><strong class="block text-4xl mt-1">${total}</strong></div>
+      <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Pontos reincidentes</span><strong class="block text-4xl mt-1">${groups.filter((g) => g.count >= 2).length}</strong></div>
+      <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Pior ponto</span><strong class="block text-2xl mt-1">${pior ? escapeHtml(pior.ponto) : "—"}</strong><span class="text-sm text-slate-500">${pior ? escapeHtml(pior.alimentador) + " · " + pior.count + " desarmes" : ""}</span></div>
+      <div class="eg-reinc-card"><span class="text-xs font-black uppercase text-slate-500">Voltou após concluir</span><strong class="block text-4xl mt-1 text-red-600">${cobrar.length}</strong></div></div>`;
+    html += `<div class="flex flex-wrap gap-2 items-center">
+      ${[7, 30, 90].map((d) => `<button type="button" class="eg-reinc-chip ${egReinc.period === d ? "on" : ""}" onclick="window.egReincSetPeriod(${d})">${d} dias</button>`).join("")}
+      <select class="eg-reinc-chip" onchange="window.egReincSetFeeder(this.value)"><option value="">Todos os alimentadores</option>${feeders.map((f) => `<option value="${escapeHtml(f)}" ${egReinc.feeder === f ? "selected" : ""}>${escapeHtml(f)}</option>`).join("")}</select>
+      <select class="eg-reinc-chip" onchange="window.egReincSetTipo(this.value)"><option value="">Todos os dispositivos</option>${tipos.map((t) => `<option value="${escapeHtml(t)}" ${egReinc.tipo === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select></div>`;
+    if (egReinc.preview) html += egReincPreviewHtml();
+    if (cobrar.length) html += `<div class="eg-reinc-card border-red-300"><h3 class="font-black text-red-600 mb-2">🚨 Cobrar hoje — voltou a desarmar após ordem concluída</h3>` +
+      cobrar.map((c) => `<button type="button" class="eg-reinc-row mb-2" style="--c:#dc2626" onclick="window.egReincDetail(${jsString(c.g.key)})"><strong class="text-lg">${escapeHtml(c.g.ponto)}</strong><span>${escapeHtml(c.g.alimentador)} · ordem ${escapeHtml(c.order.osProject || "")} concluída em ${formatDateBR(c.fim)} · ${c.depois.length} desarme(s) depois</span></button>`).join("") + "</div>";
+    html += `<div class="grid lg:grid-cols-2 gap-3">${egReincBars("Desarmes por semana", Object.entries(semanas))}${egReincBars("Desarmes por alimentador", Object.entries(porAlim).sort((a, b) => b[1] - a[1]))}</div>`;
+    html += `<h3 class="text-lg font-black">Ranking por ponto</h3><div class="space-y-2">` +
+      (groups.length ? groups.map((g, i) => {
+        const ordens = egReincOrdersAt(g);
+        const abertas = ordens.filter((o) => egOrderStage(o) !== "concluida").length;
+        let row = `<button type="button" class="eg-reinc-row" style="--c:${cor(g.count)}" onclick="window.egReincDetail(${jsString(g.key)})">
+          <strong class="text-2xl w-10 shrink-0">${i + 1}º</strong>
+          <span class="flex-1 min-w-0"><strong class="text-xl block">${escapeHtml(g.ponto)}</strong>
+          <span class="text-sm text-slate-500">${escapeHtml(g.alimentador)}${g.tipo ? " · " + escapeHtml(g.tipo) : ""} · último ${formatDateBR(g.last)}${g.intervalo !== null ? " · a cada ~" + g.intervalo + "d" : ""}${g.causaTop ? " · causa: " + escapeHtml(g.causaTop[0]) : ""}${abertas ? " · " + abertas + " ordem(ns) aberta(s)" : " · sem ordem aberta"}</span></span>
+          <strong class="text-3xl" style="color:${cor(g.count)}">${g.count}</strong></button>`;
+        if (egReinc.detailKey === g.key) {
+          row += `<div class="eg-reinc-card ml-2">
+            <h4 class="font-black mb-2">${escapeHtml(g.ponto)} · ${escapeHtml(g.alimentador)}</h4>
+            <p class="text-sm mb-2"><strong>Causas:</strong> ${Object.entries(g.items.reduce((m, it) => { const c = it.causa || "Não informada"; m[c] = (m[c] || 0) + (Number(it.quantidade) || 1); return m; }, {})).map(([c, n]) => escapeHtml(c) + " (" + n + ")").join(" · ")}</p>
+            <p class="text-sm font-black mt-3">Desarmes do relatório</p>
+            ${g.items.map((it) => `<div class="text-sm py-1 border-b border-slate-100 dark:border-slate-800">${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "causa não informada")}${it.quantidade > 1 ? " · " + it.quantidade + "x" : ""}${it.origemRelatorio ? " · " + escapeHtml(it.origemRelatorio) : ""}</div>`).join("")}
+            <p class="text-sm font-black mt-3">Ordens suas neste ponto</p>
+            ${ordens.length ? ordens.map((o) => `<button type="button" class="block text-left text-sm py-1 text-amber-700 dark:text-amber-400 font-bold" onclick="window.openOrderDetailModal(${jsString(o.id)})">${escapeHtml(o.osProject || o.id)} · ${escapeHtml(o.category || "")} · etapa ${escapeHtml(egOrderStage(o))}</button>`).join("") : "<p class='text-sm text-slate-500'>Nenhuma ordem neste ponto ainda.</p>"}
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCreateOrder(${jsString(g.ponto)},${jsString(g.alimentador)},${jsString(g.tipo)})">＋ Criar ordem neste ponto</button>
+              <button type="button" class="px-4 py-3 rounded-2xl border-2 border-amber-500 font-black" onclick="window.egReincCreateOrder(${jsString(g.ponto)},${jsString(g.alimentador)},${jsString(g.tipo)})">Cadastrar defeito aqui</button>
+            </div></div>`;
+        }
+        return row;
+      }).join("") : `<div class="eg-reinc-card text-center text-slate-500">Nenhum desarme neste filtro. Limpe período/alimentador/dispositivo.</div>`) + "</div>";
+    body.innerHTML = html;
+  };
+  function egReincPreviewHtml() {
+    const pv = egReinc.preview; if (!pv) return "";
+    return `<div class="eg-reinc-card border-amber-400"><h3 class="font-black">Prévia da importação — ${escapeHtml(pv.origem)}</h3>
+      <p class="text-sm mt-1">${pv.novos.length} incidência(s) nova(s) · ${pv.duplicadas} duplicada(s) ignorada(s) · ${pv.invalidas} linha(s) inválida(s)</p>
+      <div class="text-sm mt-2 max-h-48 overflow-auto">${pv.novos.slice(0, 30).map((it) => `<div class="py-1 border-b border-slate-100 dark:border-slate-800">${escapeHtml(it.ponto)} · ${escapeHtml(it.alimentador)} · ${formatDateBR(egReincDate(it))} · ${escapeHtml(it.causa || "")}</div>`).join("")}${pv.novos.length > 30 ? "<div>… e mais " + (pv.novos.length - 30) + "</div>" : ""}</div>
+      <div class="flex gap-2 mt-3"><button type="button" class="px-5 py-3 rounded-2xl bg-emerald-600 text-white font-black" onclick="window.egReincConfirmImport()">Confirmar importação</button>
+      <button type="button" class="px-5 py-3 rounded-2xl border-2 font-black" onclick="window.egReincCancelImport()">Cancelar</button></div></div>`;
+  }
+  window.egReincCancelImport = function () { egReinc.preview = null; window.egRenderReincidencia(); };
+  window.egReincConfirmImport = async function () {
+    const pv = egReinc.preview; const col = egReincCol();
+    if (!pv || !col) { showToast("Faça login para importar.", "error"); return; }
+    try {
+      let batch = db.batch(); let n = 0;
+      for (const it of pv.novos) {
+        batch.set(col.doc(egReincDocId(it)), it, { merge: false }); n++;
+        if (n % 400 === 0) { await batch.commit(); batch = db.batch(); }
+      }
+      await batch.commit();
+      egReinc.preview = null;
+      showToast(n + " incidência(s) importada(s) para a reincidência.", "success");
+    } catch (e) { showToast("Não importou: " + (e && e.message || e), "error"); }
+  };
+  function egReincParseCsv(text) {
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+    if (!lines.length) return [];
+    const sep = lines[0].includes(";") ? ";" : ",";
+    const head = lines[0].split(sep).map((h) => egReincNorm(h).toLowerCase());
+    return lines.slice(1).map((line) => {
+      const cells = []; let cur = "", q = false;
+      for (const ch of line) { if (ch === '"') q = !q; else if (ch === sep && !q) { cells.push(cur); cur = ""; } else cur += ch; }
+      cells.push(cur);
+      const o = {}; head.forEach((h, i) => { o[h] = (cells[i] || "").trim(); }); return o;
+    });
+  }
+  function egReincNormalizeRow(r, origem) {
+    const get = (...ks) => { for (const k of ks) { const v = r[k] ?? r[egReincNorm(k).toLowerCase()]; if (v !== undefined && v !== "") return v; } return ""; };
+    const ponto = String(get("ponto", "pontoEletrico", "dispositivo_id", "equipamento")).trim();
+    const alimentador = String(get("alimentador", "circuito", "feeder")).trim().toUpperCase();
+    let dataHora = String(get("dataHora", "data_hora", "data", "datetime")).trim();
+    const hora = String(get("hora")).trim(); if (hora && !/\d{1,2}:\d{2}/.test(dataHora)) dataHora += " " + hora;
+    const d = parseDateValue(dataHora.replace(/^(\d{2})\/(\d{2})\/(\d{4})/, "$3-$2-$1"));
+    if (!ponto || !d) return null;
+    const it = {
+      ponto, alimentador,
+      dataHora: d.toISOString(),
+      causa: String(get("causa", "motivo")).trim(),
+      dispositivo: String(get("dispositivo", "tipo", "tipoDispositivo")).trim(),
+      quantidade: Math.max(1, Number(get("quantidade", "qtd", "desarmes")) || 1),
+      origemRelatorio: String(get("origemRelatorio", "origem", "relatorio") || origem).trim(),
+      importadoEm: new Date().toISOString()
+    };
+    it.chave = egReincKeyOf(it);
+    return it;
+  }
+  window.egReincImportFile = async function (event) {
+    const file = event.target.files && event.target.files[0]; event.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      let rows;
+      if (/\.json$/i.test(file.name)) { const j = JSON.parse(text); rows = Array.isArray(j) ? j : (j.incidencias || j.items || []); }
+      else rows = egReincParseCsv(text);
+      const existentes = new Set(egReinc.items.map(egReincKeyOf));
+      const vistos = new Set(); const novos = []; let duplicadas = 0, invalidas = 0;
+      rows.forEach((r) => {
+        const it = egReincNormalizeRow(r, file.name);
+        if (!it) { invalidas++; return; }
+        if (existentes.has(it.chave) || vistos.has(it.chave)) { duplicadas++; return; }
+        vistos.add(it.chave); novos.push(it);
+      });
+      egReinc.preview = { origem: file.name, novos, duplicadas, invalidas };
+      window.egRenderReincidencia();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) { showToast("Arquivo não lido: " + (e && e.message || e), "error"); }
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     syncCreateCategoryGrid();
     const savedTheme = localStorage.getItem("eletrogestao_theme");
@@ -8120,6 +8373,7 @@ Clique fora da imagem ou em Fechar para voltar.
 <button type="button" onclick="window.switchTab('map')" id="mnav-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
 <button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem"><span class="eg-plus">＋</span><span>Nova</span></button>
 <button type="button" onclick="window.switchTab('list')" id="mnav-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Demandas</span></button>
+<button type="button" onclick="window.switchTab('reincidencia')" id="mnav-reincidencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>Reincid.</span></button>
 <button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V11M11 20V4M17 20v-7M3 20h18"/></svg><span>Dashboard</span></button>
 </div>
 </body>
