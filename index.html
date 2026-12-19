@@ -1089,6 +1089,10 @@ main{justify-content:flex-start!important}
 .eg-reinc-chip{min-height:48px;padding:.6rem 1rem;border-radius:999px;border:2px solid #e2e8f0;font-weight:900;background:#fff}
 .dark .eg-reinc-chip{background:#0f172a;border-color:#334155}
 .eg-reinc-chip.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.eg-reinc-mapbtn{min-height:48px;padding:.65rem .9rem;border-radius:1rem;border:2px solid #38bdf8;background:#e0f2fe;color:#0369a1;font-weight:900;white-space:nowrap}
+.dark .eg-reinc-mapbtn{background:#082f49;color:#7dd3fc}
+.eg-reinc-route-btn{min-height:48px;padding:.65rem .9rem;border-radius:1rem;border:2px solid #16a34a;background:#dcfce7;color:#166534;font-weight:900;white-space:nowrap}
+.dark .eg-reinc-route-btn{background:#052e16;color:#86efac}
 /* ===== eg-resposta-chefe-v45 ===== */
 .eg-resp-badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;font-weight:900;border:1px solid}
 .eg-resp-pend{color:#b45309;background:#fffbeb;border-color:#f59e0b}
@@ -8384,6 +8388,115 @@ Clique fora da imagem ou em Fechar para voltar.
     return `<div class="eg-reinc-card"><h3 class="font-black mb-3">${escapeHtml(title)}</h3>` +
       entries.map(([label, n]) => `<div class="flex items-center gap-3 mb-2"><span class="w-24 shrink-0 text-xs font-black">${escapeHtml(label)}</span><div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full"><div class="eg-reinc-bar" style="width:${Math.max(4, n / max * 100)}%"></div></div><strong>${n}</strong></div>`).join("") + "</div>";
   }
+
+  // ===== eg-reincidencia-mapa-rota-v46 =====
+  egReinc.dbCache = egReinc.dbCache || {};
+  egReinc.mapPoint = null;
+  async function egReincLoadDb(feeder) {
+    const f = egReincNorm(feeder);
+    if (egReinc.dbCache[f]) return egReinc.dbCache[f];
+    let db = null;
+    if (/^PIN(0[1-9]|1[01])$/.test(f)) {
+      if (!window.EG_PONTOS_PIN) {
+        await new Promise((resolve, reject) => { const sc=document.createElement("script"); sc.src="./pontos-pin.js"; sc.onload=resolve; sc.onerror=reject; document.head.appendChild(sc); });
+      }
+      db = window.EG_PONTOS_PIN || {};
+    } else if (f) {
+      const data = await egLoadFeederFile(f);
+      db = {}; for (const [name,e] of Object.entries(data.p||{})) db[name]=[e[0],e[1],f,e[2],e[3]];
+      window.EG_BASE_FEEDER = null;
+    } else db = await egLoadPontos();
+    egReinc.dbCache[f] = db; return db;
+  }
+  async function egReincResolvePoint(g) {
+    try {
+      const db = await egReincLoadDb(g.alimentador);
+      let pt = egLookupPoint(db, g.ponto);
+      if (pt && pt.ambiguous) {
+        const cand = pt.ambiguous.map((n)=>egDecodePoint(n,db[n])).find((x)=>egReincNorm(x.alim)===egReincNorm(g.alimentador));
+        pt = cand || null;
+      }
+      if (pt && isFinite(pt.lat) && isFinite(pt.lng)) return pt;
+    } catch(e) {}
+    const ord = egReincOrdersAt(g).find((o)=>hasValidCoords(o));
+    if (ord) return { name: g.ponto, lat:Number(ord.lat), lng:Number(ord.lng), alim:g.alimentador, categoria:"", fromOrder:ord.osProject||ord.id };
+    return null;
+  }
+  function egReincRouteUrl(coordsList) {
+    const pts = coordsList.map((c)=>Number(c.lat)+","+Number(c.lng));
+    if (pts.length===1) return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pts[0])+"&travelmode=driving";
+    return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pts[pts.length-1])+"&waypoints="+encodeURIComponent(pts.slice(0,-1).join("|"))+"&travelmode=driving";
+  }
+  window.egReincRoutePoint = async function(key) {
+    const g = egReincGroupByKey(key); if(!g) return;
+    const pt = await egReincResolvePoint(g);
+    if(!pt){ showToast("Ponto "+g.ponto+" não localizado na base nem em ordem vinculada. Abra o mapa e busque manualmente.","warn"); return; }
+    window.open(egReincRouteUrl([pt]),"_blank","noopener,noreferrer");
+  };
+  window.egReincRouteFromMap = function() {
+    const pt = egReinc.mapPoint || egLastPoint;
+    if(!pt || !isFinite(pt.lat)){ showToast("Sem coordenada para traçar a rota.","warn"); return; }
+    window.open(egReincRouteUrl([pt]),"_blank","noopener,noreferrer");
+  };
+  window.egReincRoutePendentes = async function() {
+    const groups = egReincGroups(egReincFiltered()).filter((g)=>egReincRespState(g)!=="respondido");
+    if(!groups.length){ showToast("Nenhum ponto pendente neste filtro.","info"); return; }
+    showToast("Montando rota dos pendentes por proximidade…","info");
+    const resolved=[]; let missing=0;
+    for(const g of groups){ const pt=await egReincResolvePoint(g); if(pt) resolved.push({g,pt}); else missing++; }
+    if(!resolved.length){ showToast("Nenhum pendente localizado na base. Busque manualmente no mapa.","warn"); return; }
+    let start=null;
+    try{ start=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition((p)=>res({lat:p.coords.latitude,lng:p.coords.longitude}),rej,{timeout:6000,maximumAge:60000})); }catch(e){}
+    const pool=resolved.slice(); const ordered=[]; let cur=start;
+    while(pool.length){
+      let bi=0,bd=Infinity;
+      if(cur) pool.forEach((x,i)=>{ const d=egHaversineM(cur.lat,cur.lng,x.pt.lat,x.pt.lng); if(d<bd){bd=d;bi=i;} });
+      const nxt=pool.splice(bi,1)[0]; ordered.push(nxt); cur=nxt.pt;
+    }
+    const route=ordered.slice(0,10);
+    const extra=ordered.length-route.length;
+    showToast("Rota com "+route.length+" ponto(s)"+(start?" a partir da sua localização":"")+(extra?" · "+extra+" ficaram para a próxima rota (limite do Google Maps)":"")+(missing?" · "+missing+" não localizado(s)":"")+".","success");
+    window.open(egReincRouteUrl(route.map((x)=>x.pt)),"_blank","noopener,noreferrer");
+  };
+  window.egReincBack = function(){ window.switchTab("reincidencia"); window.egRenderReincidencia(); };
+  window.egReincShowOnMap = async function(key) {
+    const g = egReincGroupByKey(key); if(!g) return;
+    const pt = await egReincResolvePoint(g);
+    window.switchTab("map");
+    if(!pt){
+      setTimeout(()=>{ const inp=document.getElementById("mapPointSearch"); if(inp){inp.value=g.ponto; inp.focus();}
+        egSetHint("mapPointHint","Ponto "+g.ponto+" ("+g.alimentador+") não encontrado na base nem em ordem vinculada. Confira o código e busque manualmente aqui.","warn");
+        showToast("Ponto "+g.ponto+" não localizado. Busque manualmente no mapa.","warn"); },150);
+      return;
+    }
+    const feeder=egReincNorm(pt.alim||g.alimentador);
+    if(feeder && !egBase.selected.includes(feeder) && egBase.selected.length<EG_MAX_FEEDERS){
+      try{ await window.egAddFeeder(feeder); }catch(e){}
+    }
+    setTimeout(()=>{
+      egShowPointOnMap(pt);
+      egReinc.mapPoint=pt;
+      const ordens=egReincOrdersAt(g);
+      const abertas=ordens.filter((o)=>egOrderStage(o)!=="concluida");
+      const estado=egReincRespState(g);
+      const estadoTxt=estado==="respondido"?"✅ respondido ao chefe":estado==="parcial"?"✏️ resposta em preenchimento":"⏳ aguardando fiscalização/resposta ao chefe";
+      const card=document.querySelector("#mapOrderCard .eg-point-card");
+      if(card){
+        const div=document.createElement("div");
+        div.innerHTML=`<div style="margin-top:.7rem;padding:.75rem;border-radius:.9rem;background:#fff7ed;border:2px solid #fdba74;color:#7c2d12">
+          <div style="font-weight:900">🔁 Reincidência: ${g.count} desarme(s) no período</div>
+          <div style="font-size:.82rem;margin-top:.25rem">${estadoTxt}</div>
+          <div style="font-size:.82rem;margin-top:.25rem">${ordens.length?ordens.length+" ordem(ns) neste ponto"+(abertas.length?" · "+abertas.length+" aberta(s)":""):"Sem ordem neste ponto ainda."}</div>
+          ${pt.fromOrder?`<div style="font-size:.78rem;margin-top:.25rem">Coordenada da ordem vinculada ${escapeHtml(String(pt.fromOrder))}.</div>`:""}
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+            <button type="button" onclick="window.egReincRouteFromMap()" style="flex:1;min-height:48px;padding:.75rem;border-radius:.9rem;background:#16a34a;color:#fff;font-weight:900">🧭 Criar rota</button>
+            <button type="button" onclick="window.egReincBack()" style="flex:1;min-height:48px;padding:.75rem;border-radius:.9rem;background:#fff;color:#9a3412;border:2px solid #fb923c;font-weight:900">↩ Voltar à Reincidência</button>
+          </div></div>`;
+        card.appendChild(div);
+      }
+    },200);
+  };
+
   window.egRenderReincidencia = function () {
     const body = document.getElementById("egReincBody"); if (!body) return;
     if (!egReinc.items.length) {
@@ -8420,6 +8533,7 @@ Clique fora da imagem ou em Fechar para voltar.
       <p class="text-sm text-slate-500 mb-2">${respondidos} respondido(s). Fiscalize cada ponto, preencha motivo, ação e prazo no detalhe dele e copie a resposta pronta.</p>
       ${pendentes.length ? pendentes.map((g) => `<button type="button" class="eg-reinc-row mb-2" style="--c:#f59e0b" onclick="window.egReincDetail(${jsString(g.key)})"><strong class="text-lg">${escapeHtml(g.ponto)}</strong><span class="flex-1">${escapeHtml(g.alimentador)} · ${g.count} desarme(s)</span>${egReincRespBadge(g)}</button>`).join("") : `<p class="text-sm font-black text-emerald-600">✅ Todos os pontos deste filtro respondidos.</p>`}
       <div class="flex flex-wrap gap-2 mt-2">
+        <button type="button" class="eg-reinc-route-btn" onclick="window.egReincRoutePendentes()">🧭 Rota dos pendentes</button>
         <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCopyAll()">📋 Copiar todas as respostas</button>
         <button type="button" class="px-4 py-3 rounded-2xl border-2 font-black" onclick="window.egReincExport('txt')">⬇ Exportar texto</button>
         <button type="button" class="px-4 py-3 rounded-2xl border-2 font-black" onclick="window.egReincExport('csv')">⬇ Exportar CSV</button>
@@ -8432,11 +8546,11 @@ Clique fora da imagem ou em Fechar para voltar.
       (groups.length ? groups.map((g, i) => {
         const ordens = egReincOrdersAt(g);
         const abertas = ordens.filter((o) => egOrderStage(o) !== "concluida").length;
-        let row = `<button type="button" class="eg-reinc-row" style="--c:${cor(g.count)}" onclick="window.egReincDetail(${jsString(g.key)})">
+        let row = `<div class="flex gap-2 items-stretch"><button type="button" class="eg-reinc-row flex-1 min-w-0" style="--c:${cor(g.count)}" onclick="window.egReincDetail(${jsString(g.key)})">
           <strong class="text-2xl w-10 shrink-0">${i + 1}º</strong>
           <span class="flex-1 min-w-0"><strong class="text-xl block">${escapeHtml(g.ponto)}</strong>
           <span class="text-sm text-slate-500">${escapeHtml(g.alimentador)}${g.tipo ? " · " + escapeHtml(g.tipo) : ""} · último ${formatDateBR(g.last)}${g.intervalo !== null ? " · a cada ~" + g.intervalo + "d" : ""}${g.causaTop ? " · causa: " + escapeHtml(g.causaTop[0]) : ""}${abertas ? " · " + abertas + " ordem(ns) aberta(s)" : " · sem ordem aberta"}</span></span>
-          <span class="shrink-0 text-right"><strong class="text-3xl block" style="color:${cor(g.count)}">${g.count}</strong>${egReincRespBadge(g)}</span></button>`;
+          <span class="shrink-0 text-right"><strong class="text-3xl block" style="color:${cor(g.count)}">${g.count}</strong>${egReincRespBadge(g)}</span></button><button type="button" class="eg-reinc-mapbtn" onclick="window.egReincShowOnMap(${jsString(g.key)})">🗺 Ver no mapa</button></div>`;
         if (egReinc.detailKey === g.key) {
           row += `<div class="eg-reinc-card ml-2">
             <h4 class="font-black mb-2">${escapeHtml(g.ponto)} · ${escapeHtml(g.alimentador)}</h4>
@@ -8447,6 +8561,8 @@ Clique fora da imagem ou em Fechar para voltar.
             ${ordens.length ? ordens.map((o) => `<button type="button" class="block text-left text-sm py-1 text-amber-700 dark:text-amber-400 font-bold" onclick="window.openOrderDetailModal(${jsString(o.id)})">${escapeHtml(o.osProject || o.id)} · ${escapeHtml(o.category || "")} · etapa ${escapeHtml(egOrderStage(o))}</button>`).join("") : "<p class='text-sm text-slate-500'>Nenhuma ordem neste ponto ainda.</p>"}
             ${egReincRespFormHtml(g, ordens)}
             <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" class="eg-reinc-mapbtn" onclick="window.egReincShowOnMap(${jsString(g.key)})">🗺 Ver no mapa</button>
+              <button type="button" class="eg-reinc-route-btn" onclick="window.egReincRoutePoint(${jsString(g.key)})">🧭 Criar rota</button>
               <button type="button" class="px-4 py-3 rounded-2xl bg-amber-500 text-slate-950 font-black" onclick="window.egReincCreateOrder(${jsString(g.ponto)},${jsString(g.alimentador)},${jsString(g.tipo)})">＋ Criar ordem neste ponto</button>
               <button type="button" class="px-4 py-3 rounded-2xl border-2 border-amber-500 font-black" onclick="window.egReincCreateOrder(${jsString(g.ponto)},${jsString(g.alimentador)},${jsString(g.tipo)})">Cadastrar defeito aqui</button>
             </div></div>`;
