@@ -404,6 +404,8 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 /* 1. Folhas/modais acima da barra inferior; rodapé sempre visível */
 #orderDetailModal,#editOrderModal,#archivedModal,#unmappedModal,#fiscalizarModal,#confirmDeleteModal{z-index:120!important}
 #photoLightboxModal{z-index:130!important}
+#egStageModal{z-index:132!important}
+#egPdfModal{z-index:134!important}
 #toastContainer{z-index:140!important}
 @media (max-width:1024px){
   main{padding-bottom:calc(var(--eg-nav-h) + 2.5rem)!important}
@@ -2144,8 +2146,10 @@ Clique fora da imagem ou em Fechar para voltar.
 <div id="egPdfModal" role="dialog" aria-modal="true" aria-labelledby="egPdfTitle" class="fixed inset-0 bg-slate-950/85 z-[70] flex flex-col p-3 hidden">
 <div class="flex items-center justify-between gap-3 pb-3">
 <h3 id="egPdfTitle" class="text-white font-black text-sm truncate">Documento</h3>
+<button type="button" id="egPdfDownloadBtn" onclick="window.egDownloadPdf()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shrink-0 hidden">⬇ Baixar PDF</button>
 <button type="button" onclick="window.egClosePdfModal()" aria-label="Fechar documento" class="w-12 h-12 rounded-full bg-white/10 text-white font-black shrink-0">✕</button>
 </div>
+<div id="egPdfStatus" class="text-white/80 text-xs pb-2 hidden"></div>
 <iframe id="egPdfFrame" title="Documento anexado" class="flex-1 w-full rounded-2xl bg-white"></iframe>
 </div>
 
@@ -5601,7 +5605,8 @@ Clique fora da imagem ou em Fechar para voltar.
     const doFetch = (tk) => fetch(path.startsWith("http") ? path : "https://www.googleapis.com" + path, {
       method: opts.method || "GET",
       headers: { Authorization: "Bearer " + tk, ...(opts.headers || {}) },
-      body: opts.body
+      body: opts.body,
+      signal: opts.signal
     });
     let resp = await doFetch(token);
     if (resp.status === 401 && interactive) {
@@ -6035,6 +6040,24 @@ Clique fora da imagem ou em Fechar para voltar.
       if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
     } catch (err) { showToast("Erro ao remover anexo: " + err.message, "error"); }
   };
+  let egPdfBlobUrl = null, egPdfName = "";
+  function egShowPdf(url, name, statusText) {
+    const frame = document.getElementById("egPdfFrame");
+    const title = document.getElementById("egPdfTitle");
+    const status = document.getElementById("egPdfStatus");
+    const dl = document.getElementById("egPdfDownloadBtn");
+    if (title) title.textContent = name;
+    if (status) { status.textContent = statusText || ""; status.classList.toggle("hidden", !statusText); }
+    if (dl) dl.classList.toggle("hidden", !url);
+    if (frame) frame.src = url || "about:blank";
+    document.getElementById("egPdfModal")?.classList.remove("hidden");
+  }
+  window.egDownloadPdf = function () {
+    if (!egPdfBlobUrl) return;
+    const a = document.createElement("a");
+    a.href = egPdfBlobUrl; a.download = egPdfName || "documento.pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
   window.egViewAttachment = async function (orderId, attachId) {
     const order = state.orders.find((o) => o.id === orderId);
     const att = order && (order.attachments || []).find((a) => a.id === attachId);
@@ -6042,27 +6065,26 @@ Clique fora da imagem ou em Fechar para voltar.
     const isPdf = (att.contentType || "").includes("pdf") || /\.pdf$/i.test(att.name);
     const isImg = (att.contentType || "").startsWith("image/");
     if (!att.driveFileId && att.url) { // anexo antigo (v29, Firebase Storage)
-      if (isPdf) {
-        const frame = document.getElementById("egPdfFrame");
-        const title = document.getElementById("egPdfTitle");
-        if (frame) frame.src = att.url;
-        if (title) title.textContent = att.name;
-        document.getElementById("egPdfModal")?.classList.remove("hidden");
-      } else if (isImg) window.openPhotoLightbox(att.url, att.name, att.name.replace(/\.[^.]+$/, ""));
+      if (isPdf) { egPdfBlobUrl = att.url; egPdfName = att.name; egShowPdf(att.url, att.name, ""); }
+      else if (isImg) window.openPhotoLightbox(att.url, att.name, att.name.replace(/\.[^.]+$/, ""));
       else window.open(att.url, "_blank", "noopener,noreferrer");
       return;
     }
+    if (isPdf) egShowPdf(null, att.name, "Buscando o PDF na pasta da ordem no Drive…");
     try {
       showToast("Abrindo do Drive…", "info");
-      const resp = await egDriveFetch(`/drive/v3/files/${att.driveFileId}?alt=media`, {}, true);
-      const blob = await resp.blob();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
+      let resp;
+      try {
+        resp = await egDriveFetch(`/drive/v3/files/${att.driveFileId}?alt=media`, { signal: ctrl.signal }, true);
+      } finally { clearTimeout(timer); }
+      const raw = await resp.blob();
+      const blob = isPdf && raw.type !== "application/pdf" ? new Blob([raw], { type: "application/pdf" }) : raw;
       const blobUrl = URL.createObjectURL(blob);
       if (isPdf) {
-        const frame = document.getElementById("egPdfFrame");
-        const title = document.getElementById("egPdfTitle");
-        if (frame) frame.src = blobUrl;
-        if (title) title.textContent = att.name;
-        document.getElementById("egPdfModal")?.classList.remove("hidden");
+        egPdfBlobUrl = blobUrl; egPdfName = att.name;
+        egShowPdf(blobUrl, att.name, "Se o PDF não aparecer aqui, toque em Baixar PDF.");
       } else if (isImg) {
         window.openPhotoLightbox(blobUrl, att.name, att.name.replace(/\.[^.]+$/, ""));
       } else {
@@ -6071,7 +6093,13 @@ Clique fora da imagem ou em Fechar para voltar.
         document.body.appendChild(a); a.click(); a.remove();
         showToast("Pré-APR baixada do Drive.", "success");
       }
-    } catch (err) { showToast(err.message || String(err), "error"); }
+    } catch (err) {
+      const msg = err && err.name === "AbortError"
+        ? "O Drive demorou demais para entregar o arquivo. Confira o sinal e toque no anexo de novo."
+        : (err.message || String(err));
+      if (isPdf) egShowPdf(null, att.name, "Não consegui abrir o PDF: " + msg);
+      showToast(msg, "error");
+    }
   };
   window.egClosePdfModal = function () {
     const frame = document.getElementById("egPdfFrame");
