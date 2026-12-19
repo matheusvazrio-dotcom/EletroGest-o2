@@ -405,6 +405,10 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 #orderDetailModal,#editOrderModal,#archivedModal,#unmappedModal,#fiscalizarModal,#confirmDeleteModal{z-index:120!important}
 #photoLightboxModal{z-index:130!important}
 #egStageModal{z-index:132!important}
+.eg-inspect-choice{min-height:76px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.2rem;font-size:1rem}
+.eg-inspect-choice span{font-size:.72rem;font-weight:700;opacity:.75}
+.eg-inspect-choice[data-inspect="ok"][aria-pressed="true"]{border-color:#1e7d4f;background:#ecfdf5;color:#14532d;box-shadow:0 0 0 3px rgba(30,125,79,.2)}
+.eg-inspect-choice[data-inspect="pendencia"][aria-pressed="true"]{border-color:#d97706;background:#fffbeb;color:#92400e;box-shadow:0 0 0 3px rgba(217,119,6,.2)}
 #egPdfModal{z-index:134!important}
 #toastContainer{z-index:140!important}
 @media (max-width:1024px){
@@ -2127,8 +2131,10 @@ Clique fora da imagem ou em Fechar para voltar.
 <button type="button" onclick="window.egCloseStageModal()" aria-label="Fechar" class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 font-black">✕</button>
 </div>
 <div class="p-4 space-y-4 overflow-y-auto">
-<div><div class="text-xs font-black uppercase text-slate-500 mb-2">Vai para onde?</div>
+<div><div id="egStageDestLabel" class="text-xs font-black uppercase text-slate-500 mb-2">Vai para onde?</div>
 <div id="egStageDestChoices" class="grid grid-cols-1 gap-2"></div></div>
+<div id="egStageInspectDestWrap" class="hidden"><div class="text-xs font-black uppercase text-slate-500 mb-2">Volta para onde?</div>
+<div id="egStageInspectDestChoices" class="grid grid-cols-1 gap-2"></div></div>
 <div id="egStageReasonWrap" class="hidden"><div class="text-xs font-black uppercase text-slate-500 mb-2">Motivo</div>
 <div id="egStageReasonChoices" class="grid grid-cols-2 gap-2"></div></div>
 <div id="egStagePartialWrap" class="hidden space-y-3">
@@ -2143,6 +2149,9 @@ Clique fora da imagem ou em Fechar para voltar.
 <input type="text" id="egStageProtocol" placeholder="Ex: PRJ-2026-1184" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
 <div><label for="egStageNote" class="block text-xs font-bold uppercase text-slate-500 mb-1">Observação (opcional)</label>
 <input type="text" id="egStageNote" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500"></div>
+<div id="egStageInspectPhotoWrap" class="hidden"><div class="text-xs font-bold uppercase text-slate-500 mb-1">Foto depois (opcional)</div>
+<label class="eg-attach-add">📷 Anexar foto<input type="file" class="hidden" accept="image/*" onchange="window.egAttachInspectPhoto(this)"></label>
+<p class="text-[11px] text-slate-500 mt-1">Vai para a subpasta da ordem no Drive. Também dá para anexar depois, no dossiê.</p></div>
 <button type="button" id="egStageConfirmBtn" onclick="window.egConfirmStage()" class="w-full min-h-[56px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black">Confirmar</button>
 </div></div></div>
 <!-- MODAL: PDF DO DOSSIÊ -->
@@ -5228,6 +5237,7 @@ Clique fora da imagem ou em Fechar para voltar.
     { id: "pedido-interno", label: "Pedido interno" }
   ];
   const EG_BACK_REASONS = ["Execução parcial", "Problema em campo", "Material faltando", "Acesso negado", "Ajustar projeto"];
+  const EG_INSPECT_REASONS = ["Execução parcial", "Pendência encontrada", "Material faltando", "Acesso negado", "Outro"];
   const EG_ADVANCE_LABELS = { origem: "Validar a ordem", validada: "Concluir o projeto", projeto: "Enviar à programação", enviada: "Programar a execução", programada: "Marcar como executada", executada: "Fiscalizar em campo", fiscalizada: "Concluir e tirar da lista" };
   const EG_ATTACH_KINDS = [
     { id: "croqui", label: "Croqui (PDF)", accept: ".pdf,application/pdf" },
@@ -5237,7 +5247,7 @@ Clique fora da imagem ou em Fechar para voltar.
     { id: "foto-depois", label: "Foto depois", accept: "image/*" }
   ];
   const EG_ATTACH_MAX_BYTES = 15 * 1024 * 1024;
-  const egStageCtx = { orderId: null, mode: "advance", dest: null, reason: null };
+  const egStageCtx = { orderId: null, mode: "advance", dest: null, reason: null, inspect: null };
 
   function egStageMeta(id) { return EG_STAGES.find((s) => s.id === id) || EG_STAGES[0]; }
   function egStageIndex(id) { const i = EG_STAGES.findIndex((s) => s.id === id); return i < 0 ? 0 : i; }
@@ -5319,6 +5329,16 @@ Clique fora da imagem ou em Fechar para voltar.
       payload.fiscalizadaBy = state.user?.email || state.user?.uid || "";
     }
     await getDocRefForOrder(order.id).update(payload);
+    // Atualiza a cópia local: permite encadear duas transições seguidas
+    // (ex.: Executada → Fiscalizada → Concluída) sem perder histórico.
+    order.stage = dest;
+    order.stageSince = entry.date;
+    order.stageHistory = stageHistory;
+    order.history = history;
+    order.status = payload.status;
+    if (payload.completionDate !== undefined) order.completionDate = payload.completionDate;
+    if (payload.scheduledDate) order.scheduledDate = payload.scheduledDate;
+    if (payload.projectProtocol !== undefined) order.projectProtocol = payload.projectProtocol;
     return entry;
   }
 
@@ -5329,15 +5349,26 @@ Clique fora da imagem ou em Fechar para voltar.
     egStageCtx.orderId = orderId;
     egStageCtx.mode = mode === "back" ? "back" : "advance";
     egStageCtx.reason = null;
+    egStageCtx.inspect = null;
     const cur = egOrderStage(order);
     const idx = egStageIndex(cur);
+    // Fiscalização (v38): a partir de Executada são duas rotas — serviço OK
+    // finaliza; com pendências, reprograma. O Voltar etapa genérico continua.
+    const isInspect = egStageCtx.mode === "advance" && cur === "executada";
     const title = document.getElementById("egStageModalTitle");
     const sub = document.getElementById("egStageModalSub");
-    if (title) title.textContent = egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
+    if (title) title.textContent = isInspect ? "🔍 Fiscalizar a execução" : egStageCtx.mode === "back" ? "↩ Voltar etapa" : "➡ Avançar etapa";
     if (sub) sub.textContent = `${order.osProject || order.id} · etapa atual: ${egStageMeta(cur).label}`;
+    const destLabel = document.getElementById("egStageDestLabel");
+    if (destLabel) destLabel.textContent = isInspect ? "Como foi a fiscalização?" : "Vai para onde?";
     const destBox = document.getElementById("egStageDestChoices");
     let dests = [];
-    if (egStageCtx.mode === "advance") {
+    if (isInspect) {
+      egStageCtx.dest = null;
+      if (destBox) destBox.innerHTML =
+        `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="ok" aria-pressed="false" onclick="window.egPickInspect('ok')">✅ Fiscalizada — serviço OK, finalizar<span>registra a fiscalização e conclui a ordem</span></button>`
+        + `<button type="button" class="eg-choice eg-inspect-choice" data-inspect="pendencia" aria-pressed="false" onclick="window.egPickInspect('pendencia')">⚠️ Fiscalizada — com pendências, reprogramar<span>volta para a programação sem perder o histórico</span></button>`;
+    } else if (egStageCtx.mode === "advance") {
       dests = idx < EG_STAGES.length - 1 ? [EG_STAGES[idx + 1]] : [];
     } else {
       const backTargets = [
@@ -5352,11 +5383,13 @@ Clique fora da imagem ou em Fechar para voltar.
       dests = backTargets.filter((t) => egStageIndex(t.id) < idx)
         .map((t) => ({ id: t.id, label: t.label, color: egStageMeta(t.id).color }));
     }
-    egStageCtx.dest = dests.length ? dests[0].id : null;
-    if (destBox) {
-      destBox.innerHTML = dests.length ? dests.map((d) =>
-        `<button type="button" class="eg-choice eg-stage-choice" data-dest="${d.id}" aria-pressed="${String(egStageCtx.dest === d.id)}" onclick="window.egPickStageDest('${d.id}')">${escapeHtml(d.label)}</button>`).join("")
-        : `<p class="text-xs text-slate-500">${egStageCtx.mode === "back" ? "Esta ordem já está na primeira etapa." : "Esta ordem já está concluída."}</p>`;
+    if (!isInspect) {
+      egStageCtx.dest = dests.length ? dests[0].id : null;
+      if (destBox) {
+        destBox.innerHTML = dests.length ? dests.map((d) =>
+          `<button type="button" class="eg-choice eg-stage-choice" data-dest="${d.id}" aria-pressed="${String(egStageCtx.dest === d.id)}" onclick="window.egPickStageDest('${d.id}')">${escapeHtml(d.label)}</button>`).join("")
+          : `<p class="text-xs text-slate-500">${egStageCtx.mode === "back" ? "Esta ordem já está na primeira etapa." : "Esta ordem já está concluída."}</p>`;
+      }
     }
     const reasonWrap = document.getElementById("egStageReasonWrap");
     if (reasonWrap) reasonWrap.classList.toggle("hidden", egStageCtx.mode !== "back");
@@ -5365,6 +5398,10 @@ Clique fora da imagem ou em Fechar para voltar.
       reasonBox.innerHTML = EG_BACK_REASONS.map((r) =>
         `<button type="button" class="eg-choice eg-stage-choice" data-reason="${escapeHtml(r)}" aria-pressed="false" onclick="window.egPickStageReason(${jsString(r)})">${escapeHtml(r)}</button>`).join("");
     }
+    document.getElementById("egStageInspectDestWrap")?.classList.add("hidden");
+    document.getElementById("egStageInspectPhotoWrap")?.classList.add("hidden");
+    const confirmBtn = document.getElementById("egStageConfirmBtn");
+    if (confirmBtn) confirmBtn.textContent = "Confirmar";
     const partial = document.getElementById("egStagePartialWrap");
     if (partial) partial.classList.add("hidden");
     const doneEl = document.getElementById("egStageDone"); if (doneEl) doneEl.value = "";
@@ -5379,22 +5416,55 @@ Clique fora da imagem ou em Fechar para voltar.
     const sched = document.getElementById("egStageSchedDate");
     if (sched && order) sched.value = toInputDateValue(order.scheduledDate);
     const protoWrap = document.getElementById("egStageProtoWrap");
-    if (protoWrap) protoWrap.classList.toggle("hidden", egStageCtx.dest !== "enviada");
+    if (protoWrap) protoWrap.classList.toggle("hidden", egStageCtx.dest !== "enviada" || Boolean(egStageCtx.inspect));
     const proto = document.getElementById("egStageProtocol");
     if (proto && order) proto.value = order.projectProtocol || "";
   }
   window.egPickStageDest = function (dest) {
     egStageCtx.dest = dest;
-    document.querySelectorAll("#egStageDestChoices button").forEach((b) =>
+    document.querySelectorAll("#egStageDestChoices button, #egStageInspectDestChoices button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.dest === dest)));
     egSyncStageModalFields(state.orders.find((o) => o.id === egStageCtx.orderId));
+  };
+  window.egPickInspect = function (choice) {
+    egStageCtx.inspect = choice;
+    egStageCtx.reason = null;
+    document.querySelectorAll("#egStageDestChoices button[data-inspect]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.inspect === choice)));
+    const pendencia = choice === "pendencia";
+    document.getElementById("egStageInspectDestWrap")?.classList.toggle("hidden", !pendencia);
+    document.getElementById("egStageReasonWrap")?.classList.toggle("hidden", !pendencia);
+    document.getElementById("egStagePartialWrap")?.classList.toggle("hidden", !pendencia);
+    document.getElementById("egStageInspectPhotoWrap")?.classList.remove("hidden");
+    const missLabel = document.querySelector('label[for="egStageMissing"]');
+    if (missLabel) missLabel.textContent = pendencia ? "Pendência / o que faltou *" : "O que faltou *";
+    if (pendencia) {
+      const box = document.getElementById("egStageInspectDestChoices");
+      if (box) box.innerHTML =
+        `<button type="button" class="eg-choice eg-stage-choice" data-dest="enviada" aria-pressed="true" onclick="window.egPickStageDest('enviada')">Programação — aguardando nova data de execução</button>`
+        + `<button type="button" class="eg-choice eg-stage-choice" data-dest="programada" aria-pressed="false" onclick="window.egPickStageDest('programada')">Programada — já remarcar a data</button>`;
+      const reasonBox = document.getElementById("egStageReasonChoices");
+      if (reasonBox) reasonBox.innerHTML = EG_INSPECT_REASONS.map((r) =>
+        `<button type="button" class="eg-choice eg-stage-choice" data-reason="${escapeHtml(r)}" aria-pressed="false" onclick="window.egPickStageReason(${jsString(r)})">${escapeHtml(r)}</button>`).join("");
+      egStageCtx.dest = "enviada";
+    } else {
+      egStageCtx.dest = "concluida";
+    }
+    const confirmBtn = document.getElementById("egStageConfirmBtn");
+    if (confirmBtn) confirmBtn.textContent = pendencia ? "↩ Reprogramar ordem" : "✅ Finalizar ordem";
+    egSyncStageModalFields(state.orders.find((o) => o.id === egStageCtx.orderId));
+  };
+  window.egAttachInspectPhoto = function (input) {
+    if (egStageCtx.orderId) window.egAttachFile(egStageCtx.orderId, "foto-depois", input);
   };
   window.egPickStageReason = function (reason) {
     egStageCtx.reason = reason;
     document.querySelectorAll("#egStageReasonChoices button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.reason === reason)));
-    document.getElementById("egStagePartialWrap")?.classList.toggle("hidden", reason !== "Execução parcial");
-    if (reason === "Execução parcial" && egStageIndex(egOrderStage(state.orders.find((o) => o.id === egStageCtx.orderId) || {})) > egStageIndex("enviada")) {
+    if (!egStageCtx.inspect) {
+      document.getElementById("egStagePartialWrap")?.classList.toggle("hidden", reason !== "Execução parcial");
+    }
+    if (!egStageCtx.inspect && reason === "Execução parcial" && egStageIndex(egOrderStage(state.orders.find((o) => o.id === egStageCtx.orderId) || {})) > egStageIndex("enviada")) {
       window.egPickStageDest("enviada");
     }
   };
@@ -5456,12 +5526,43 @@ Clique fora da imagem ou em Fechar para voltar.
     if (egExecutedNoticeTimer) clearTimeout(egExecutedNoticeTimer);
     egExecutedNoticeTimer = setTimeout(close, 15000);
   };
+  let egReprogrammedNoticeTimer = null;
+  window.egShowReprogrammedNotice = function (destStage, progNumber) {
+    document.getElementById("egReprogrammedNotice")?.remove();
+    const box = document.createElement("div");
+    box.id = "egReprogrammedNotice";
+    box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;background:#92400e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px;align-items:center";
+    box.innerHTML = `<span style="flex:1 1 240px;font-weight:800">↩ Ordem reprogramada (${progNumber}ª programação). Ela fica em Demandas &gt; ${destStage === "programada" ? "Programadas" : "Todos"}, etapa ${escapeHtml(egStageMeta(destStage).label)}. Histórico preservado.</span>
+      <button type="button" id="egReprogrammedViewBtn" style="background:#fff;color:#92400e;font-weight:900;border-radius:10px;padding:9px 14px">Ver</button>
+      <button type="button" id="egReprogrammedCloseBtn" aria-label="Fechar aviso" style="color:#fff;font-weight:900;padding:9px 6px">✕</button>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); if (egReprogrammedNoticeTimer) clearTimeout(egReprogrammedNoticeTimer); };
+    box.querySelector("#egReprogrammedCloseBtn").onclick = close;
+    box.querySelector("#egReprogrammedViewBtn").onclick = () => {
+      close();
+      if (window.closeOrderDetailModal) window.closeOrderDetailModal();
+      window.setQuickFilter(destStage === "programada" ? "programmed" : "all");
+      window.switchTab("list");
+    };
+    if (egReprogrammedNoticeTimer) clearTimeout(egReprogrammedNoticeTimer);
+    egReprogrammedNoticeTimer = setTimeout(close, 15000);
+  };
   window.egConfirmStage = async function () {
     const order = state.orders.find((o) => o.id === egStageCtx.orderId);
-    if (!order || !egStageCtx.dest) { showToast("Escolha a etapa de destino.", "warn"); return; }
-    if (egStageCtx.mode === "back" && !egStageCtx.reason) { showToast("Escolha o motivo da volta.", "warn"); return; }
+    if (!order) return;
+    if (egOrderStage(order) === "executada" && egStageCtx.mode === "advance" && !egStageCtx.inspect) {
+      showToast("Escolha: serviço OK, finalizar — ou com pendências, reprogramar.", "warn"); return;
+    }
+    if (!egStageCtx.dest) { showToast("Escolha a etapa de destino.", "warn"); return; }
+    if ((egStageCtx.mode === "back" || egStageCtx.inspect === "pendencia") && !egStageCtx.reason) {
+      showToast("Escolha o motivo.", "warn"); return;
+    }
     const done = document.getElementById("egStageDone")?.value.trim() || "";
     const missing = document.getElementById("egStageMissing")?.value.trim() || "";
+    if (egStageCtx.inspect === "pendencia" && !missing) {
+      showToast("Diga a pendência: o que faltou fazer.", "warn"); return;
+    }
     if (egStageCtx.reason === "Execução parcial" && !missing) {
       showToast("Na execução parcial, diga o que faltou fazer.", "warn"); return;
     }
@@ -5475,16 +5576,33 @@ Clique fora da imagem ou em Fechar para voltar.
     const btn = document.getElementById("egStageConfirmBtn");
     if (btn) btn.disabled = true;
     try {
-      await egApplyStage(order, egStageCtx.dest, {
-        reason: egStageCtx.mode === "back" ? egStageCtx.reason : note,
-        done, missing, scheduledDate,
-        projectProtocol: egStageCtx.dest === "enviada"
-          ? document.getElementById("egStageProtocol")?.value.trim() || "" : undefined
-      });
       const destStage = egStageCtx.dest;
+      if (egStageCtx.inspect === "ok") {
+        // Registra a fiscalização e conclui na sequência, sem pular etapa
+        // na linha do tempo: Executada → Fiscalizada → Concluída.
+        await egApplyStage(order, "fiscalizada", { reason: note ? `Serviço OK — ${note}` : "Serviço OK" });
+        await egApplyStage(order, "concluida", { reason: "Fiscalizada — serviço OK" });
+      } else if (egStageCtx.inspect === "pendencia") {
+        // Fiscalizada com pendências e volta para a programação:
+        // Executada → Fiscalizada → Enviada/Programada, histórico inteiro.
+        await egApplyStage(order, "fiscalizada", {
+          reason: `Com pendências — ${egStageCtx.reason}${note ? ` — ${note}` : ""}`, done, missing
+        });
+        await egApplyStage(order, destStage, { reason: egStageCtx.reason, done, missing, scheduledDate });
+      } else {
+        await egApplyStage(order, destStage, {
+          reason: egStageCtx.mode === "back" ? egStageCtx.reason : note,
+          done, missing, scheduledDate,
+          projectProtocol: destStage === "enviada"
+            ? document.getElementById("egStageProtocol")?.value.trim() || "" : undefined
+        });
+      }
       window.egCloseStageModal();
-      if (destStage === "concluida") window.egShowConcludedNotice(order.id, fromStage);
-      else if (destStage === "executada") window.egShowExecutedNotice();
+      if (egStageCtx.inspect === "pendencia") {
+        window.egShowReprogrammedNotice(destStage, egProgrammingReturns(order) + 1);
+      } else if (destStage === "concluida") {
+        window.egShowConcludedNotice(order.id, egStageCtx.inspect === "ok" ? "fiscalizada" : fromStage);
+      } else if (destStage === "executada") window.egShowExecutedNotice();
       else showToast(`Ordem agora em: ${egStageMeta(destStage).label}`, "success");
       if (state.detailOrderId === order.id) renderOrderDetailContent(order.id);
       refreshAllViews();
@@ -6259,7 +6377,7 @@ Clique fora da imagem ou em Fechar para voltar.
       ${returns > 0 ? `<div class="eg-return-warn">↩ Esta ordem já voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira. O motivo está na linha do tempo, nada foi apagado.</div>` : ""}
       <div class="eg-stage-actions">
         ${idx > 0 ? `<button type="button" class="eg-btn-back" onclick='window.egOpenStageModal(${jsString(order.id)}, "back")'>↩ Voltar etapa<span>reprogramar sem perder o histórico</span></button>` : `<button type="button" class="eg-btn-back" disabled>↩ Voltar etapa<span>já está no início da esteira</span></button>`}
-        ${idx < EG_STAGES.length - 1 ? `<button type="button" class="eg-btn-advance" onclick='window.egOpenStageModal(${jsString(order.id)}, "advance")'>${escapeHtml(EG_ADVANCE_LABELS[cur] || "Avançar")}<span>vai para: ${escapeHtml(EG_STAGES[idx + 1].label)} · registra a data de hoje</span></button>` : `<span class="eg-stage-done">Ordem concluída<span>fora da lista de abertas</span></span>`}
+        ${idx < EG_STAGES.length - 1 ? `<button type="button" class="eg-btn-advance" onclick='window.egOpenStageModal(${jsString(order.id)}, "advance")'>${escapeHtml(EG_ADVANCE_LABELS[cur] || "Avançar")}<span>${cur === "executada" ? "serviço OK finaliza · com pendência reprograma" : `vai para: ${escapeHtml(EG_STAGES[idx + 1].label)} · registra a data de hoje`}</span></button>` : `<span class="eg-stage-done">Ordem concluída<span>fora da lista de abertas</span></span>`}
       </div>
       <div class="eg-timeline"><h5>Linha do tempo</h5>${timeline}</div>
     </div>`;
