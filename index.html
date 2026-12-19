@@ -5487,40 +5487,78 @@ Clique fora da imagem ou em Fechar para voltar.
   }
   function egDriveCachedToken(needScopes) {
     try {
-      const t = JSON.parse(sessionStorage.getItem("eg_drive_token") || "null");
+      // Token guardado no aparelho (localStorage): fechar e reabrir o app
+      // não pede login de novo enquanto o token do Google estiver válido
+      // (cerca de 1 hora). Migra o cache antigo da sessão, se houver.
+      let raw = localStorage.getItem("eg_drive_token");
+      if (!raw) {
+        raw = sessionStorage.getItem("eg_drive_token");
+        if (raw) localStorage.setItem("eg_drive_token", raw);
+      }
+      const t = JSON.parse(raw || "null");
       if (!t || !t.token || !t.account || Date.now() > t.exp) return null;
       const have = t.scopes || [];
-      if ((needScopes || []).some((s) => !have.includes(s))) return null;
+      if ((needScopes || []).some((sc) => !have.includes(sc))) return null;
       return t.token;
     } catch (e) { return null; }
+  }
+  function egDriveClearToken() {
+    try { localStorage.removeItem("eg_drive_token"); } catch (e) {}
+    try { sessionStorage.removeItem("eg_drive_token"); } catch (e) {}
+  }
+  function egDriveAuthInstance() {
+    let driveApp;
+    try { driveApp = firebase.app("egDriveAuth"); }
+    catch (e) { driveApp = firebase.initializeApp(firebaseConfig, "egDriveAuth"); }
+    return driveApp.auth();
+  }
+  async function egDriveAuthPopup(promptValue, scopes) {
+    // Autorização numa instância separada do Firebase: assim ele autoriza
+    // com a conta separada do Drive sem trocar o login do app (ordens).
+    // Persistência local e sem signOut: a sessão da conta separada fica
+    // guardada no aparelho para a renovação silenciosa funcionar.
+    const driveAuth = egDriveAuthInstance();
+    try { await driveAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+    const provider = new firebase.auth.GoogleAuthProvider();
+    scopes.forEach((sc) => provider.addScope(sc));
+    provider.setCustomParameters({ prompt: promptValue, login_hint: EG_DRIVE_ACCOUNT });
+    return driveAuth.signInWithPopup(provider);
   }
   async function egDriveToken(interactive, extraScopes) {
     const scopes = [EG_DRIVE_SCOPE_FILE, ...(extraScopes || [])];
     const cached = egDriveCachedToken(scopes);
     if (cached) return cached;
     if (!interactive) return null;
-    // Autorização numa instância separada do Firebase: assim ele autoriza
-    // com a conta separada do Drive sem trocar o login do app (ordens).
-    let driveApp;
-    try { driveApp = firebase.app("egDriveAuth"); }
-    catch (e) { driveApp = firebase.initializeApp(firebaseConfig, "egDriveAuth"); }
-    const driveAuth = driveApp.auth();
-    try { await driveAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) {}
-    const provider = new firebase.auth.GoogleAuthProvider();
-    scopes.forEach((sc) => provider.addScope(sc));
-    provider.setCustomParameters({ prompt: "select_account", login_hint: EG_DRIVE_ACCOUNT });
-    let result;
+    // 1) Renovação silenciosa: se a conta separada já autorizou neste
+    // aparelho e a sessão do Google continua viva, o token volta sem
+    // ele precisar escolher conta nem digitar senha.
+    let result = null;
     try {
-      result = await driveAuth.signInWithPopup(provider);
-    } catch (err) {
-      if (err && (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")) {
-        throw new Error("Autorização do Drive cancelada. Toque de novo e escolha a conta " + EG_DRIVE_ACCOUNT + ".");
+      const silent = await egDriveAuthPopup("none", scopes);
+      const silentAccount = ((silent && silent.user && silent.user.email) || "").toLowerCase();
+      if (silentAccount === EG_DRIVE_ACCOUNT && silent.credential && silent.credential.accessToken) {
+        result = silent;
+      } else {
+        try { await egDriveAuthInstance().signOut(); } catch (e) {}
       }
-      throw new Error("Não consegui autorizar o Google Drive (" + (err.code || "erro") + "): " + err.message);
+    } catch (e) { /* Google exigiu interação: cai para o popup normal */ }
+    // 2) Só quando o Google exige: popup para confirmar a conta.
+    if (!result) {
+      showToast("O Google pediu para confirmar a conta dos anexos (" + EG_DRIVE_ACCOUNT + "). É o Google pedindo, não o app: depois disso ele não pede login a cada anexo.", "info");
+      try {
+        result = await egDriveAuthPopup("select_account", scopes);
+      } catch (err) {
+        if (err && (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")) {
+          throw new Error("Autorização do Drive cancelada. Toque de novo e escolha a conta " + EG_DRIVE_ACCOUNT + ".");
+        }
+        if (err && err.code === "auth/popup-blocked") {
+          throw new Error("O navegador bloqueou a janela do Google. Toque em Anexar de novo e permita a janela, escolhendo a conta " + EG_DRIVE_ACCOUNT + ".");
+        }
+        throw new Error("Não consegui autorizar o Google Drive (" + (err.code || "erro") + "): " + err.message);
+      }
     }
     const account = ((result && result.user && result.user.email) || "").toLowerCase();
     const token = result && result.credential && result.credential.accessToken;
-    try { await driveAuth.signOut(); } catch (e) {}
     if (!token) throw new Error("O Google não devolveu o acesso ao Drive. Tente de novo.");
     if (account !== EG_DRIVE_ACCOUNT) {
       const seguir = window.confirm(
@@ -5529,9 +5567,12 @@ Clique fora da imagem ou em Fechar para voltar.
         "Se seguir, os anexos vão morar no Drive dessa outra conta. " +
         "Para usar a conta separada, toque em Cancelar e escolha " + EG_DRIVE_ACCOUNT + " na tela do Google.\n\n" +
         "Quer seguir mesmo assim com " + (account || "essa conta") + "?");
-      if (!seguir) throw new Error("Conexão cancelada. Toque em “Conectar pasta do Drive” e escolha a conta " + EG_DRIVE_ACCOUNT + ".");
+      if (!seguir) {
+        try { await egDriveAuthInstance().signOut(); } catch (e) {}
+        throw new Error("Conexão cancelada. Toque em Anexar de novo e escolha a conta " + EG_DRIVE_ACCOUNT + ".");
+      }
     }
-    sessionStorage.setItem("eg_drive_token", JSON.stringify({
+    localStorage.setItem("eg_drive_token", JSON.stringify({
       token, scopes, account, exp: Date.now() + 55 * 60 * 1000
     }));
     return token;
@@ -5564,7 +5605,7 @@ Clique fora da imagem ou em Fechar para voltar.
     });
     let resp = await doFetch(token);
     if (resp.status === 401 && interactive) {
-      sessionStorage.removeItem("eg_drive_token");
+      egDriveClearToken();
       token = await egDriveToken(true, opts.scopes);
       resp = await doFetch(token);
     }
@@ -5826,17 +5867,23 @@ Clique fora da imagem ou em Fechar para voltar.
         showToast("Sem sinal: anexo guardado na fila e enviado ao Drive quando a internet voltar.", "warn");
         return;
       }
-      if (!egDriveRoot()) {
-        showToast("Primeiro conecte a pasta compartilhada do Drive. Depois toque em Anexar de novo.", "warn");
-        window.egConnectDriveFolder(orderId);
-        return;
-      }
-      showToast(`Enviando ${egAttachKindMeta(kind).label} para o Drive…`, "info");
+      // Anexar faz tudo numa tacada: autoriza a conta separada (silencioso
+      // quando dá), cria/reutiliza a pasta mãe, cria a subpasta da ordem
+      // e sobe o arquivo. Nenhuma etapa manual separada.
+      showToast(`Preparando a pasta da ordem e enviando ${egAttachKindMeta(kind).label} para o Drive…`, "info");
       await egUploadAttachment(order, kind, file, true);
       showToast("Anexo guardado na pasta da ordem no Drive.", "success");
       if (state.detailOrderId === orderId) renderOrderDetailContent(orderId);
+      egFlushAttachQueue();
     } catch (err) {
-      showToast(err.message || String(err), "error");
+      // Sem autorização, sem sinal no meio do caminho ou erro do Drive:
+      // o arquivo não se perde, entra na fila e sobe quando der.
+      try {
+        await egQueueAttachment({ orderId, kind, name: file.name, type: file.type, blob: file, queuedAt: Date.now() });
+        showToast("Não consegui enviar agora (" + (err.message || String(err)) + "). Guardei o anexo na fila: ele sobe sozinho quando der, sem você precisar anexar de novo.", "warn");
+      } catch (e) {
+        showToast(err.message || String(err), "error");
+      }
     } finally { if (input) input.value = ""; }
   };
   window.egAddFromDrive = async function (orderId, kind) {
@@ -5939,9 +5986,12 @@ Clique fora da imagem ou em Fechar para voltar.
       cur.onerror = () => resolve(out);
     });
     if (!items.length) return;
-    if (!egDriveCachedToken([EG_DRIVE_SCOPE_FILE]) || !egDriveRoot()) {
-      showToast("Há anexo na fila offline aguardando reconectar a pasta do Drive.", "warn");
+    if (!egDriveCachedToken([EG_DRIVE_SCOPE_FILE])) {
+      showToast("Há anexo na fila aguardando o Google confirmar a conta dos anexos. Toque em Anexar em qualquer ordem que ele sobe junto.", "warn");
       return;
+    }
+    if (!egDriveRoot()) {
+      try { await egDriveEnsureRoot(true); } catch (e) { return; }
     }
     for (const { key, value } of items) {
       const order = state.orders.find((o) => o.id === value.orderId);
@@ -6054,7 +6104,7 @@ Clique fora da imagem ou em Fechar para voltar.
             <button type="button" class="eg-attach-drive" onclick='window.egConnectDriveFolder(${jsString(order.id)})'>Trocar pasta</button>
           </span></div>
         ${egDriveFullRead() ? "" : `<p class="eg-dossie-note">Arquivo colocado manualmente na pasta pelo computador só aparece aqui depois de selecionado uma vez em “Do Drive”, ou liberando a leitura da pasta: <button type="button" class="eg-drive-link" onclick='window.egDriveFullReadGrant(${jsString(order.id)})'>liberar leitura da pasta</button></p>`}`
-      : `<div class="eg-drive-bar"><span>📁 Os anexos moram numa pasta da conta separada <strong>${EG_DRIVE_ACCOUNT}</strong>, fora da sua conta principal e sem custo. Ao conectar, escolha essa conta na tela do Google. Depois, compartilhe a pasta com sua conta principal para abrir tudo pelo computador.</span>
+      : `<div class="eg-drive-bar"><span>📁 Os anexos moram numa pasta da conta separada <strong>${EG_DRIVE_ACCOUNT}</strong>, fora da sua conta principal e sem custo. Nem precisa conectar antes: toque em <strong>Anexar</strong> que o app faz tudo sozinho, só escolhendo essa conta na tela do Google se ele pedir. Depois, compartilhe a pasta com sua conta principal para abrir tudo pelo computador.</span>
           <span class="eg-attach-actions">
             <button type="button" class="eg-attach-add" onclick='window.egCreateDriveRoot(${jsString(order.id)})'>Criar a pasta pra mim</button>
             <button type="button" class="eg-attach-drive" onclick='window.egConnectDriveFolder(${jsString(order.id)})'>Selecionar pasta existente</button>
@@ -6062,7 +6112,7 @@ Clique fora da imagem ou em Fechar para voltar.
           </span></div>`;
     return `<div class="eg-dossie">
       <h4>🗂️ Dossiê da ordem</h4>
-      <p class="eg-dossie-note">Croqui, pré-APR, demanda e fotos ficam na subpasta desta ordem, na conta separada ${EG_DRIVE_ACCOUNT}. Limite de 15 MB por arquivo; sem sinal, o anexo entra na fila e sobe sozinho quando voltar.</p>
+      <p class="eg-dossie-note">Croqui, pré-APR, demanda e fotos ficam na subpasta desta ordem, na conta separada ${EG_DRIVE_ACCOUNT}. É só tocar em Anexar: o app autoriza, cria as pastas e envia sozinho. Limite de 15 MB por arquivo; sem sinal, o anexo entra na fila e sobe sozinho quando voltar. Se um dia o Google pedir para confirmar a conta de novo, é ele pedindo por segurança, não o app.</p>
       ${driveBar}
       ${rows}</div>`;
   }
@@ -7931,6 +7981,7 @@ Clique fora da imagem ou em Fechar para voltar.
         }
       }
       renderAuthUI();
+      if (state.user) setTimeout(() => { try { egFlushAttachQueue(); } catch (e) {} }, 5000);
     });
   });
 })();
