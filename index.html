@@ -928,6 +928,20 @@ main{justify-content:flex-start!important}
 .dark .eg-corr-item small{color:#d6d3d1}
 .eg-corr-item button{margin-top:.45rem;min-height:40px;padding:.4rem .8rem;border-radius:9999px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-weight:900;font-size:.75rem}
 .eg-drawer-note{font-size:.74rem;font-weight:700;color:#64748b;line-height:1.45}
+.eg-type-filter{margin-top:.7rem}
+.eg-type-filter-head{display:flex;align-items:center;gap:.45rem;margin-bottom:.5rem}
+.eg-type-filter-head b{font-size:.82rem;font-weight:900}
+.eg-type-filter-head button{min-height:40px;padding:.35rem .65rem;border-radius:9999px;border:2px solid #cbd5e1;background:#fff;color:#0f766e;font-size:.72rem;font-weight:900}
+.dark .eg-type-filter-head button{background:#020617;border-color:#334155;color:#5eead4}
+.eg-type-filter-head button:first-of-type{margin-left:auto}
+.eg-type-chips{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.eg-type-chip{display:flex;align-items:center;gap:.45rem;min-height:48px;padding:.5rem .6rem;border-radius:.9rem;border:2px solid #cbd5e1;background:#f8fafc;color:#64748b;font-size:.78rem;font-weight:900;text-align:left;opacity:.62}
+.dark .eg-type-chip{background:#020617;border-color:#334155;color:#94a3b8}
+.eg-type-chip[aria-pressed="true"]{border-color:#0f766e;background:#ccfbf1;color:#134e4a;opacity:1}
+.dark .eg-type-chip[aria-pressed="true"]{background:#042f2e;color:#99f6e4;border-color:#2dd4bf}
+.eg-type-chip .eg-type-count{margin-left:auto;font-size:.72rem;background:rgba(15,23,42,.08);border-radius:9999px;padding:.12rem .42rem;white-space:nowrap}
+.eg-type-chip .eg-type-check{font-size:.85rem;width:1rem;text-align:center}
+#egSymbolsLegend span.eg-legend-off{opacity:.35}
 #egPointEditor{position:absolute;inset:0;z-index:790;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center}
 #egPointEditor.open{display:flex}
 .eg-editor-card{background:#fff;color:#0f172a;width:min(520px,100%);max-height:92%;overflow-y:auto;border-radius:1.4rem 1.4rem 0 0;padding:1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(15,23,42,.35)}
@@ -1340,7 +1354,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <span><i style="background:#64748b"></i>Baixa</span>
 </div>
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
-<div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span><i class="eg-sym eg-sym-dia"></i>CTL</span><span><i class="eg-sym eg-sym-sq"></i>Religador</span><span><i class="eg-sym eg-sym-tri"></i>Transformador</span><span><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
+<div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span data-eg-type="fusivel"><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span data-eg-type="faca"><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span data-eg-type="ctl"><i class="eg-sym eg-sym-dia"></i>CTL</span><span data-eg-type="religador"><i class="eg-sym eg-sym-sq"></i>Religador</span><span data-eg-type="transformador"><i class="eg-sym eg-sym-tri"></i>Transformador</span><span data-eg-type="generico"><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
 </div>
 <div id="egSelectedFeedersLegend" role="region" aria-label="Alimentadores selecionados e suas cores" aria-live="polite"></div>
 <div id="mapOrderCard" class="hidden"></div>
@@ -6796,6 +6810,81 @@ Clique fora da imagem ou em Fechar para voltar.
   }
   const EG_GROUP_LABEL = { fusivel: "Chave fusível", faca: "Chave faca", ctl: "CTL", religador: "Religador", transformador: "Transformador", generico: "Dispositivo" };
   const EG_GROUP_COLOR = { fusivel: "#2563eb", faca: "#f97316", ctl: "#9333ea", religador: "#15803d", transformador: "#f59e0b", generico: "#64748b" };
+  // ===== eg-filtro-tipo-ponto-v48: filtro por tipo na camada de pontos =====
+  const EG_POINT_TYPES = [
+    { id: "religador", label: "Religador" },
+    { id: "ctl", label: "CTL" },
+    { id: "faca", label: "Chave faca" },
+    { id: "fusivel", label: "Chave fusível" },
+    { id: "transformador", label: "Transformador/CD" },
+    { id: "generico", label: "Outros" }
+  ];
+  const EG_POINT_TYPE_KEY = "egPointTypeFilterV1";
+  const egPointTypeFilter = (() => {
+    const all = EG_POINT_TYPES.map((t) => t.id);
+    try {
+      const saved = JSON.parse(localStorage.getItem(EG_POINT_TYPE_KEY) || "null");
+      if (Array.isArray(saved)) return new Set(saved.filter((id) => all.includes(id)));
+    } catch (e) {}
+    return new Set(all);
+  })();
+  let egPointTypeCounts = null; // contagem por tipo no escopo atual (alimentadores selecionados)
+  function egSavePointTypeFilter() {
+    try { localStorage.setItem(EG_POINT_TYPE_KEY, JSON.stringify([...egPointTypeFilter])); } catch (e) {}
+  }
+  function egPointTypeSymbolHtml(id) {
+    if (id === "transformador") return `<span class="eg-sym eg-sym-tri"></span>`;
+    if (id === "ctl") return `<span class="eg-sym eg-sym-dia"></span>`;
+    if (id === "religador") return `<span class="eg-sym eg-sym-sq"></span>`;
+    return `<span class="eg-sym eg-sym-dot" style="background:${EG_GROUP_COLOR[id]}"></span>`;
+  }
+  function egBuildPointTypeFilter() {
+    const wrap = document.createElement("div");
+    wrap.className = "eg-type-filter";
+    wrap.id = "egPointTypeFilter";
+    wrap.innerHTML = `<div class="eg-type-filter-head"><b>Tipos de ponto</b>
+      <button type="button" onclick="window.egSetAllPointTypes(true)">Marcar todos</button>
+      <button type="button" onclick="window.egSetAllPointTypes(false)">Limpar</button></div>
+      <div class="eg-type-chips" role="group" aria-label="Filtrar pontos elétricos por tipo">` +
+      EG_POINT_TYPES.map((t) => `<button type="button" class="eg-type-chip" data-eg-type-chip="${t.id}" aria-pressed="true" onclick="window.egTogglePointType('${t.id}')">
+        <span class="eg-type-check" aria-hidden="true">✓</span>${egPointTypeSymbolHtml(t.id)}<span>${t.label}</span>
+        <span class="eg-type-count" data-eg-type-count="${t.id}">—</span></button>`).join("") +
+      `</div><p class="eg-drawer-note" style="margin-top:.5rem">Vale para a camada “Mostrar pontos da rede”, combinando com o(s) alimentador(es) selecionado(s) e com o traçado. A escolha fica salva neste aparelho.</p>`;
+    return wrap;
+  }
+  function egSyncPointTypeFilterUI() {
+    document.querySelectorAll("[data-eg-type-chip]").forEach((chip) => {
+      const id = chip.getAttribute("data-eg-type-chip");
+      const on = egPointTypeFilter.has(id);
+      chip.setAttribute("aria-pressed", String(on));
+      const check = chip.querySelector(".eg-type-check");
+      if (check) check.textContent = on ? "✓" : "";
+    });
+    document.querySelectorAll("[data-eg-type-count]").forEach((el) => {
+      const id = el.getAttribute("data-eg-type-count");
+      el.textContent = egPointTypeCounts && typeof egPointTypeCounts[id] === "number"
+        ? egPointTypeCounts[id].toLocaleString("pt-BR") : "—";
+    });
+    document.querySelectorAll("#egSymbolsLegend [data-eg-type]").forEach((el) => {
+      el.classList.toggle("eg-legend-off", !egPointTypeFilter.has(el.getAttribute("data-eg-type")));
+    });
+  }
+  async function egApplyPointTypeFilter() {
+    egSavePointTypeFilter();
+    egSyncPointTypeFilterUI();
+    if (typeof egNetLayer !== "undefined" && egNetLayer.on) {
+      try { await egNetLayerBuild(); } catch (e) {}
+    }
+  }
+  window.egTogglePointType = function (id) {
+    if (egPointTypeFilter.has(id)) egPointTypeFilter.delete(id); else egPointTypeFilter.add(id);
+    egApplyPointTypeFilter();
+  };
+  window.egSetAllPointTypes = function (on) {
+    egPointTypeFilter.clear();
+    if (on) EG_POINT_TYPES.forEach((t) => egPointTypeFilter.add(t.id));
+    egApplyPointTypeFilter();
+  };
   function egPointSymbolHtml(pt, big) {
     const g = egPointGroup(pt);
     if (g === "transformador") return `<div class="${big ? "eg-explore-tri" : "eg-net-tri"}" title="${escapeHtml(pt.name)}"></div>`;
@@ -7088,6 +7177,7 @@ Clique fora da imagem ou em Fechar para voltar.
       btn.textContent = egNetLayer.on ? "● Esconder pontos da rede" : "● Mostrar pontos da rede";
     }
     document.getElementById("egSymbolsLegend")?.classList.toggle("hidden", !egNetLayer.on);
+    egSyncPointTypeFilterUI();
   }
   async function egNetLayerBuild() {
     initMapIfNeeded();
@@ -7106,9 +7196,14 @@ Clique fora da imagem ou em Fechar para voltar.
         })
       : L.layerGroup();
     let count = 0;
+    const typeCounts = {};
+    EG_POINT_TYPES.forEach((t) => { typeCounts[t.id] = 0; });
     for (const name of Object.keys(db)) {
       const e = db[name];
       const pt = egDecodePoint(name, e);
+      const group = egPointGroup(pt);
+      typeCounts[group] = (typeCounts[group] || 0) + 1;
+      if (!egPointTypeFilter.has(group)) continue;
       const m = L.marker([pt.lat, pt.lng], {
         title: pt.name,
         icon: L.divIcon({ className: "", html: egPointSymbolHtml(pt, false), iconSize: [16, 14], iconAnchor: [8, 7] })
@@ -7117,8 +7212,13 @@ Clique fora da imagem ou em Fechar para voltar.
       egNetLayer.group.addLayer(m);
       count++;
     }
+    egPointTypeCounts = typeCounts;
+    egSyncPointTypeFilterUI();
     if (egNetLayer.on) egNetLayer.group.addTo(state.map);
-    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa · " + (egBase.selected.length ? egBase.selected.join(" + ") : "PIN01–PIN11") + ". ● azul fusível · ● laranja faca · ◆ CTL · ■ religador · ▲ transformador. Toque para ver o ponto e cadastrar defeito.", "ok");
+    const typeLabels = EG_POINT_TYPES.filter((t) => egPointTypeFilter.has(t.id)).map((t) => t.label);
+    egSetHint("mapPointHint", count + " ponto(s) da rede no mapa · " + (egBase.selected.length ? egBase.selected.join(" + ") : "PIN01–PIN11") +
+      (typeLabels.length === EG_POINT_TYPES.length ? " · todos os tipos" : " · só " + (typeLabels.join(", ") || "nenhum tipo marcado")) +
+      ". Toque para ver o ponto e cadastrar defeito.", count ? "ok" : "warn");
   }
   window.egToggleNetLayer = async function () {
     egNetLayer.on = !egNetLayer.on;
@@ -7265,6 +7365,7 @@ Clique fora da imagem ou em Fechar para voltar.
   async function egRefreshBaseLayers(fit) {
     initMapIfNeeded();
     if (egNetLayer.on) { try { await egNetLayerBuild(); } catch (e) {} }
+    else { egPointTypeCounts = null; egSyncPointTypeFilterUI(); }
     if (egLines.on) { try { await egLinesBuild(false); } catch (e) {} }
     if (fit && state.map && egBase.selected.length) {
       try { await egEnsureSelectedLoaded(); } catch (e) {}
@@ -7715,7 +7816,9 @@ Clique fora da imagem ou em Fechar para voltar.
     secCamadas.appendChild(btnsCamadas);
     const legend = document.getElementById("egLegendPanel");
     if (legend) { legend.classList.remove("hidden"); secCamadas.appendChild(legend); }
+    secCamadas.appendChild(egBuildPointTypeFilter());
     body.appendChild(secCamadas);
+    egSyncPointTypeFilterUI();
 
     const secAlim = egDrawerSection("Alimentadores");
     const panel = tab.querySelector(".eg-map-panel");
