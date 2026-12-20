@@ -1327,6 +1327,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <div id="mapPointAc" class="eg-point-ac hidden"></div>
 </div>
 <button type="button" id="mapPointSearchBtn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black shadow-sm">Localizar</button>
+<button type="button" id="egClearSearchedPointBtn" class="hidden px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-red-400 text-red-600 dark:text-red-300 text-xs font-black shadow-sm" onclick="window.egClearSearchedPoint()">✕ Limpar ponto buscado</button>
 <button type="button" id="egExploreBtn" aria-pressed="false" onclick="window.egToggleExplore()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-sky-400 text-sky-700 dark:text-sky-300 text-xs font-black shadow-sm" title="Tocar no mapa e ver os pontos elétricos ao redor">◎ Explorar região</button>
 <button type="button" id="egLayerBtn" aria-pressed="false" onclick="window.egToggleNetLayer()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-amber-400 text-amber-700 dark:text-amber-300 text-xs font-black shadow-sm" title="Mostrar ou esconder todos os pontos elétricos da rede no mapa">● Mostrar pontos da rede</button>
 <button type="button" id="egLinesBtn" aria-pressed="false" onclick="window.egToggleLines()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-teal-500 text-teal-700 dark:text-teal-300 text-xs font-black shadow-sm" title="Mostrar ou esconder o traçado dos alimentadores, uma cor por alimentador">〰 Mostrar traçado</button>
@@ -7106,8 +7107,9 @@ Clique fora da imagem ou em Fechar para voltar.
     if (pt.ambiguous) { egSetHint("mapPointHint", "Mais de um ponto com esse número: " + pt.ambiguous.join(", ") + " — digite o nome completo.", "warn"); return; }
     egShowPointOnMap(pt);
   };
-  function egShowPointOnMap(pt) {
+  function egShowPointOnMap(pt, opts) {
     egLastPoint = pt;
+    document.getElementById("egClearSearchedPointBtn")?.classList.remove("hidden");
     const input = document.getElementById("mapPointSearch");
     if (input) input.value = pt.name;
     egSetHint("mapPointHint", `${pt.name} · ${pt.alim} · ${egPointLabel(pt)}` + (egPointInSelection(pt) ? "" : " · fora da seleção atual (seleção e filtros mantidos)"), "ok");
@@ -7116,9 +7118,13 @@ Clique fora da imagem ou em Fechar para voltar.
     if (egSearchMarker) { state.map.removeLayer(egSearchMarker); egSearchMarker = null; }
     egSearchMarker = L.marker([pt.lat, pt.lng], {
       zIndexOffset: 2000,
-      icon: L.divIcon({ className: "", html: `<div class="eg-search-pin">◎</div>`, iconSize: [46, 46], iconAnchor: [23, 23] })
+      keyboard: true,
+      title: pt.name + " — toque para abrir",
+      icon: L.divIcon({ className: "", html: `<div class="eg-search-pin" role="button" aria-label="Abrir ${escapeHtml(pt.name)}">◎</div>`, iconSize: [46, 46], iconAnchor: [23, 23] })
     }).addTo(state.map);
-    state.map.flyTo([pt.lat, pt.lng], 17, { duration: 0.8 });
+    // v50: marcador persiste ao fechar o balão; tocar nele reabre o balão.
+    egSearchMarker.on("click", () => { if (egLastPoint) egShowPointOnMap(egLastPoint, { keepView: true }); });
+    if (!(opts && opts.keepView)) state.map.flyTo([pt.lat, pt.lng], 17, { duration: 0.8 });
     const card = document.getElementById("mapOrderCard");
     if (card) {
       card.className = "";
@@ -7130,20 +7136,31 @@ Clique fora da imagem ou em Fechar para voltar.
           ${pt.corrigido ? `<div style="margin-top:.35rem"><span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:9999px;padding:.18rem .55rem;font-size:.68rem;font-weight:900">✎ corrigido por você</span></div>` : ""}</div>
           <button type="button" aria-label="Fechar" onclick="window.egClosePointCard()" style="min-width:44px;min-height:44px;font-weight:900">✕</button>
         </div>
+        <button type="button" onclick="window.egRouteToLastPoint()" style="width:100%;margin-top:.55rem;padding:.9rem;border-radius:.9rem;background:#16a34a;color:#fff;font-weight:900;font-size:.95rem;min-height:52px">🧭 Criar rota no Google Maps</button>
         ${egPointInSelection(pt) ? "" : `<button type="button" onclick="window.egSelectFeederFromPoint()" style="width:100%;margin-top:.55rem;padding:.8rem;border-radius:.9rem;background:#ccfbf1;color:#115e59;border:2px solid #2dd4bf;font-weight:900;font-size:.85rem">＋ Selecionar alimentador ${escapeHtml(pt.alim)} no mapa</button>`}
-        <button type="button" onclick="window.egRouteToLastPoint()" style="width:100%;margin-top:.55rem;padding:.8rem;border-radius:.9rem;background:#16a34a;color:#fff;font-weight:900;font-size:.85rem">🧭 Criar rota até aqui</button>
         <button type="button" onclick="window.egExploreAroundLastPoint()" style="width:100%;margin-top:.55rem;padding:.8rem;border-radius:.9rem;background:#e0f2fe;color:#0369a1;border:2px solid #38bdf8;font-weight:900;font-size:.85rem">◎ Ver pontos ao redor</button>
         <button type="button" onclick="window.egNewOrderFromPoint()" style="width:100%;margin-top:.8rem;padding:.85rem;border-radius:.9rem;background:#f59e0b;color:#0f172a;font-weight:900;font-size:.85rem">⚡ Cadastrar defeito aqui</button>
         <div style="display:flex;gap:.5rem;margin-top:.55rem">
           <button type="button" onclick="window.egOpenPointEditor()" style="flex:1;padding:.8rem;border-radius:.9rem;background:#fff7ed;color:#9a3412;border:2px solid #fb923c;font-weight:900;font-size:.85rem">✎ Corrigir ponto</button>
           ${pt.corrigido ? `<button type="button" onclick="window.egUndoCorrection()" style="flex:1;padding:.8rem;border-radius:.9rem;background:#fff;color:#475569;border:2px solid #cbd5e1;font-weight:900;font-size:.85rem">Desfazer correção</button>` : ""}
         </div>
+        <button type="button" onclick="window.egClearSearchedPoint()" style="width:100%;margin-top:.55rem;padding:.8rem;border-radius:.9rem;background:#fff;color:#dc2626;border:2px solid #f87171;font-weight:900;font-size:.85rem">✕ Limpar ponto buscado</button>
       </div>`;
     }
   }
   window.egClosePointCard = function () {
+    // v50: fechar o balão NÃO apaga o ponto — marcador fica no mapa até limpar/buscar outro.
     document.getElementById("mapOrderCard")?.classList.add("hidden");
-    if (egSearchMarker && state.map) { state.map.removeLayer(egSearchMarker); egSearchMarker = null; }
+  };
+  window.egClearSearchedPoint = function () {
+    document.getElementById("mapOrderCard")?.classList.add("hidden");
+    if (egSearchMarker && state.map) state.map.removeLayer(egSearchMarker);
+    egSearchMarker = null;
+    egLastPoint = null;
+    const input = document.getElementById("mapPointSearch");
+    if (input) input.value = "";
+    egSetHint("mapPointHint", "", "");
+    document.getElementById("egClearSearchedPointBtn")?.classList.add("hidden");
   };
   window.egNewOrderFromPoint = function () {
     if (!egLastPoint) return;
@@ -7868,12 +7885,15 @@ Clique fora da imagem ou em Fechar para voltar.
     egRenderCorrectionsList();
     if (egNetLayer.on) { try { await egNetLayerBuild(); } catch (e) {} }
     if (egExplore.center) egExploreAt(egExplore.center.lat, egExplore.center.lng, true);
-    if (egLastPoint && !document.getElementById("mapOrderCard")?.classList.contains("hidden")) {
+    if (egLastPoint) {
       try {
         const db2 = await egLoadPontos();
         const pt = egLookupPoint(db2, egLastPoint.name);
-        if (pt && !pt.ambiguous && pt.alim === egLastPoint.alim) egShowPointOnMap(pt);
-        else window.egClosePointCard();
+        if (pt && !pt.ambiguous && pt.alim === egLastPoint.alim) {
+          const cardOpen = !document.getElementById("mapOrderCard")?.classList.contains("hidden");
+          if (cardOpen) egShowPointOnMap(pt, { keepView: true });
+          else { egLastPoint = pt; if (egSearchMarker) egSearchMarker.setLatLng([pt.lat, pt.lng]); }
+        } else window.egClearSearchedPoint();
       } catch (e) {}
     }
   }
@@ -8287,7 +8307,7 @@ Clique fora da imagem ou em Fechar para voltar.
     };
     if (await egSaveCorrection(doc)) {
       window.egClosePointEditor();
-      window.egClosePointCard();
+      window.egClearSearchedPoint();
       showToast(pt.name + " removido do seu mapa.", "success");
     }
   };
