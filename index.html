@@ -576,6 +576,21 @@ h3.eg2-h{font-size:1.35rem!important;font-weight:900}
 #egExploreSheet{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;z-index:670;max-height:46%;display:flex;flex-direction:column;background:#fff;border:2px solid #0ea5e9;border-radius:1.4rem;box-shadow:0 14px 34px rgba(15,23,42,.3);overflow:hidden}
 .dark #egExploreSheet{background:#0f172a}
 #egExploreSheet.hidden{display:none}
+/* ===== 2.5: atalhos no canto inferior direito do mapa (lupa + Explorar) ===== */
+.eg-map-fabs{position:absolute;right:.6rem;bottom:1.7rem;z-index:665;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
+.eg-map-fab{min-height:56px;display:flex;align-items:center;gap:.45rem;border-radius:9999px;border:2px solid #38bdf8;background:rgba(255,255,255,.97);color:#0369a1;font-size:.92rem;font-weight:900;box-shadow:0 8px 22px rgba(15,23,42,.28);cursor:pointer}
+.eg-map-fab svg{width:26px;height:26px;flex:0 0 auto}
+.eg-map-fab:active{transform:scale(.97)}
+.dark .eg-map-fab{background:rgba(15,23,42,.97);border-color:#0284c7;color:#7dd3fc}
+#egSearchFab{width:56px;height:56px;justify-content:center;padding:0}
+#egExploreFab{padding:.55rem .95rem .55rem .8rem}
+#egExploreFab[aria-pressed="true"]{background:#0284c7;border-color:#0369a1;color:#fff}
+.dark #egExploreFab[aria-pressed="true"]{background:#0284c7;border-color:#38bdf8;color:#fff}
+/* Folha de busca, folha do Explorar ou card da ordem/ponto abertos: atalhos saem da frente */
+.eg2-mapwrap:has(>#egExploreSheet:not(.hidden)) .eg-map-fabs,
+.eg2-mapwrap:has(>#egSearchSheet:not(.hidden)) .eg-map-fabs,
+.eg2-mapwrap:has(>#mapOrderCard:not(.hidden)) .eg-map-fabs{display:none!important}
+@media (max-width:640px){.eg-map-fabs{right:.5rem;bottom:1.55rem;gap:.55rem}.eg-map-fab{min-height:54px;font-size:.88rem}#egSearchFab{width:54px;height:54px}#egExploreFab{padding:.5rem .85rem .5rem .7rem}}
 .eg-explore-head{padding:.7rem .9rem .55rem;border-bottom:1px solid #e2e8f0}
 .dark .eg-explore-head{border-color:#1e293b}
 .eg-explore-title{font-weight:900;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
@@ -1497,6 +1512,25 @@ main{justify-content:flex-start!important}
   .eg-cat-chips span{padding:7px 12px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.eg-slide.active{animation:none}.eg-f-bar i,.eg-feed-bar i,.eg-trend .tb,.eg-progress i{transition:none}}
+
+/* ===== 2.5: folha flutuante de busca de ponto (atalho da lupa) =====
+   No topo do mapa, longe do teclado do celular; o bloco de busca é o MESMO
+   do drawer, movido para cá ao abrir e devolvido ao fechar. */
+#egSearchSheet{position:absolute;top:4.4rem;left:.6rem;right:.6rem;max-width:560px;margin:0 auto;z-index:740;background:rgba(255,255,255,.98);border:2px solid #38bdf8;border-radius:1.4rem;box-shadow:0 16px 38px rgba(15,23,42,.32);padding:.75rem .9rem .9rem;overflow:visible}
+.dark #egSearchSheet{background:rgba(15,23,42,.98);border-color:#0284c7}
+#egSearchSheet.hidden{display:none!important}
+.eg-search-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.55rem}
+.eg-search-sheet-head b{font-size:1.02rem;font-weight:900}
+.eg-search-sheet-head button{min-width:44px;min-height:44px;border-radius:9999px;background:#f1f5f9;font-weight:900}
+.dark .eg-search-sheet-head button{background:#1e293b;color:#f8fafc}
+#egSearchSheet .eg-map-search{display:flex!important;flex-direction:column;align-items:stretch;gap:.5rem;width:100%}
+#egSearchSheet .eg-map-search>label{display:none}
+#egSearchSheet .eg-point-wrap{min-width:0;width:100%}
+#egSearchSheet #mapPointSearch{min-height:54px;font-size:16px}
+#egSearchSheet .eg-map-search>button{width:100%;min-height:52px;font-size:.88rem}
+#egSearchSheet .eg-point-ac{z-index:80;max-height:min(38dvh,320px);overflow-y:auto}
+#egSearchSheet .eg-point-hint{font-size:.84rem}
+@media (max-width:640px){#egSearchSheet{top:4.1rem;left:.5rem;right:.5rem}}
 </style>
 
 </head>
@@ -1755,6 +1789,14 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 </div>
 <div id="egExploreList"></div>
+</div>
+<div class="eg-map-fabs">
+<button type="button" id="egSearchFab" class="eg-map-fab" aria-label="Buscar ponto elétrico" title="Buscar ponto elétrico" aria-haspopup="dialog" onclick="window.egToggleSearchSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></button>
+<button type="button" id="egExploreFab" class="eg-map-fab" aria-pressed="false" aria-label="Explorar região: tocar no mapa e ver os pontos elétricos ao redor" title="Explorar região" onclick="window.egToggleExplore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="5" stroke-dasharray="2.6 2.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>Explorar</span></button>
+</div>
+<div id="egSearchSheet" class="hidden" role="dialog" aria-label="Buscar ponto elétrico">
+<div class="eg-search-sheet-head"><b>Buscar ponto elétrico</b><button type="button" aria-label="Fechar busca" onclick="window.egCloseSearchSheet()">✕</button></div>
+<div id="egSearchSheetBody"></div>
 </div>
 </div>
 </div>
@@ -7472,6 +7514,60 @@ if (state.activeTab === "list") renderOrdersList();
       syncCreateCategoryGrid();
     }));
   }
+  // ===== 2.5: folha flutuante de busca de ponto (lupa no mapa) =====
+  // Um fluxo só: o bloco .eg-map-search + dica são os MESMOS do drawer,
+  // movidos para a folha ao abrir e devolvidos ao lugar exato ao fechar
+  // (marcador de posição). Autocomplete/Enter/Localizar/limpar intactos.
+  let egSearchHome = null;
+  window.egOpenSearchSheet = function () {
+    const sheet = document.getElementById("egSearchSheet");
+    const body = document.getElementById("egSearchSheetBody");
+    const search = document.querySelector(".eg-map-search");
+    const hint = document.getElementById("mapPointHint");
+    if (!sheet || !body || !search) return;
+    if (sheet.classList.contains("hidden")) {
+      if (!egSearchHome) {
+        egSearchHome = document.createElement("div");
+        egSearchHome.id = "egSearchHome";
+        egSearchHome.style.display = "none";
+        search.parentNode.insertBefore(egSearchHome, search);
+      }
+      body.appendChild(search);
+      if (hint) body.appendChild(hint);
+      sheet.classList.remove("hidden");
+    }
+    const input = document.getElementById("mapPointSearch");
+    if (input) { input.focus({ preventScroll: true }); if (input.value) input.select(); }
+  };
+  window.egCloseSearchSheet = function () {
+    const sheet = document.getElementById("egSearchSheet");
+    if (!sheet || sheet.classList.contains("hidden")) return;
+    sheet.classList.add("hidden");
+    const search = document.querySelector("#egSearchSheet .eg-map-search");
+    const hint = document.getElementById("mapPointHint");
+    const ac = document.getElementById("mapPointAc");
+    if (ac) ac.classList.add("hidden");
+    if (egSearchHome && egSearchHome.parentNode) {
+      if (search) egSearchHome.parentNode.insertBefore(search, egSearchHome.nextSibling);
+      if (hint) egSearchHome.parentNode.insertBefore(hint, search ? search.nextSibling : egSearchHome.nextSibling);
+    }
+    const input = document.getElementById("mapPointSearch");
+    if (input && document.activeElement === input) input.blur();
+  };
+  window.egToggleSearchSheet = function () {
+    const sheet = document.getElementById("egSearchSheet");
+    if (sheet && !sheet.classList.contains("hidden")) window.egCloseSearchSheet();
+    else window.egOpenSearchSheet();
+  };
+  // Localizou um ponto (cartão abre) ou abriu o Explorar: a folha sai da frente.
+  ["mapOrderCard", "egExploreSheet"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el || typeof MutationObserver !== "function") return;
+    new MutationObserver(() => {
+      const sheet = document.getElementById("egSearchSheet");
+      if (!el.classList.contains("hidden") && sheet && !sheet.classList.contains("hidden")) window.egCloseSearchSheet();
+    }).observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
   // Voltar do Android: fecha card/modal do topo; sem card, volta ao Início
   const egOriginalSwitchTab = window.switchTab;
   const egModalStack = [];
@@ -7487,7 +7583,8 @@ if (state.activeTab === "list") renderOrdersList();
     ["egStageModal", "egOpenStageModal", "egCloseStageModal"],
     ["egPdfModal", "egViewAttachment", "egClosePdfModal"],
     ["egDemPainel", "egDemOpenFilters", "egDemCloseFilters"],
-    ["egDeck", "egOpenDeck", "egCloseDeck"]
+    ["egDeck", "egOpenDeck", "egCloseDeck"],
+    ["egSearchSheet", "egOpenSearchSheet", "egCloseSearchSheet"]
   ];
   const egOriginalClosers = {};
   function egScheduleBacks() {
@@ -8122,8 +8219,10 @@ if (state.activeTab === "list") renderOrdersList();
     state.map.on("click", (ev) => { if (egExplore.active) egExploreAt(ev.latlng.lat, ev.latlng.lng); });
   }
   function egExploreSyncUI() {
-    const btn = document.getElementById("egExploreBtn");
-    if (btn) btn.setAttribute("aria-pressed", String(egExplore.active));
+    ["egExploreBtn", "egExploreFab"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.setAttribute("aria-pressed", String(egExplore.active));
+    });
     document.querySelectorAll("[data-eg-radius]").forEach((b) =>
       b.setAttribute("aria-pressed", String(Number(b.dataset.egRadius) === egExplore.radius)));
   }
@@ -8987,7 +9086,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.4</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.5</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
@@ -9068,6 +9167,7 @@ if (state.activeTab === "list") renderOrdersList();
     const btn = document.getElementById("egMapMenuBtn");
     if (!drawer) return;
     const open = typeof force === "boolean" ? force : !drawer.classList.contains("open");
+    if (open && typeof window.egCloseSearchSheet === "function") window.egCloseSearchSheet();
     drawer.classList.toggle("open", open);
     if (backdrop) backdrop.classList.toggle("open", open);
     if (btn) btn.setAttribute("aria-expanded", String(open));
