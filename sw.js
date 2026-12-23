@@ -1,5 +1,5 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v55"; // 2.3: Demandas repaginada igual ao prototipo (filtros recolhiveis, criticidade)
+const CACHE = "eletrogestao-v56"; // 2.4: Dashboard + Apresentar igual ao prototipo (Archivo, deck 6 telas)
 const BASE_CACHE = "eletrogestao-base-v1"; // alimentadores já usados, p/ offline
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./pontos-pin.js", "./linhas-pin.js"];
 
@@ -39,12 +39,13 @@ self.addEventListener("fetch", (event) => {
   // Firebase/Firestore não passa por aqui como GET cacheável de dados:
   // a sincronização offline dos dados é do próprio Firestore.
   const url = new URL(request.url);
-  const isFirebaseData =
+  const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+  const isFirebaseData = !isFont && (
     url.hostname.includes("firestore.googleapis.com") ||
     url.hostname.includes("firebaseio.com") ||
     url.hostname.includes("identitytoolkit.googleapis.com") ||
     url.hostname.includes("googleapis.com") ||
-    url.hostname.includes("google.com");
+    url.hostname.includes("google.com"));
   if (isFirebaseData) return;
 
   // Base completa: só os alimentadores selecionados (até 6), cache runtime (não pré-cachear os 105).

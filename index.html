@@ -8,6 +8,9 @@
 <!-- Manifest PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f59e0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
 
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com/3.4.1"></script>
@@ -1318,7 +1321,184 @@ main{justify-content:flex-start!important}
   .eg-dem-dias b{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){.eg-dem-painel,.eg-dem-veu{transition:none!important}}
+
+/* ===== eg-dashboard-2.4: Dashboard + Apresentar iguais ao protótipo aprovado =====
+   Fonte Archivo em todo o Dashboard (pedido dele); IBM Plex Mono só nos NI. */
+#tab-dashboard,.eg-deck{font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#tab-dashboard{--egd-bg:#eef1f6;--egd-surface:#fff;--egd-surface2:#f4f6fa;--egd-ink:#101826;--egd-muted:#5b6b80;--egd-line:#dde4ee;--egd-amber:#f5a800;--egd-amber-ink:#3a2700;--egd-cyan:#0e8fb8;--egd-green:#1d9d63;--egd-red:#d92d20;--egd-orange:#e86a10;--egd-slate-bar:#8fa3ba;--egd-shadow:0 10px 30px rgba(16,24,38,.08);max-width:1180px;margin:0 auto;width:100%}
+.dark #tab-dashboard{--egd-bg:#0c1320;--egd-surface:#141e2e;--egd-surface2:#1a2639;--egd-ink:#f2f6fc;--egd-muted:#9db0c6;--egd-line:#26344a;--egd-cyan:#38bdf8;--egd-slate-bar:#5b718c;--egd-shadow:0 10px 30px rgba(0,0,0,.35)}
+.eg-dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 16px}
+.eg-dash-head h1{font-size:clamp(28px,4.5vw,40px);font-weight:900;letter-spacing:-.02em;margin:0;line-height:1.05;color:var(--egd-ink)}
+.eg-dash-head p{margin:6px 0 0;color:var(--egd-muted);font-size:17px;font-weight:600}
+.eg-present-btn{width:100%;border:0;border-radius:22px;padding:22px 24px;text-align:left;background:linear-gradient(120deg,#ffb81c,#f58a00);color:var(--egd-amber-ink);display:flex;align-items:center;gap:18px;box-shadow:0 14px 34px rgba(245,138,0,.35);cursor:pointer;font-family:inherit}
+.eg-present-btn:active{transform:scale(.995)}
+.eg-present-btn .play{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:#101826;color:#ffb81c;display:grid;place-items:center;font-size:26px;padding-left:4px}
+.eg-present-btn .t1{display:block;font-size:clamp(26px,4.5vw,36px);font-weight:900;letter-spacing:-.01em;line-height:1.05}
+.eg-present-btn .t2{display:block;font-size:17px;font-weight:700;opacity:.85;margin-top:4px}
+.eg-roteiro{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 22px}
+.eg-roteiro button{border:2px solid var(--egd-line);background:var(--egd-surface);color:var(--egd-ink);border-radius:16px;padding:12px 14px;text-align:left;font-size:16px;font-weight:800;display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-family:inherit}
+.eg-roteiro button span.n{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--egd-surface2);display:grid;place-items:center;font-size:15px;color:var(--egd-muted)}
+@media (max-width:640px){.eg-roteiro{grid-template-columns:repeat(2,1fr)}}
+.eg-dash-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.eg-dash-card{background:var(--egd-surface);border:1px solid var(--egd-line);border-radius:20px;padding:18px;box-shadow:var(--egd-shadow);color:var(--egd-ink)}
+.eg-dash-card h2{margin:0 0 14px;font-size:18px;font-weight:800;letter-spacing:.01em}
+.eg-dash-card h2 small{display:block;color:var(--egd-muted);font-size:14px;font-weight:600;margin-top:2px}
+.eg-c-kpis{grid-column:span 12}.eg-c-half{grid-column:span 6}.eg-c-third{grid-column:span 4}.eg-c-5{grid-column:span 5}.eg-c-3{grid-column:span 3}
+@media (max-width:860px){.eg-c-half,.eg-c-third,.eg-c-5,.eg-c-3{grid-column:span 12}}
+.eg-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:640px){.eg-kpi-row{grid-template-columns:1fr}}
+.eg-kpi{background:var(--egd-surface2);border-radius:16px;padding:16px}
+.eg-kpi .num{font-size:52px;font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.eg-kpi .lab{margin-top:6px;font-size:16px;font-weight:700;color:var(--egd-muted)}
+.eg-kpi.red .num{color:var(--egd-red)}.eg-kpi.green .num{color:var(--egd-green)}
+.eg-mini-row{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:10px;padding:4px 0;font-size:15px;font-weight:700}
+.eg-mini-row .v{text-align:right;font-variant-numeric:tabular-nums}
+.eg-bar{height:14px;border-radius:7px;background:var(--egd-surface2);overflow:hidden}
+.eg-bar i{display:block;height:100%;width:var(--w);border-radius:7px;background:var(--egd-slate-bar)}
+.eg-bar i.amber{background:var(--egd-amber)}.eg-bar i.cyan{background:var(--egd-cyan)}.eg-bar i.green{background:var(--egd-green)}.eg-bar i.red{background:var(--egd-red)}.eg-bar i.orange{background:var(--egd-orange)}
+.eg-legend{display:grid;gap:10px;font-size:17px;font-weight:700}
+.eg-legend div{display:flex;align-items:center;gap:10px}
+.eg-legend .dot{width:16px;height:16px;border-radius:5px;flex:0 0 auto}
+.eg-legend b{margin-left:auto;font-size:24px;font-variant-numeric:tabular-nums}
+.eg-reinc-mini{display:grid;gap:10px;font-size:16px;font-weight:700}
+.eg-reinc-mini div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.eg-mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.eg-chip-pin{background:var(--egd-surface2);border-radius:8px;padding:2px 8px;font-size:14px;font-weight:800;color:var(--egd-muted)}
+.eg-reinc-mini .right{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.eg-reinc-mini .right small{display:block;color:var(--egd-muted);font-weight:600;font-size:13px}
+.eg-dash-vazio{color:var(--egd-muted);font-size:16px;font-weight:600;line-height:1.5;margin:0}
+/* Deck: overlay fixo por CSS — nunca Fullscreen API (tela branca no webview) */
+.eg-deck{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;flex-direction:column;height:100vh;height:100dvh;overscroll-behavior:contain;background-color:#0b1424;background-image:radial-gradient(120% 90% at 85% -10%,#1d3355 0%,#0b1424 55%,#070d18 100%);color:#f4f8ff}
+.eg-deck.hidden{display:none}
+.eg-deck button{font-family:inherit;cursor:pointer;min-height:44px}
+.eg-progress{height:6px;background:rgba(255,255,255,.14);flex:0 0 auto}
+.eg-progress i{display:block;height:100%;background:linear-gradient(90deg,#ffb81c,#f58a00);width:16.66%;transition:width .45s ease}
+.eg-deck-top{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px 18px 6px;max-width:1240px;width:100%;margin:0 auto}
+.eg-deck-count{margin-left:auto;font-size:18px;font-weight:800;color:#b9cbe2;font-variant-numeric:tabular-nums}
+.eg-close-btn{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:24px;font-weight:800;line-height:1}
+.eg-slides{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
+.eg-slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;padding:8px 22px 18px}
+.eg-slide.active{display:block;animation:egSlideIn .45s ease both}
+.eg-slide.from-left{animation-name:egSlideInLeft}
+@keyframes egSlideIn{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes egSlideInLeft{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+.eg-slide-inner{max-width:1180px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
+.eg-slide h2{font-size:clamp(36px,6vw,64px);font-weight:900;letter-spacing:-.02em;margin:0;line-height:1.02}
+.eg-slide .sub{font-size:clamp(18px,2.6vw,24px);font-weight:600;color:#b9cbe2;margin:10px 0 26px}
+.eg-insight{margin-top:26px;background:rgba(255,184,28,.13);border:2px solid rgba(255,184,28,.55);border-radius:18px;padding:16px 20px;font-size:clamp(19px,2.8vw,26px);font-weight:800;line-height:1.3}
+.eg-insight b{color:#ffd166}
+.eg-big-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.eg-big-kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:26px 22px}
+.eg-big-kpi .num{font-size:clamp(72px,13vw,148px);font-weight:900;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.eg-big-kpi .lab{margin-top:12px;font-size:clamp(18px,2.6vw,24px);font-weight:800;color:#c9d9ee;line-height:1.25}
+.eg-big-kpi.green .num{color:#3ddc8a}.eg-big-kpi.red{border-color:rgba(255,90,80,.55);background:rgba(217,45,32,.14)}.eg-big-kpi.red .num{color:#ff7a6e}
+@media (max-width:720px){.eg-big-kpis{grid-template-columns:1fr;gap:12px}.eg-big-kpi{padding:16px 20px;display:flex;align-items:center;gap:20px}.eg-big-kpi .num{font-size:72px;min-width:118px}.eg-big-kpi .lab{margin-top:0}}
+.eg-funnel{display:grid;gap:9px}
+.eg-f-row{display:grid;grid-template-columns:190px 1fr 64px;align-items:center;gap:14px}
+.eg-f-row .stage{font-size:clamp(17px,2.4vw,23px);font-weight:800;text-align:right}
+.eg-f-row .v{font-size:clamp(24px,3.4vw,36px);font-weight:900;font-variant-numeric:tabular-nums}
+.eg-f-bar{height:clamp(26px,4.6vh,40px);border-radius:10px;background:rgba(255,255,255,.09);overflow:hidden}
+.eg-f-bar i{display:block;height:100%;width:0;border-radius:10px;background:#5b82ad;transition:width .7s ease}
+.eg-slide.active .eg-f-bar i{width:var(--w)}
+.eg-f-bar i.amber{background:linear-gradient(90deg,#ffb81c,#f58a00)}.eg-f-bar i.green{background:linear-gradient(90deg,#25c173,#1d9d63)}
+.eg-f-row.hot .stage{color:#ffd166}
+.eg-tag{display:inline-block;vertical-align:middle;margin-left:8px;background:#ffb81c;color:#3a2700;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:900}
+@media (max-width:640px){.eg-f-row{grid-template-columns:118px 1fr 46px;gap:10px}.eg-tag{display:none}}
+.eg-feeders{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}
+.eg-feed-row{display:grid;grid-template-columns:76px 1fr 48px;align-items:center;gap:12px}
+.eg-feed-row .pin{font-size:clamp(18px,2.4vw,24px);font-weight:900}
+.eg-feed-row .v{font-size:clamp(22px,3vw,32px);font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.eg-feed-bar{height:clamp(22px,4vh,34px);border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
+.eg-feed-bar i{display:block;height:100%;width:0;border-radius:9px;background:#5b82ad;transition:width .7s ease}
+.eg-slide.active .eg-feed-bar i{width:var(--w)}
+.eg-feed-bar i.top{background:linear-gradient(90deg,#ffb81c,#f58a00)}.eg-feed-bar i.mid{background:#38bdf8}
+@media (max-width:720px){.eg-feeders{grid-template-columns:1fr;gap:6px}}
+.eg-crit-wrap{display:grid;grid-template-columns:minmax(240px,420px) 1fr;gap:36px;align-items:center}
+.eg-donut-box{position:relative;width:min(100%,400px);aspect-ratio:1;margin:0 auto}
+.eg-donut-box svg{width:100%;height:100%;transform:rotate(-90deg)}
+.eg-donut-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.eg-donut-center .n{font-size:clamp(56px,9vw,92px);font-weight:900;line-height:1}
+.eg-donut-center .l{font-size:19px;font-weight:800;color:#b9cbe2;margin-top:4px}
+.eg-crit-legend{display:grid;gap:14px}
+.eg-crit-item{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 20px}
+.eg-crit-item .dot{width:26px;height:26px;border-radius:8px;flex:0 0 auto}
+.eg-crit-item .name{font-size:clamp(20px,3vw,28px);font-weight:800}
+.eg-crit-item .pct{color:#b9cbe2;font-weight:700;font-size:18px}
+.eg-crit-item b{margin-left:auto;font-size:clamp(40px,6vw,64px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+@media (max-width:760px){.eg-crit-wrap{grid-template-columns:1fr;gap:20px}.eg-donut-box{width:min(72vw,300px)}}
+.eg-reinc-head,.eg-reinc-row{display:grid;grid-template-columns:1.25fr 1.6fr .9fr;gap:16px;align-items:center}
+.eg-reinc-head{font-size:16px;font-weight:900;letter-spacing:.08em;color:#8fa9c9;padding:0 18px 8px}
+.eg-reinc-head .r{text-align:right}
+.eg-reinc-list{display:grid;gap:10px}
+.eg-reinc-row{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px 18px}
+.eg-reinc-row.hot{border-color:rgba(255,90,80,.6);background:rgba(217,45,32,.13)}
+.eg-reinc-row .point{font-size:clamp(20px,3vw,30px);font-weight:700}
+.eg-reinc-row .pin-chip{display:inline-block;margin-top:4px;background:rgba(56,189,248,.18);color:#7dd3fc;border-radius:8px;padding:2px 10px;font-size:16px;font-weight:900}
+.eg-desarmes{display:grid;grid-template-columns:1fr 56px;align-items:center;gap:12px}
+.eg-desarmes .v{font-size:clamp(30px,4.6vw,48px);font-weight:900;font-variant-numeric:tabular-nums}
+.eg-reinc-row .chi{text-align:right;font-size:clamp(26px,4vw,42px);font-weight:900;font-variant-numeric:tabular-nums}
+.eg-reinc-row .chi small{display:block;font-size:15px;font-weight:800;color:#8fa9c9;letter-spacing:.06em}
+.eg-deck-vazio{background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.3);border-radius:18px;padding:28px 22px;font-size:clamp(19px,2.8vw,26px);font-weight:800;line-height:1.4;color:#c9d9ee}
+@media (max-width:640px){.eg-reinc-head{display:none}.eg-reinc-row{grid-template-columns:1fr auto;gap:8px 14px}.eg-reinc-row .eg-desarmes{grid-column:1 / -1;order:3}}
+.eg-done-wrap{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:36px;align-items:center}
+.eg-done-big{text-align:center;background:rgba(29,157,99,.16);border:2px solid rgba(61,220,138,.5);border-radius:26px;padding:28px 18px}
+.eg-done-big .num{font-size:clamp(96px,15vw,168px);font-weight:900;line-height:.95;color:#3ddc8a}
+.eg-done-big .lab{font-size:clamp(19px,2.6vw,25px);font-weight:800;color:#c9f5de;margin-top:8px;line-height:1.3}
+.eg-trend{display:flex;align-items:flex-end;gap:14px;height:230px;padding-top:34px}
+.eg-trend .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
+.eg-trend .tv{font-size:clamp(19px,2.6vw,26px);font-weight:900;font-variant-numeric:tabular-nums}
+.eg-trend .tb{width:100%;max-width:76px;border-radius:12px 12px 4px 4px;background:#5b82ad;height:0;transition:height .7s ease}
+.eg-slide.active .eg-trend .tb{height:var(--h)}
+.eg-trend .col.now .tb{background:linear-gradient(180deg,#3ddc8a,#1d9d63)}
+.eg-trend .tl{font-size:17px;font-weight:800;color:#b9cbe2}
+.eg-cat-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.eg-cat-chips span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 16px;font-size:clamp(16px,2.2vw,20px);font-weight:800}
+.eg-cat-chips b{color:#ffd166}
+@media (max-width:760px){.eg-done-wrap{grid-template-columns:1fr;gap:20px}.eg-trend{height:190px}}
+.eg-deck-nav{flex:0 0 auto;display:flex;align-items:center;gap:14px;max-width:1240px;width:100%;margin:0 auto;padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+.eg-nav-btn{flex:0 0 auto;height:60px;min-width:132px;padding:0 22px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:20px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.eg-nav-btn.next{background:linear-gradient(120deg,#ffb81c,#f58a00);border-color:transparent;color:#3a2700}
+.eg-nav-btn:disabled{opacity:.32}
+.eg-dots{flex:1;display:flex;justify-content:center;gap:6px}
+.eg-dots button{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.eg-dots button i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.32);display:block;transition:all .3s}
+.eg-dots button.on i{width:34px;border-radius:999px;background:#ffb81c}
+@media (max-width:640px){
+  .eg-deck-nav{flex-wrap:wrap;gap:8px 12px;padding-left:14px;padding-right:14px}
+  .eg-dots{order:-1;flex:1 1 100%}
+  .eg-dots button{width:40px}
+  .eg-nav-btn{flex:1;min-width:0;padding:0 16px;font-size:19px}
+  .eg-slide{padding:4px 16px 12px}
+  .eg-slide h2{font-size:34px}
+  .eg-slide .sub{font-size:17px;margin:6px 0 16px}
+  .eg-insight{margin-top:16px;padding:12px 16px;font-size:18px}
+  .eg-funnel{gap:7px}
+  .eg-feeders{gap:5px}
+  .eg-feed-bar{height:20px}
+  .eg-donut-box{width:min(56vw,230px)}
+  .eg-crit-wrap{gap:14px}
+  .eg-crit-legend{gap:9px}
+  .eg-crit-item{padding:9px 16px}
+  .eg-crit-item b{font-size:36px}
+  .eg-reinc-list{gap:8px}
+  .eg-reinc-row{padding:8px 14px}
+  .eg-reinc-row>div:first-child{display:flex;align-items:center;gap:10px}
+  .eg-reinc-row .pin-chip{margin-top:0}
+  .eg-reinc-row .point{font-size:20px}
+  .eg-desarmes .v{font-size:27px}
+  .eg-reinc-row .eg-feed-bar{height:16px}
+  .eg-reinc-row .chi{font-size:23px}
+  .eg-reinc-row .chi small{display:inline;margin-left:5px;font-size:13px}
+  .eg-done-big{padding:14px}
+  .eg-done-big .num{font-size:84px}
+  .eg-done-wrap{gap:14px}
+  .eg-trend{height:148px;padding-top:8px;gap:9px}
+  .eg-cat-chips{margin-top:14px;gap:8px}
+  .eg-cat-chips span{padding:7px 12px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.eg-slide.active{animation:none}.eg-f-bar i,.eg-feed-bar i,.eg-trend .tb,.eg-progress i{transition:none}}
 </style>
+
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
 
@@ -1638,6 +1818,33 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 
 <!-- TAB 3: DASHBOARD OPERACIONAL DE ACOMPANHAMENTO -->
 <div id="tab-dashboard" class="tab-content hidden space-y-6">
+<div class="eg-dash-head">
+<div>
+<h1>Dashboard</h1>
+<p>SE Piratininga · ordens de campo</p>
+</div>
+</div>
+
+<button type="button" class="eg-present-btn" id="egBtnPresent" aria-label="Abrir apresentação em tela cheia" onclick="window.egOpenDeck(0)">
+<span class="play" aria-hidden="true">▶</span>
+<span>
+<span class="t1">Apresentar</span>
+<span class="t2">Resumo em tela cheia, um assunto por tela — pra mostrar rápido no tablet</span>
+</span>
+</button>
+
+<nav class="eg-roteiro" aria-label="Ir direto para uma tela da apresentação">
+<button type="button" onclick="window.egOpenDeck(0)"><span class="n">1</span>Visão geral</button>
+<button type="button" onclick="window.egOpenDeck(1)"><span class="n">2</span>Por etapa</button>
+<button type="button" onclick="window.egOpenDeck(2)"><span class="n">3</span>Por alimentador</button>
+<button type="button" onclick="window.egOpenDeck(3)"><span class="n">4</span>Criticidade</button>
+<button type="button" onclick="window.egOpenDeck(4)"><span class="n">5</span>Reincidência</button>
+<button type="button" onclick="window.egOpenDeck(5)"><span class="n">6</span>Concluídas</button>
+</nav>
+
+<div class="eg-dash-grid" id="egDashTopo"></div>
+
+
 
 <!-- Cabeçalho Moderno -->
 <div class="bg-gradient-to-r from-white via-white to-amber-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/20 border border-slate-200/80 dark:border-slate-800 p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -2005,6 +2212,22 @@ Ver todas por idade →
 </div>
 
 </main>
+<!-- MODO APRESENTAR (2.4): overlay fixo por CSS, sem Fullscreen API -->
+<div class="eg-deck hidden" id="egDeck" role="dialog" aria-modal="true" aria-label="Apresentação do Dashboard">
+<div class="eg-progress"><i id="egDeckProgress"></i></div>
+<div class="eg-deck-top">
+<span class="eg-deck-count" id="egDeckCount">1 / 6</span>
+<button type="button" class="eg-close-btn" id="egDeckClose" aria-label="Fechar apresentação" onclick="window.egCloseDeck()">✕</button>
+</div>
+<div class="eg-slides" id="egDeckSlides"></div>
+<div class="eg-deck-nav">
+<button type="button" class="eg-nav-btn" id="egDeckPrev" aria-label="Tela anterior" onclick="window.egDeckGoRel(-1)">‹ Voltar</button>
+<div class="eg-dots" id="egDeckDots" role="tablist" aria-label="Telas da apresentação"></div>
+<button type="button" class="eg-nav-btn next" id="egDeckNext" aria-label="Próxima tela" onclick="window.egDeckNext()">Avançar ›</button>
+</div>
+</div>
+
+
 
 <!-- MODAL: DETALHES COMPLETOS & HISTÓRICO DA ORDEM -->
 <div id="orderDetailModal" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
@@ -4587,6 +4810,7 @@ Clique fora da imagem ou em Fechar para voltar.
       });
       showToast("Ordem restaurada.", "success");
       if (state.activeTab === "list") renderOrdersList();
+      if (state.activeTab === "dashboard") egRenderDashTopo();
     } catch (err) {
       showToast("Erro ao restaurar ordem: " + err.message, "error");
     }
@@ -4623,9 +4847,322 @@ if (state.activeTab === "list") renderOrdersList();
   };
 
   // DASHBOARD OPERACIONAL DE ACOMPANHAMENTO
+  // ===== eg-dashboard-2.4: topo do Dashboard + Apresentar (protótipo aprovado) =====
+  // Fonte única de números: os cards do Dashboard e os 6 slides leem daqui.
+  function egDashData() {
+    const all = state.orders.filter((o) => !isTrashed(o));
+    const ativas = all.filter((o) => egOrderStage(o) !== "concluida");
+    const concluidas = all.filter((o) => egOrderStage(o) === "concluida");
+    const ehCritica = (o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA";
+    const criticas = ativas.filter(ehCritica);
+    const crit = {
+      alta: criticas.length,
+      media: ativas.filter((o) => !ehCritica(o) && o.urgencia === "Média").length,
+      baixa: ativas.filter((o) => !ehCritica(o) && o.urgencia === "Baixa").length
+    };
+    crit.na = ativas.length - crit.alta - crit.media - crit.baixa;
+    const etapas = EG_DEM_ETAPAS.map((e) => ({
+      id: e.id, label: e.label, n: all.filter((o) => egOrderStage(o) === e.id).length
+    }));
+    const pinBase = ["PIN01","PIN02","PIN03","PIN04","PIN05","PIN06","PIN07","PIN08","PIN09","PIN10","PIN11"];
+    const feederCount = {};
+    ativas.forEach((o) => { const f = o.alimentador || "Sem alimentador"; feederCount[f] = (feederCount[f] || 0) + 1; });
+    const extras = Object.keys(feederCount).filter((f) => !pinBase.includes(f))
+      .sort((a, b) => String(a).localeCompare(String(b), "pt-BR", { numeric: true }));
+    const alimentadores = pinBase.concat(extras).map((f) => ({ nome: f, n: feederCount[f] || 0 }));
+    // Concluídas por mês (data real de conclusão), últimos 6 meses.
+    const mesesNome = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+    const hoje = new Date();
+    const meses = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+      meses.push({ ano: d.getFullYear(), mes: d.getMonth(), label: mesesNome[d.getMonth()], n: 0 });
+    }
+    let concluidasSemData = 0;
+    concluidas.forEach((o) => {
+      const d = parseDateValue(o.completionDate);
+      if (!d) { concluidasSemData++; return; }
+      const m = meses.find((x) => x.ano === d.getFullYear() && x.mes === d.getMonth());
+      if (m) m.n++;
+    });
+    const mesAtual = meses[meses.length - 1];
+    const concluidasMes = concluidas.filter((o) => {
+      const d = parseDateValue(o.completionDate);
+      return d && d.getFullYear() === mesAtual.ano && d.getMonth() === mesAtual.mes;
+    });
+    const catCount = {};
+    concluidasMes.forEach((o) => { const c = (o.category || "OUTROS").toUpperCase(); catCount[c] = (catCount[c] || 0) + 1; });
+    const categoriasMes = Object.entries(catCount).sort((a, b) => b[1] - a[1])
+      .map(([nome, n]) => ({ nome: nome.charAt(0) + nome.slice(1).toLowerCase(), n }));
+    let reinc = [];
+    try {
+      if (typeof egReinc !== "undefined" && Array.isArray(egReinc.items) && egReinc.items.length) {
+        reinc = egReincGroups(egReinc.items);
+      }
+    } catch (e) { reinc = []; }
+    return {
+      ativas: ativas.length, concluidasTotal: concluidas.length,
+      concluidasMes: mesAtual.n, concluidasSemData,
+      criticas: criticas.length, crit, etapas, alimentadores, extras,
+      aguardandoProgramacao: etapas.find((e) => e.id === "enviada").n,
+      meses, categoriasMes, reinc
+    };
+  }
+  function egDashPct(n, total) { return total > 0 ? Math.round((n / total) * 100) : 0; }
+  function egFmtChi(n) { return n === null || n === undefined ? "—" : Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 0 }); }
+
+  function egRenderDashTopo() {
+    const box = document.getElementById("egDashTopo");
+    if (!box) return;
+    const d = egDashData();
+    const maxEtapa = Math.max(1, ...d.etapas.map((e) => e.n));
+    const alimDesc = d.alimentadores.slice().sort((a, b) => b.n - a.n);
+    const maxAlim = Math.max(1, ...alimDesc.map((a) => a.n));
+    const ultimos3 = d.meses.slice(-3);
+    const maxMes = Math.max(1, ...ultimos3.map((m) => m.n));
+    box.innerHTML =
+      '<section class="eg-dash-card eg-c-kpis"><h2>Resumo <small>o detalhe continua aqui, pra analisar com calma</small></h2>' +
+      '<div class="eg-kpi-row">' +
+      '<div class="eg-kpi"><div class="num">' + d.ativas + '</div><div class="lab">ordens ativas</div></div>' +
+      '<div class="eg-kpi green"><div class="num">' + d.concluidasMes + '</div><div class="lab">concluídas no período</div></div>' +
+      '<div class="eg-kpi red"><div class="num">' + d.criticas + '</div><div class="lab">críticas</div></div>' +
+      '</div></section>' +
+      '<section class="eg-dash-card eg-c-half"><h2>Por etapa <small>funil da esteira</small></h2>' +
+      d.etapas.map((e) => '<div class="eg-mini-row"><span>' + e.label + '</span><span class="eg-bar"><i class="' +
+        (e.id === "enviada" ? "amber" : e.id === "concluida" ? "green" : "") + '" style="--w:' + egDashPct(e.n, maxEtapa) + '%"></i></span><span class="v">' + e.n + '</span></div>').join("") +
+      '</section>' +
+      '<section class="eg-dash-card eg-c-half"><h2>Por alimentador <small>ordens ativas ' +
+      (d.extras.length ? "por alimentador" : "PIN01–PIN11") + '</small></h2>' +
+      alimDesc.map((a, i) => '<div class="eg-mini-row"><span>' + escapeHtml(a.nome) + '</span><span class="eg-bar"><i class="' +
+        (i === 0 && a.n > 0 ? "amber" : i < 3 && a.n > 0 ? "cyan" : "") + '" style="--w:' + egDashPct(a.n, maxAlim) + '%"></i></span><span class="v">' + a.n + '</span></div>').join("") +
+      '</section>' +
+      '<section class="eg-dash-card eg-c-third"><h2>Criticidade <small>das ' + d.ativas + ' ativas</small></h2>' +
+      '<div class="eg-legend">' +
+      '<div><span class="dot" style="background:var(--egd-red)"></span>Alta<b>' + d.crit.alta + '</b></div>' +
+      '<div><span class="dot" style="background:var(--egd-orange)"></span>Média<b>' + d.crit.media + '</b></div>' +
+      '<div><span class="dot" style="background:var(--egd-green)"></span>Baixa<b>' + d.crit.baixa + '</b></div>' +
+      (d.crit.na > 0 ? '<div><span class="dot" style="background:#94a3b8"></span>Não avaliada<b>' + d.crit.na + '</b></div>' : "") +
+      '</div></section>' +
+      '<section class="eg-dash-card eg-c-5"><h2>Reincidência <small>top pontos por desarmes</small></h2>' +
+      (d.reinc.length
+        ? '<div class="eg-reinc-mini">' + d.reinc.slice(0, 4).map((g) =>
+            '<div><span class="eg-mono">' + escapeHtml(g.ponto) + '</span><span class="eg-chip-pin">' + escapeHtml(g.alimentador) + '</span>' +
+            '<span class="right">' + g.count + ' desarmes<small>CHI ' + egFmtChi(g.chi) + '</small></span></div>').join("") + '</div>'
+        : '<p class="eg-dash-vazio">Sem relatório de desarmes importado ainda.</p>') +
+      '</section>' +
+      '<section class="eg-dash-card eg-c-3"><h2>Concluídas <small>últimos meses</small></h2>' +
+      ultimos3.map((m, i) => '<div class="eg-mini-row"><span>' + m.label + '</span><span class="eg-bar"><i class="' +
+        (i === ultimos3.length - 1 ? "green" : "") + '" style="--w:' + egDashPct(m.n, maxMes) + '%"></i></span><span class="v">' + m.n + '</span></div>').join("") +
+      '</section>';
+  }
+
+  const egDeckState = { atual: 0, ultimoFoco: null, touchX: null, touchY: null };
+  function egDeckSlidesHtml(d) {
+    const maxEtapa = Math.max(1, ...d.etapas.map((e) => e.n));
+    const ativasEtapas = d.etapas.filter((e) => e.id !== "concluida");
+    const gargalo = ativasEtapas.slice().sort((a, b) => b.n - a.n)[0];
+    const maxAlim = Math.max(1, ...d.alimentadores.map((a) => a.n));
+    const alimDesc = d.alimentadores.slice().sort((a, b) => b.n - a.n);
+    const topoAlim = alimDesc[0];
+    const rankAlim = {};
+    alimDesc.forEach((a, i) => { if (!(a.nome in rankAlim)) rankAlim[a.nome] = i; });
+    // Donut de criticidade (r=80, circunferência 502.7)
+    const C = 502.7;
+    const seg = (n) => (d.ativas > 0 ? (n / d.ativas) * C : 0);
+    const sAlta = seg(d.crit.alta), sMedia = seg(d.crit.media), sBaixa = seg(d.crit.baixa);
+    const donut =
+      '<circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="30"/>' +
+      '<circle cx="100" cy="100" r="80" fill="none" stroke="#1d9d63" stroke-width="30" stroke-dasharray="' + sBaixa.toFixed(1) + ' ' + C + '" stroke-dashoffset="' + (-(sAlta + sMedia)).toFixed(1) + '"/>' +
+      '<circle cx="100" cy="100" r="80" fill="none" stroke="#e86a10" stroke-width="30" stroke-dasharray="' + sMedia.toFixed(1) + ' ' + C + '" stroke-dashoffset="' + (-sAlta).toFixed(1) + '"/>' +
+      '<circle cx="100" cy="100" r="80" fill="none" stroke="#ff5040" stroke-width="30" stroke-dasharray="' + sAlta.toFixed(1) + ' ' + C + '" stroke-dashoffset="0"/>';
+    const top5 = d.reinc.slice(0, 5);
+    const maxDesarmes = Math.max(1, ...top5.map((g) => g.count));
+    const maiorChi = top5.slice().sort((a, b) => (b.chi || 0) - (a.chi || 0))[0];
+    const hotKey = maiorChi && top5[0] && maiorChi.key !== top5[0].key && (maiorChi.chi || 0) > (top5[0].chi || 0) ? maiorChi.key : null;
+    const maxMes = Math.max(1, ...d.meses.map((m) => m.n));
+    const mesAtual = d.meses[d.meses.length - 1];
+    const mesAnterior = d.meses[d.meses.length - 2];
+    let insightConcluidas;
+    if (mesAnterior && mesAnterior.n > 0) {
+      const varPct = Math.round(((mesAtual.n - mesAnterior.n) / mesAnterior.n) * 100);
+      insightConcluidas = varPct >= 0
+        ? 'Entrega subindo: <b>' + mesAtual.n + ' neste mês, +' + varPct + '% sobre o anterior</b>.'
+        : 'Neste mês: <b>' + mesAtual.n + ' concluídas, ' + varPct + '% em relação ao anterior</b>.';
+    } else if (mesAtual.n > 0) {
+      insightConcluidas = 'São <b>' + mesAtual.n + ' concluídas neste mês</b> até agora.';
+    } else {
+      insightConcluidas = 'Ainda <b>nenhuma concluída neste mês</b> — a fila ativa tem ' + d.ativas + ' ordens.';
+    }
+    const slide = (label, inner) =>
+      '<section class="eg-slide" aria-label="' + label + '"><div class="eg-slide-inner">' + inner + '</div></section>';
+    return [
+      slide("Visão geral",
+        '<h2>Visão geral</h2><p class="sub">SE Piratininga · ordens de campo</p>' +
+        '<div class="eg-big-kpis">' +
+        '<div class="eg-big-kpi"><div class="num">' + d.ativas + '</div><div class="lab">ordens ativas<br>na fila hoje</div></div>' +
+        '<div class="eg-big-kpi green"><div class="num">' + d.concluidasMes + '</div><div class="lab">concluídas<br>no período</div></div>' +
+        '<div class="eg-big-kpi red"><div class="num">' + d.criticas + '</div><div class="lab">críticas<br>prioridade máxima</div></div>' +
+        '</div>' +
+        '<div class="eg-insight">Foco agora: <b>' + d.criticas + ' críticas</b> e <b>' + d.aguardandoProgramacao + ' aguardando programação</b>.</div>'),
+      slide("Por etapa",
+        '<h2>Por etapa</h2><p class="sub">Onde as ordens estão na esteira</p>' +
+        '<div class="eg-funnel">' + d.etapas.map((e) => {
+          const hot = gargalo && e.id === gargalo.id && e.n > 0;
+          return '<div class="eg-f-row' + (hot ? " hot" : "") + '"><span class="stage">' + e.label +
+            (hot ? '<span class="eg-tag">gargalo</span>' : "") + '</span>' +
+            '<span class="eg-f-bar"><i class="' + (hot ? "amber" : e.id === "concluida" ? "green" : "") + '" style="--w:' + egDashPct(e.n, maxEtapa) + '%"></i></span>' +
+            '<span class="v">' + e.n + '</span></div>';
+        }).join("") + '</div>' +
+        '<div class="eg-insight">' + (gargalo && gargalo.n > 0
+          ? 'A maior fila ativa é a de <b>' + gargalo.label.toLowerCase() + ': ' + gargalo.n + '</b>.'
+          : 'Nenhuma ordem ativa na esteira agora.') + '</div>'),
+      slide("Por alimentador",
+        '<h2>Por alimentador</h2><p class="sub">Ordens ativas em cada PIN</p>' +
+        '<div class="eg-feeders">' + d.alimentadores.map((a) => {
+          const rank = rankAlim[a.nome];
+          return '<div class="eg-feed-row"><span class="pin">' + escapeHtml(a.nome) + '</span>' +
+            '<span class="eg-feed-bar"><i class="' + (rank === 0 && a.n > 0 ? "top" : rank < 3 && a.n > 0 ? "mid" : "") + '" style="--w:' + egDashPct(a.n, maxAlim) + '%"></i></span>' +
+            '<span class="v">' + a.n + '</span></div>';
+        }).join("") + '</div>' +
+        '<div class="eg-insight">' + (topoAlim && topoAlim.n > 0
+          ? '<b>' + escapeHtml(topoAlim.nome) + ' concentra ' + topoAlim.n + ' ordens</b> — ' + egDashPct(topoAlim.n, d.ativas) + '% de tudo que está ativo.'
+          : 'Nenhuma ordem ativa por alimentador agora.') + '</div>'),
+      slide("Criticidade",
+        '<h2>Criticidade</h2><p class="sub">Como a fila ativa se divide</p>' +
+        '<div class="eg-crit-wrap">' +
+        '<div class="eg-donut-box" role="img" aria-label="Gráfico: ' + d.crit.alta + ' de criticidade alta, ' + d.crit.media + ' média, ' + d.crit.baixa + ' baixa, de ' + d.ativas + ' ordens ativas">' +
+        '<svg viewBox="0 0 200 200">' + donut + '</svg>' +
+        '<div class="eg-donut-center"><div class="n">' + d.ativas + '</div><div class="l">ativas</div></div></div>' +
+        '<div class="eg-crit-legend">' +
+        '<div class="eg-crit-item"><span class="dot" style="background:#ff5040"></span><span class="name">Alta</span><span class="pct">' + egDashPct(d.crit.alta, d.ativas) + '%</span><b>' + d.crit.alta + '</b></div>' +
+        '<div class="eg-crit-item"><span class="dot" style="background:#e86a10"></span><span class="name">Média</span><span class="pct">' + egDashPct(d.crit.media, d.ativas) + '%</span><b>' + d.crit.media + '</b></div>' +
+        '<div class="eg-crit-item"><span class="dot" style="background:#1d9d63"></span><span class="name">Baixa</span><span class="pct">' + egDashPct(d.crit.baixa, d.ativas) + '%</span><b>' + d.crit.baixa + '</b></div>' +
+        (d.crit.na > 0 ? '<div class="eg-crit-item"><span class="dot" style="background:#94a3b8"></span><span class="name">Não avaliada</span><span class="pct">' + egDashPct(d.crit.na, d.ativas) + '%</span><b>' + d.crit.na + '</b></div>' : "") +
+        '</div></div>' +
+        '<div class="eg-insight">São <b>' + d.criticas + ' críticas</b> — é por elas que a fila anda primeiro.</div>'),
+      slide("Reincidência",
+        '<h2>Reincidência</h2><p class="sub">Pontos que mais desarmam — e o CHI de cada um</p>' +
+        (top5.length
+          ? '<div class="eg-reinc-head"><span>PONTO</span><span>DESARMES</span><span class="r">CHI</span></div>' +
+            '<div class="eg-reinc-list">' + top5.map((g, i) => {
+              const hot = g.key === hotKey;
+              return '<div class="eg-reinc-row' + (hot ? " hot" : "") + '">' +
+                '<div><div class="point eg-mono">' + escapeHtml(g.ponto) + '</div><span class="pin-chip">' + escapeHtml(g.alimentador) + '</span></div>' +
+                '<div class="eg-desarmes"><span class="eg-feed-bar"><i class="' + (i === 0 ? "top" : i === 1 ? "mid" : "") + '" style="--w:' + egDashPct(g.count, maxDesarmes) + '%' + (hot ? ";background:#ff5040" : "") + '"></i></span><span class="v">' + g.count + '</span></div>' +
+                '<div class="chi">' + egFmtChi(g.chi) + '<small>CHI</small></div></div>';
+            }).join("") + '</div>' +
+            '<div class="eg-insight">' + (hotKey
+              ? 'Quem mais desarma nem sempre é quem mais pesa: <b>' + escapeHtml(maiorChi.ponto) + ', só ' + maiorChi.count + ' desarmes, CHI ' + egFmtChi(maiorChi.chi) + '</b>.'
+              : 'O ponto que mais desarma é <b>' + escapeHtml(top5[0].ponto) + ': ' + top5[0].count + ' desarmes, CHI ' + egFmtChi(top5[0].chi) + '</b>.') + '</div>'
+          : '<div class="eg-deck-vazio">Sem relatório de desarmes importado ainda.<br>Quando o relatório do chefe entrar na aba Reincidência, este slide mostra os pontos que mais desarmam e o CHI de cada um.</div>' +
+            '<div class="eg-insight">Reincidência <b>ainda sem dados</b> — nada inventado aqui.</div>')),
+      slide("Concluídas e resultados",
+        '<h2>Concluídas</h2><p class="sub">Resultado do período e a tendência</p>' +
+        '<div class="eg-done-wrap">' +
+        '<div class="eg-done-big"><div class="num">' + d.concluidasMes + '</div><div class="lab">ordens concluídas<br>no período</div></div>' +
+        '<div><div class="eg-trend" role="img" aria-label="Concluídas por mês: ' + d.meses.map((m) => m.label + " " + m.n).join(", ") + '">' +
+        d.meses.map((m, i) => '<div class="col' + (i === d.meses.length - 1 ? " now" : "") + '"><span class="tv">' + m.n + '</span><span class="tb" style="--h:' + Math.max(4, Math.round((m.n / maxMes) * 87)) + '%"></span><span class="tl">' + m.label + '</span></div>').join("") +
+        '</div>' +
+        (d.categoriasMes.length
+          ? '<div class="eg-cat-chips">' + d.categoriasMes.map((c) => '<span>' + escapeHtml(c.nome) + ' <b>' + c.n + '</b></span>').join("") + '</div>'
+          : '<div class="eg-cat-chips"><span>Sem concluídas neste mês ainda</span></div>') +
+        '</div></div>' +
+        '<div class="eg-insight">' + insightConcluidas + '</div>')
+    ].join("");
+  }
+  function egDeckRender(dir) {
+    const slides = Array.from(document.querySelectorAll("#egDeckSlides .eg-slide"));
+    const dots = Array.from(document.querySelectorAll("#egDeckDots button"));
+    const atual = egDeckState.atual;
+    slides.forEach((s, i) => {
+      s.classList.toggle("active", i === atual);
+      s.classList.toggle("from-left", i === atual && dir < 0);
+      if (i === atual) s.scrollTop = 0;
+    });
+    dots.forEach((dot, i) => dot.classList.toggle("on", i === atual));
+    const count = document.getElementById("egDeckCount");
+    if (count) count.textContent = (atual + 1) + " / " + slides.length;
+    const bar = document.getElementById("egDeckProgress");
+    if (bar) bar.style.width = ((atual + 1) / slides.length * 100) + "%";
+    const prev = document.getElementById("egDeckPrev");
+    if (prev) prev.disabled = atual === 0;
+    const next = document.getElementById("egDeckNext");
+    if (next) next.textContent = atual === slides.length - 1 ? "Fechar ✕" : "Avançar ›";
+  }
+  function egDeckGo(i) {
+    const total = document.querySelectorAll("#egDeckSlides .eg-slide").length || 6;
+    const next = Math.max(0, Math.min(total - 1, i));
+    const dir = next > egDeckState.atual ? 1 : -1;
+    egDeckState.atual = next;
+    egDeckRender(dir);
+  }
+  window.egDeckGoRel = function (delta) { egDeckGo(egDeckState.atual + delta); };
+  window.egDeckNext = function () {
+    const total = document.querySelectorAll("#egDeckSlides .eg-slide").length || 6;
+    if (egDeckState.atual === total - 1) window.egCloseDeck();
+    else egDeckGo(egDeckState.atual + 1);
+  };
+  // Sem Fullscreen API de propósito: no webview do app ela abre superfície
+  // em branco. O deck é overlay fixo cobrindo a tela por CSS.
+  window.egOpenDeck = function (start) {
+    const deck = document.getElementById("egDeck");
+    if (!deck) return;
+    egDeckState.ultimoFoco = document.activeElement;
+    const slidesBox = document.getElementById("egDeckSlides");
+    slidesBox.innerHTML = egDeckSlidesHtml(egDashData());
+    const labels = ["Visão geral", "Por etapa", "Por alimentador", "Criticidade", "Reincidência", "Concluídas"];
+    const dotsBox = document.getElementById("egDeckDots");
+    dotsBox.innerHTML = labels.map((l, i) =>
+      '<button type="button" aria-label="Ir para a tela ' + (i + 1) + ": " + l + '" onclick="window.egDeckGoTo(' + i + ')"><i></i></button>').join("");
+    egDeckState.atual = Math.max(0, Math.min(5, start || 0));
+    deck.classList.remove("hidden");
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    egDeckRender(1);
+    const closeBtn = document.getElementById("egDeckClose");
+    if (closeBtn) closeBtn.focus();
+  };
+  window.egDeckGoTo = function (i) { egDeckGo(i); };
+  window.egCloseDeck = function () {
+    const deck = document.getElementById("egDeck");
+    if (!deck || deck.classList.contains("hidden")) return;
+    deck.classList.add("hidden");
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    if (egDeckState.ultimoFoco && egDeckState.ultimoFoco.focus) egDeckState.ultimoFoco.focus();
+  };
+  document.addEventListener("keydown", (e) => {
+    const deck = document.getElementById("egDeck");
+    if (!deck || deck.classList.contains("hidden")) return;
+    if (e.key === "ArrowRight" || e.key === " ") {
+      e.preventDefault();
+      if (egDeckState.atual < 5) egDeckGo(egDeckState.atual + 1);
+    } else if (e.key === "ArrowLeft") {
+      egDeckGo(egDeckState.atual - 1);
+    }
+  });
+  document.addEventListener("touchstart", (e) => {
+    const deck = document.getElementById("egDeck");
+    if (!deck || deck.classList.contains("hidden")) return;
+    egDeckState.touchX = e.changedTouches[0].clientX;
+    egDeckState.touchY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const deck = document.getElementById("egDeck");
+    if (!deck || deck.classList.contains("hidden") || egDeckState.touchX === null) return;
+    const dx = e.changedTouches[0].clientX - egDeckState.touchX;
+    const dy = e.changedTouches[0].clientY - egDeckState.touchY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0 && egDeckState.atual < 5) egDeckGo(egDeckState.atual + 1);
+      if (dx > 0 && egDeckState.atual > 0) egDeckGo(egDeckState.atual - 1);
+    }
+    egDeckState.touchX = egDeckState.touchY = null;
+  }, { passive: true });
+
   function renderDashboard() {
     if (!state.user) return;
     egRenderFunnel("dashFunnel", null);
+    egRenderDashTopo();
     if (typeof Chart === "undefined") return;
 
     const allOrders = state.orders.filter((o) => !isTrashed(o));
@@ -6949,7 +7486,8 @@ if (state.activeTab === "list") renderOrdersList();
     ["photoLightboxModal", "openPhotoLightbox", "closePhotoLightbox"],
     ["egStageModal", "egOpenStageModal", "egCloseStageModal"],
     ["egPdfModal", "egViewAttachment", "egClosePdfModal"],
-    ["egDemPainel", "egDemOpenFilters", "egDemCloseFilters"]
+    ["egDemPainel", "egDemOpenFilters", "egDemCloseFilters"],
+    ["egDeck", "egOpenDeck", "egCloseDeck"]
   ];
   const egOriginalClosers = {};
   function egScheduleBacks() {
@@ -8449,7 +8987,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.3</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.4</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
