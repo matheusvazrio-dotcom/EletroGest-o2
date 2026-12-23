@@ -364,8 +364,8 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .eg2-catbtn[aria-pressed="true"]{border-color:#f59e0b;background:#fffbeb;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
 .dark .eg2-catbtn[aria-pressed="true"]{background:#451a03}
 @media (max-width:1024px){
-  #tab-new>div:last-child{border-radius:1.8rem 1.8rem 0 0!important;position:relative;padding-top:2rem!important}
-  #tab-new>div:last-child:before{content:"";position:absolute;top:.7rem;left:50%;transform:translateX(-50%);width:56px;height:6px;border-radius:999px;background:#cbd5e1}
+  #tab-new>div.eg-new-form-card{border-radius:1.8rem 1.8rem 0 0!important;position:relative;padding-top:2rem!important}
+  #tab-new>div.eg-new-form-card:before{content:"";position:absolute;top:.7rem;left:50%;transform:translateX(-50%);width:56px;height:6px;border-radius:999px;background:#cbd5e1}
   #tab-new h2{font-size:1.6rem!important;color:#111827!important}
   .dark #tab-new h2{color:#f8fafc!important}
   #tab-new label[for]{font-size:1.08rem!important;text-transform:none!important;color:#111827!important}
@@ -1157,6 +1157,29 @@ main{justify-content:flex-start!important}
 .eg-resp-input{width:100%;min-height:50px;border:2px solid #e2e8f0;border-radius:1rem;padding:.7rem .9rem;font-size:16px;background:#fff;color:inherit}
 .dark .eg-resp-input{background:#020617;border-color:#334155}
 .eg-resp-label{display:block;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#64748b;margin:.8rem 0 .3rem}
+
+/* ===== eg-fase1-v2.2: barra igual p/ todos, importação discreta, marcador c/ ícone da categoria ===== */
+/* 1. Barra inferior: Nova sem destaque; mesmo padrão/tamanho, cor própria por item */
+#mobileNav{align-items:stretch!important}
+#mobileNav button,#mnav-new{width:auto!important;height:auto!important;min-height:52px!important;margin:0!important;border:0!important;border-radius:1rem!important;background:transparent!important;box-shadow:none!important;color:#64748b!important;font-size:.68rem!important;font-weight:800!important;line-height:1.1!important;padding:.35rem .1rem!important;flex-direction:column!important;gap:.15rem!important;overflow:visible!important}
+#mobileNav button svg{width:25px!important;height:25px!important;color:var(--eg-nav-c,#64748b)}
+#mobileNav button span{font-size:.68rem!important;line-height:1.1!important;font-weight:800!important;white-space:nowrap}
+#mnav-home{--eg-nav-c:#d97706}#mnav-map{--eg-nav-c:#0284c7}#mnav-new{--eg-nav-c:#16a34a}
+#mnav-list{--eg-nav-c:#6366f1}#mnav-reincidencia{--eg-nav-c:#e11d48}#mnav-dashboard{--eg-nav-c:#0d9488}
+#mobileNav button.eg-active{color:var(--eg-nav-c)!important;background:#f1f5f9!important;background:color-mix(in srgb,var(--eg-nav-c) 14%,transparent)!important}
+.dark #mobileNav button{color:#94a3b8!important}
+.dark #mobileNav button.eg-active{background:#1e293b!important;background:color-mix(in srgb,var(--eg-nav-c) 22%,transparent)!important}
+@media (max-width:640px){#mobileNav button,#mnav-new{min-height:50px!important}#mobileNav button svg{width:23px!important;height:23px!important}#mobileNav button span{font-size:.64rem!important}}
+/* 2. Importação em lote: botãozinho discreto no fim da tela de cadastro */
+#tab-new>.eg-import-discreet{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-align:center}
+#tab-new>.eg-import-discreet:before{content:none!important}
+#importBtn{display:inline-flex!important;align-items:center;gap:.4rem;min-height:44px!important;padding:.5rem .9rem!important;border-radius:999px!important;border:1.5px dashed #cbd5e1!important;background:transparent!important;color:#64748b!important;font-size:.78rem!important;font-weight:700!important;cursor:pointer}
+.dark #importBtn{border-color:#334155!important;color:#94a3b8!important}
+/* 6. Marcador da ordem: pin na cor da urgência + ícone da categoria em branco */
+.eg2-pin-cat{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:58%;height:58%;color:#fff;pointer-events:none}
+.eg2-pin-cat svg{width:100%;height:100%;display:block}
+.eg-legend-note{font-size:.72rem;font-weight:700;color:#64748b;margin-top:.15rem}
+.dark .eg-legend-note{color:#94a3b8}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -1388,13 +1411,15 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" id="egFullscreenBtn" class="eg-map-toolbtn" aria-pressed="false" onclick="window.egToggleMapFullscreen()" title="Abrir o mapa em tela cheia" aria-label="Tela cheia">⛶ <span id="egFullscreenLbl" class="eg-tool-lbl">Tela cheia</span></button>
 </div>
 <div id="egLegendPanel" class="hidden" role="region" aria-label="Legendas do mapa">
-<div class="eg-legend-title">Urgência das ordens</div>
-<div class="eg2-legend" aria-label="Legenda de urgência">
+<div class="eg-legend-title">Ordens no mapa</div>
+<div class="eg2-legend" aria-label="Legenda de urgência das ordens">
 <span><i style="background:#dc2626"></i>Crítica</span>
 <span><i style="background:#f97316"></i>Alta</span>
 <span><i style="background:#f59e0b"></i>Média</span>
 <span><i style="background:#64748b"></i>Baixa</span>
+<span><i style="background:#94a3b8"></i>Não avaliada</span>
 </div>
+<div class="eg-legend-note">Cor do marcador = urgência · ícone = categoria da ordem</div>
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
 <div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span data-eg-type="fusivel"><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span data-eg-type="faca"><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span data-eg-type="ctl"><i class="eg-sym eg-sym-dia"></i>CTL</span><span data-eg-type="religador"><i class="eg-sym eg-sym-sq"></i>Religador</span><span data-eg-type="transformador"><i class="eg-sym eg-sym-tri"></i>Transformador</span><span data-eg-type="generico"><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
 </div>
@@ -1737,22 +1762,7 @@ Ver todas por idade →
   <div id="egReincBody"></div>
 </div>
 <div id="tab-new" class="tab-content hidden max-w-2xl mx-auto space-y-6">
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl shadow-sm space-y-4">
-<div class="border-b border-slate-200/80 dark:border-slate-800 pb-3 flex items-center justify-between">
-<div>
-<h2 class="text-sm font-black text-amber-600 dark:text-amber-500">📁 Importar Planilha em Lote (Excel / CSV)</h2>
-<p class="text-[11px] text-slate-500 dark:text-slate-400">Envie um arquivo .xlsx, .xls ou .csv com várias demandas.</p>
-</div>
-</div>
-<div class="flex flex-col sm:flex-row items-center gap-3">
-<label id="importBtn" class="w-full sm:w-auto flex-1 text-center py-3 px-4 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 cursor-pointer transition-all flex items-center justify-center gap-2">
-<span>📊 Selecionar Planilha / CSV</span>
-<input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="window.processExcelImport(event)" class="hidden">
-</label>
-</div>
-</div>
-
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl shadow-sm space-y-6">
+<div class="eg-new-form-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-2xl shadow-sm space-y-6">
 <div class="border-b border-slate-200/80 dark:border-slate-800 pb-4">
 <h2 class="text-lg font-black text-amber-600 dark:text-amber-500">➕ Registrar Nova Ordem de Manutenção</h2>
 <p class="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo para registrar a demanda no sistema.</p>
@@ -1903,6 +1913,11 @@ Ver todas por idade →
 </button>
 </div>
 </form>
+</div>
+<div class="eg-import-discreet">
+<label id="importBtn" title="Importar várias ordens de uma planilha Excel ou CSV">📁 Importar planilha em lote (Excel/CSV)
+<input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="window.processExcelImport(event)" class="hidden">
+</label>
 </div>
 </div>
 
@@ -3715,12 +3730,15 @@ Clique fora da imagem ou em Fechar para voltar.
       const pinColor = order.urgencia === "Emergência" ? "#dc2626" : order.urgencia === "Alta" ? "#f97316" : order.urgencia === "Média" ? "#f59e0b" : order.urgencia === "Baixa" ? "#64748b" : "#94a3b8";
       const isCriticalPin = order.urgencia === "Emergência" || order.urgencia === "Alta" || order.origem === "EMERGÊNCIA";
       const pinSize = isCriticalPin ? 48 : 38;
+      // 2.2: ícone da categoria dentro do pin (mesmos desenhos do cadastro); cor = urgência.
+      const pinCat = String(order.category || "OUTROS").toUpperCase();
+      const pinCatIcon = `<span class="eg2-pin-cat" data-eg-pin-cat="${escapeHtml(pinCat)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EG_ICONS[pinCat] || EG_ICONS.OUTROS}</svg></span>`;
       const marker = L.marker([lat, lng], {
         orderId: order.id,
         zIndexOffset: isHighlighted ? 1000 : isCriticalPin ? 600 : 0,
         icon: L.divIcon({
           className: "",
-          html: `<div class="eg2-pin ${isCriticalPin ? "eg2-pin-critical" : ""}" style="width:${pinSize}px;height:${pinSize}px;${isHighlighted ? "transform:scale(1.2)" : ""}"><svg viewBox="0 0 40 40" style="width:${pinSize}px;height:${pinSize}px"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/><path d="M22.5 7 13 21h6l-1.5 8L27 15h-6Z" fill="#ffffff"/></svg></div>`,
+          html: `<div class="eg2-pin ${isCriticalPin ? "eg2-pin-critical" : ""}" style="width:${pinSize}px;height:${pinSize}px;${isHighlighted ? "transform:scale(1.2)" : ""}"><svg viewBox="0 0 40 40" style="width:${pinSize}px;height:${pinSize}px"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/></svg>${pinCatIcon}</div>`,
           iconSize: [pinSize, pinSize],
           iconAnchor: [pinSize / 2, pinSize - 2]
         })
@@ -8152,7 +8170,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.1</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.2</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
@@ -9200,7 +9218,7 @@ Clique fora da imagem ou em Fechar para voltar.
 <div id="mobileNav" class="hidden md:hidden" aria-label="Navegação principal">
 <button type="button" onclick="window.switchTab('home')" id="mnav-home" class="eg-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span>Início</span></button>
 <button type="button" onclick="window.switchTab('map')" id="mnav-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
-<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem"><span class="eg-plus">＋</span><span>Nova</span></button>
+<button type="button" onclick="window.switchTab('new')" id="mnav-new" aria-label="Nova ordem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Nova</span></button>
 <button type="button" onclick="window.switchTab('list')" id="mnav-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Demandas</span></button>
 <button type="button" onclick="window.switchTab('reincidencia')" id="mnav-reincidencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>Reincid.</span></button>
 <button type="button" onclick="window.switchTab('dashboard')" id="mnav-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V11M11 20V4M17 20v-7M3 20h18"/></svg><span>Dashboard</span></button>
