@@ -7188,7 +7188,50 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
   // ===== eg-explorar-raio-v10: explorar região por raio =====
+  // 1.51: o raio busca em TODOS os alimentadores, não só nos selecionados.
+  // Antes egExploreAt usava egLoadPontos(), que com seleção ativa devolve só
+  // os alimentadores marcados — explorar região de outro alimentador vinha vazio.
+  // A seleção e o filtro de tipo dele não são alterados pelo Explorar.
   const egExplore = { active: false, center: null, radius: 200, layer: null, circle: null, results: [], total: 0 };
+  let egExploreAllPromise = null;
+  async function egExploreLoadFeederFast(feeder) {
+    if (egSearchFeederCache.has(feeder)) return egSearchFeederCache.get(feeder);
+    const loaded = egBase.loaded.get(feeder);
+    if (loaded) { egSearchFeederCache.set(feeder, loaded.pontosDb); return loaded.pontosDb; }
+    try {
+      // Leitura em paralelo sem disputar o global EG_BASE_FEEDER dos <script>.
+      const resp = await fetch("./base/" + feeder + ".js");
+      if (!resp.ok) throw new Error("base " + feeder);
+      const text = await resp.text();
+      const data = JSON.parse(text.slice(text.indexOf("=") + 1).replace(/;\s*$/, ""));
+      if (!data || data.f !== feeder) throw new Error("base " + feeder);
+      const pontosDb = {};
+      for (const [name, e] of Object.entries(data.p || {})) pontosDb[name] = [e[0], e[1], feeder, e[2], e[3]];
+      egSearchFeederCache.set(feeder, pontosDb);
+      return pontosDb;
+    } catch (e) {
+      return egLoadSearchFeeder(feeder);
+    }
+  }
+  function egExploreLoadAllFeeders(onProgress) {
+    if (!egExploreAllPromise) {
+      egExploreAllPromise = (async () => {
+        const index = await egLoadBaseIndex();
+        const feeders = index.map((row) => row[0]).filter(Boolean);
+        const dbs = [];
+        let done = 0;
+        for (let i = 0; i < feeders.length; i += 12) {
+          const batch = feeders.slice(i, i + 12);
+          const results = await Promise.allSettled(batch.map(async (feeder) => ({ feeder, db: await egExploreLoadFeederFast(feeder) })));
+          for (const r of results) if (r.status === "fulfilled") dbs.push(r.value);
+          done += batch.length;
+          if (onProgress) onProgress(done, feeders.length);
+        }
+        return dbs;
+      })().catch((e) => { egExploreAllPromise = null; throw e; });
+    }
+    return egExploreAllPromise;
+  }
   function egHaversineM(lat1, lng1, lat2, lng2) {
     const R = 6371000, rad = Math.PI / 180;
     const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
@@ -7212,7 +7255,7 @@ Clique fora da imagem ou em Fechar para voltar.
     if (egExplore.active) { window.egCloseExplore(); return; }
     egExplore.active = true;
     egExploreEnsureMapClick();
-    egLoadPontos().catch(() => {});
+    egExploreLoadAllFeeders().catch(() => {});
     document.getElementById("egExploreSheet")?.classList.remove("hidden");
     document.getElementById("mapOrderCard")?.classList.add("hidden");
     egSetHint("mapPointHint", "Modo explorar ligado: toque no mapa para ver os pontos ao redor.", "ok");
@@ -7244,14 +7287,40 @@ Clique fora da imagem ou em Fechar para voltar.
   };
   async function egExploreAt(lat, lng, keepView) {
     egExplore.center = { lat, lng };
-    let db;
-    try { db = await egLoadPontos(); }
+    let dbs;
+    const subLoading = document.getElementById("egExploreSub");
+    try {
+      dbs = await egExploreLoadAllFeeders((done, total) => {
+        if (subLoading && done < total) subLoading.textContent = "Carregando pontos de todos os alimentadores… " + done + "/" + total;
+      });
+    }
     catch (e) { egSetHint("mapPointHint", "Base de pontos indisponível agora (sem conexão no 1º uso).", "warn"); return; }
+    if (!egExplore.center || egExplore.center.lat !== lat || egExplore.center.lng !== lng) return;
     const found = [];
-    for (const name of Object.keys(db)) {
-      const e = db[name];
-      const d = egHaversineM(lat, lng, e[0], e[1]);
-      if (d <= egExplore.radius) found.push({ pt: egDecodePoint(name, e), dist: d });
+    const seen = new Set();
+    for (const { feeder, db } of dbs) {
+      for (const name of Object.keys(db)) {
+        const e = db[name];
+        const d = egHaversineM(lat, lng, e[0], e[1]);
+        if (d > egExplore.radius) continue;
+        const key = feeder + "__" + name;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const pt = egCorrectedPoint(name, feeder, e);
+        if (pt) found.push({ pt, dist: egHaversineM(lat, lng, pt.lat, pt.lng) });
+      }
+    }
+    // Pontos adicionados pelo usuário em campo, mesmo fora da base.
+    if (typeof egCorrections !== "undefined" && egCorrections.size) {
+      for (const c of egCorrections.values()) {
+        if (c.kind !== "add") continue;
+        const key = c.alim + "__" + c.name;
+        if (seen.has(key)) continue;
+        const pt = egCorrectedPoint(c.name, c.alim, null);
+        if (!pt) continue;
+        const d = egHaversineM(lat, lng, pt.lat, pt.lng);
+        if (d <= egExplore.radius) { seen.add(key); found.push({ pt, dist: d }); }
+      }
     }
     found.sort((a, b) => a.dist - b.dist);
     egExplore.total = found.length;
@@ -7264,7 +7333,8 @@ Clique fora da imagem ou em Fechar para voltar.
     if (egExplore.layer) state.map.removeLayer(egExplore.layer);
     egExplore.layer = L.layerGroup().addTo(state.map);
     egExplore.circle = L.circle([egExplore.center.lat, egExplore.center.lng], {
-      radius: egExplore.radius, color: "#0284c7", weight: 2.5, fillColor: "#0ea5e9", fillOpacity: 0.12
+      radius: egExplore.radius, color: "#0284c7", weight: 2.5, fillColor: "#0ea5e9", fillOpacity: 0.12,
+      interactive: false
     }).addTo(egExplore.layer);
     L.marker([egExplore.center.lat, egExplore.center.lng], {
       interactive: false, zIndexOffset: 1500,
@@ -7275,7 +7345,7 @@ Clique fora da imagem ou em Fechar para voltar.
         zIndexOffset: 1200,
         icon: L.divIcon({ className: "", html: egPointSymbolHtml(pt, true), iconSize: [22, 22], iconAnchor: [11, 11] })
       }).addTo(egExplore.layer);
-      m.on("click", () => window.egExplorePickPoint(pt.name));
+      m.on("click", () => window.egExplorePickPoint(pt.name, pt.alim));
     });
     const sub = document.getElementById("egExploreSub");
     if (sub) sub.textContent = egExplore.total === 0
@@ -7286,7 +7356,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const list = document.getElementById("egExploreList");
     if (list) {
       list.innerHTML = egExplore.results.map(({ pt, dist }) => `
-        <button type="button" class="eg-explore-item" onclick="window.egExplorePickPoint('${escapeHtml(pt.name)}')">
+        <button type="button" class="eg-explore-item" onclick="window.egExplorePickPoint('${escapeHtml(pt.name)}','${escapeHtml(pt.alim)}')">
           ${egPointListSymbolHtml(pt)}
           <span><b>${escapeHtml(pt.name)}</b><small>${escapeHtml(pt.alim)} · ${escapeHtml(egPointLabel(pt))}</small></span>
           <span class="eg-explore-dist">${egFmtDist(dist)}</span>
@@ -7299,10 +7369,17 @@ Clique fora da imagem ou em Fechar para voltar.
       state.map.fitBounds(egExplore.circle.getBounds(), { paddingTopLeft: [25, 70], paddingBottomRight: [25, sheetH + 25], maxZoom: 18 });
     }
   }
-  window.egExplorePickPoint = async function (name) {
-    let db;
-    try { db = await egLoadPontos(); } catch (e) { return; }
-    const pt = egLookupPoint(db, name);
+  window.egExplorePickPoint = async function (name, alim) {
+    // 1.51: o ponto pode ser de alimentador fora da seleção — buscar no
+    // alimentador dele, sem mexer na seleção/filtros.
+    let pt = null;
+    try {
+      if (alim) {
+        const db = await egLoadSearchFeeder(alim);
+        pt = egCorrectedPoint(name, alim, db[name]);
+      }
+      if (!pt) pt = await egGlobalLookupPoint(name);
+    } catch (e) { return; }
     if (!pt || pt.ambiguous) return;
     document.getElementById("egExploreSheet")?.classList.add("hidden");
     egShowPointOnMap(pt);
