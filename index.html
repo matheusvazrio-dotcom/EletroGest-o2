@@ -997,20 +997,21 @@ main{justify-content:flex-start!important}
 }
 
 
-/* ===== eg-menu-recolhivel-v2.0: seções recolhidas + resumo + ⓘ ===== */
+/* ===== eg-menu-recolhivel-v2.0 + fidelidade protótipo v2.1 ===== */
 .eg-drawer-sec{padding:0}
 .eg-sec-headwrap{display:flex;align-items:center;gap:.35rem}
-.eg-sec-head{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;min-height:66px;padding:.65rem .15rem;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
-.eg-sec-icon{flex:0 0 auto;width:2.3rem;text-align:center;font-size:1.35rem}
+.eg-sec-head{flex:1;min-width:0;display:flex;align-items:center;gap:.7rem;min-height:68px;padding:.55rem .1rem;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
+.eg-sec-icon{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
+.eg-sec-icon svg{width:24px;height:24px}
 .eg-sec-titles{flex:1;min-width:0}
 .eg-sec-title{display:block;font-size:1.05rem;font-weight:900;line-height:1.2}
-.eg-sec-sum{display:block;font-size:.84rem;font-weight:700;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.12rem}
+.eg-sec-sum{display:block;font-size:.86rem;font-weight:700;color:#64748b;line-height:1.3;white-space:normal;overflow-wrap:anywhere;margin-top:.12rem}
 .dark .eg-sec-sum{color:#94a3b8}
-.eg-sec-chev{flex:0 0 auto;font-size:1.5rem;font-weight:900;color:#0f766e;line-height:1;transition:transform .2s}
-.dark .eg-sec-chev{color:#5eead4}
+.eg-sec-chev{flex:0 0 auto;font-size:1.45rem;font-weight:700;color:#64748b;line-height:1;transition:transform .2s}
+.dark .eg-sec-chev{color:#94a3b8}
 .eg-drawer-sec.open .eg-sec-chev{transform:rotate(90deg)}
-.eg-sec-info{flex:0 0 auto;width:42px;height:42px;border-radius:9999px;border:2px solid #cbd5e1;background:#f8fafc;color:#0369a1;font-weight:900;font-size:1.05rem;cursor:pointer}
-.dark .eg-sec-info{background:#1e293b;border-color:#334155;color:#7dd3fc}
+.eg-sec-info{flex:0 0 auto;width:40px;height:44px;border-radius:9999px;border:0;background:transparent;color:#64748b;font-weight:700;font-size:1.3rem;cursor:pointer;padding:0}
+.dark .eg-sec-info{background:transparent;color:#94a3b8}
 .eg-sec-help{display:none;background:#f0f9ff;border:1px solid #bae6fd;border-radius:.95rem;padding:.7rem .85rem;font-size:.88rem;font-weight:700;color:#075985;line-height:1.5;margin:0 0 .75rem}
 .dark .eg-sec-help{background:#082f49;border-color:#075985;color:#bae6fd}
 .eg-sec-help.show{display:block}
@@ -1027,8 +1028,15 @@ main{justify-content:flex-start!important}
 #egMapDrawer .eg-type-chip{min-height:56px;font-size:.9rem}
 #egMapDrawer .eg-type-filter-head b{font-size:.95rem}
 #egMapDrawer .eg-point-hint{font-size:.84rem}
-.eg-drawer-head .eg-drawer-ver{font-size:.78rem;font-weight:800;color:#64748b;margin-left:.45rem}
-.dark .eg-drawer-head .eg-drawer-ver{color:#94a3b8}
+.eg-drawer-head .eg-drawer-ver{font-size:.72rem;font-weight:800;color:#94a3b8;margin-left:.45rem;vertical-align:super}
+.dark .eg-drawer-head .eg-drawer-ver{color:#64748b}
+.eg-drawer-head{align-items:flex-start;padding:1rem 1rem .85rem}
+.eg-drawer-head-titles{min-width:0}
+.eg-drawer-head-titles b{display:block;font-size:1.55rem;line-height:1.1}
+.eg-drawer-head-sum{display:block;font-size:.88rem;font-weight:700;color:#64748b;line-height:1.3;overflow-wrap:anywhere;margin-top:.18rem}
+.dark .eg-drawer-head-sum{color:#94a3b8}
+.eg-drawer-head>button{border-radius:12px;background:#f1f5f9}
+.dark .eg-drawer-head>button{background:#1e293b}
 
 /* ===== eg-esteira-v29 ===== */
 .eg-stage-return{background:#f2a007!important;color:#3d2c00!important;border:1px solid #d98e00;font-weight:900}
@@ -8028,14 +8036,25 @@ Clique fora da imagem ou em Fechar para voltar.
   // ----- menu lateral (drawer) do Mapa -----
   // 2.0: seção recolhida por padrão — título grande + resumo de estado,
   // expandir uma por vez, explicação atrás do ⓘ.
-  function egDrawerSection(id, icon, title, help) {
+  const EG_SEC_ICONS = {
+    busca: ["#2563eb", '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.5-4.5"/>'],
+    alim: ["#e64a2e", '<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><path d="m10.4 7.2-3.8 9.3M13.6 7.2l3.8 9.3M7.6 19h8.8"/>'],
+    explorar: ["#7c3aed", '<circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>'],
+    camadas: ["#059669", '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>'],
+    filtros: ["#dc2626", '<path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
+    loc: ["#0891b2", '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],
+    corr: ["#d97706", '<path d="M17 3.5 20.5 7 8.5 19 3.5 20.5 5 15.5 17 3.5Z"/><path d="m14.5 6 3.5 3.5"/>']
+  };
+  function egDrawerSection(id, title, help) {
+    const [bg, paths] = EG_SEC_ICONS[id] || ["#64748b", ""];
+    const icon = `<span class="eg-sec-icon" style="background:${bg}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${paths}</svg></span>`;
     const sec = document.createElement("section");
     sec.className = "eg-drawer-sec";
     sec.dataset.sec = id;
     sec.innerHTML =
       `<div class="eg-sec-headwrap">
          <button type="button" class="eg-sec-head" aria-expanded="false" onclick="window.egToggleDrawerSec('${id}')">
-           <span class="eg-sec-icon" aria-hidden="true">${icon}</span>
+           ${icon}
            <span class="eg-sec-titles"><span class="eg-sec-title">${title}</span>
            <span class="eg-sec-sum" id="egSecSum-${id}"></span></span>
            <span class="eg-sec-chev" aria-hidden="true">›</span>
@@ -8064,31 +8083,46 @@ Clique fora da imagem ou em Fechar para voltar.
       const el = document.getElementById("egSecSum-" + id);
       if (el && el.textContent !== txt) el.textContent = txt;
     };
-    set("busca", egLastPoint ? egLastPoint.name + " · " + egLastPoint.alim : "qualquer alimentador");
+    const headSum = document.getElementById("egDrawerHeadSum");
+    if (headSum) {
+      let txt;
+      if (egBase.selected.length) {
+        txt = egBase.selected.join(" + ");
+        if (egBase.selected.every((f) => egBase.loaded.has(f))) {
+          const n = egBase.selected.reduce((acc, f) => acc + Object.keys(egBase.loaded.get(f).pontosDb || {}).length, 0);
+          txt += " · " + n.toLocaleString("pt-BR") + (n === 1 ? " ponto" : " pontos");
+        }
+      } else txt = "Piratininga · PIN01–PIN11";
+      if (headSum.textContent !== txt) headSum.textContent = txt;
+    }
+    set("busca", egLastPoint ? egLastPoint.name + " · " + egLastPoint.alim : "Por número do ponto");
     set("alim", egBase.selected.length
       ? egBase.selected.length + (egBase.selected.length === 1 ? " marcado · " : " marcados · ") + egBase.selected.join(", ")
-      : "Piratininga · PIN01–PIN11");
+      : "Nenhum marcado · Piratininga");
     const tipos = egPointTypeFilter.size;
     set("camadas",
-      "Pontos " + (egNetLayer.on ? "ligados" : "desligados") +
-      " · Traçado " + (egLines.on ? "ligado" : "desligado") +
-      (tipos < EG_POINT_TYPES.length ? " · " + tipos + " de " + EG_POINT_TYPES.length + " tipos" : ""));
+      (egNetLayer.on && egLines.on ? "Camadas ligadas"
+        : !egNetLayer.on && !egLines.on ? "Camadas desligadas"
+        : !egNetLayer.on ? "Pontos desligados" : "Traçado desligado") +
+      " · " + tipos + " de " + EG_POINT_TYPES.length + " tipos");
     set("explorar", egExplore.active
-      ? "ligado · raio " + (egExplore.radius >= 1000 ? "1 km" : egExplore.radius + " m")
-      : "desligado");
+      ? "Ligado · raio " + (egExplore.radius >= 1000 ? "1 km" : egExplore.radius + " m")
+      : "Desligado");
     const cat = document.getElementById("mapFilterCategory");
     const st = document.getElementById("mapFilterStatus");
     const counter = document.getElementById("mapCounter");
     const quick = state.mapQuick || "all";
     set("filtros", [
-      cat && cat.value ? cat.value : "Todas categorias",
-      st && st.value ? st.value : "ativos",
+      cat && cat.value ? cat.value : "Todas",
+      st && st.value ? st.value : null,
       quick === "critical" ? "críticas" : quick === "today" ? "de hoje" : null,
       counter ? counter.textContent + " no mapa" : null
     ].filter(Boolean).join(" · "));
-    set("loc", state.liveLocation.active ? "GPS ligado" : "GPS desligado");
+    const tab = document.getElementById("tab-map");
+    const full = Boolean(tab && (document.fullscreenElement === tab || tab.classList.contains("eg-map-fullscreen")));
+    set("loc", (state.liveLocation.active ? "GPS ligado" : "GPS desligado") + " · " + (full ? "tela cheia" : "tela normal"));
     set("corr", egCorrections.size
-      ? egCorrections.size + (egCorrections.size === 1 ? " pendente" : " pendentes")
+      ? egCorrections.size + (egCorrections.size === 1 ? " pendente p/ exportar" : " pendentes p/ exportar")
       : "nenhuma pendente");
   }
   setInterval(() => { if (document.getElementById("egMapDrawer")) egDrawerSummaries(); }, 900);
@@ -8118,7 +8152,8 @@ Clique fora da imagem ou em Fechar para voltar.
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><b>Menu do mapa<span class="eg-drawer-ver">2.0</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.1</span></b>
+      <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
     wrap.appendChild(drawer);
@@ -8126,18 +8161,18 @@ Clique fora da imagem ou em Fechar para voltar.
 
     // 2.0: mesma ordem e mesmas funções, seções recolhidas com resumo + ⓘ
     const panel = tab.querySelector(".eg-map-panel");
-    const sBusca = egDrawerSection("busca", "🔎", "Buscar ponto elétrico",
+    const sBusca = egDrawerSection("busca", "Buscar ponto",
       "Digite o código do ponto (ex.: NI31588). A busca vale para todos os alimentadores, mesmo fora dos marcados, sem apagar sua seleção.");
     if (panel) sBusca.body.appendChild(panel); // busca avulsa (todos os alimentadores) + dica
     body.appendChild(sBusca.sec);
 
-    const sAlim = egDrawerSection("alim", "⚡", "Alimentadores",
+    const sAlim = egDrawerSection("alim", "Alimentadores",
       "Escolha a subestação e marque até 6 alimentadores, podendo misturar subestações (rede dupla/tripla). Sem marcação, vale o padrão Piratininga PIN01–PIN11.");
     const feederRow = panel && panel.querySelector(".eg-feeder-row");
     if (feederRow) sAlim.body.appendChild(feederRow);
     body.appendChild(sAlim.sec);
 
-    const sCamadas = egDrawerSection("camadas", "🗂️", "Camadas",
+    const sCamadas = egDrawerSection("camadas", "Camadas do mapa",
       "Mostra ou esconde os pontos da rede e o traçado colorido dos alimentadores marcados. Embaixo, filtre quais tipos de ponto aparecem no mapa.");
     const btnsCamadas = document.createElement("div"); btnsCamadas.className = "eg-drawer-btns";
     ["egLayerBtn", "egLinesBtn"].forEach((id) => { const b = document.getElementById(id); if (b) btnsCamadas.appendChild(b); });
@@ -8148,7 +8183,7 @@ Clique fora da imagem ou em Fechar para voltar.
     body.appendChild(sCamadas.sec);
     egSyncPointTypeFilterUI();
 
-    const sExplorar = egDrawerSection("explorar", "◎", "Explorar região",
+    const sExplorar = egDrawerSection("explorar", "Explorar região",
       "Ligue e toque no mapa para ver os pontos elétricos ao redor, com raio de 100 m a 1 km, de qualquer alimentador.");
     const btnsExplorar = document.createElement("div"); btnsExplorar.className = "eg-drawer-btns";
     const exploreBtn = document.getElementById("egExploreBtn");
@@ -8156,7 +8191,7 @@ Clique fora da imagem ou em Fechar para voltar.
     sExplorar.body.appendChild(btnsExplorar);
     body.appendChild(sExplorar.sec);
 
-    const sFiltros = egDrawerSection("filtros", "🧭", "Filtros das ordens",
+    const sFiltros = egDrawerSection("filtros", "Ordens no mapa",
       "Filtra quais ordens aparecem no mapa por categoria, status e atalho (todas, críticas, de hoje).");
     const filters = tab.querySelector(".eg-map-filters");
     if (filters) sFiltros.body.appendChild(filters);
@@ -8164,7 +8199,7 @@ Clique fora da imagem ou em Fechar para voltar.
     if (chips) sFiltros.body.appendChild(chips);
     body.appendChild(sFiltros.sec);
 
-    const sLoc = egDrawerSection("loc", "📍", "Localização e tela",
+    const sLoc = egDrawerSection("loc", "Localização e tela",
       "Sua posição ao vivo no mapa, centralizar e tela cheia.");
     const banner = document.getElementById("locationPermissionBanner");
     if (banner) sLoc.body.appendChild(banner);
@@ -8175,7 +8210,7 @@ Clique fora da imagem ou em Fechar para voltar.
     sLoc.body.appendChild(btnsLoc);
     body.appendChild(sLoc.sec);
 
-    const sCorr = egDrawerSection("corr", "🛠️", "Correções de pontos",
+    const sCorr = egDrawerSection("corr", "Correções de pontos",
       "Equipamento instalado ou trocado em campo: corrija pelo cartão do ponto (“Corrigir ponto”) ou adicione um ponto novo tocando no mapa (toque longo também funciona). As correções valem na hora, sincronizam entre tablet e celular e ficam por cima da base oficial. Exporte e envie o arquivo para o Max: com a sua aprovação, elas entram de forma definitiva na base. Exportar não apaga nada daqui.");
     sCorr.body.innerHTML = `
       <div class="eg-drawer-btns">
@@ -8187,6 +8222,8 @@ Clique fora da imagem ou em Fechar para voltar.
         <button type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-teal-600 text-teal-700 dark:text-teal-300 text-xs font-black shadow-sm" onclick="window.egExportCorrections('csv')">⬇ Exportar correções (CSV)</button>
       </div>`;
     body.appendChild(sCorr.sec);
+    // 2.1: ordem do protótipo aprovado (Explorar antes de Camadas)
+    [sBusca, sAlim, sExplorar, sCamadas, sFiltros, sLoc, sCorr].forEach((x) => body.appendChild(x.sec));
     egRenderCorrectionsList();
     egDrawerSummaries();
   }
