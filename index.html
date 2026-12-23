@@ -1180,6 +1180,144 @@ main{justify-content:flex-start!important}
 .eg2-pin-cat svg{width:100%;height:100%;display:block}
 .eg-legend-note{font-size:.72rem;font-weight:700;color:#64748b;margin-top:.15rem}
 .dark .eg-legend-note{color:#94a3b8}
+
+/* ===== eg-demandas-2.3: tela Demandas igual ao protótipo aprovado 23/12/2026 ===== */
+#tab-list.eg-dem{--egdem-bg:#eef1f6;--egdem-surface:#fff;--egdem-surface2:#f4f6fa;--egdem-ink:#14213a;--egdem-muted:#5b6b85;--egdem-line:#d9e0ec;--egdem-navy:#12264d;--egdem-navy2:#1b3a73;--egdem-accent:#f59e0b;--egdem-alta:#dc2626;--egdem-media:#f59e0b;--egdem-baixa:#16a34a;--egdem-shadow:0 2px 10px rgba(18,38,77,.10);max-width:1100px;margin:0 auto;width:100%}
+.dark #tab-list.eg-dem{--egdem-bg:#0b1220;--egdem-surface:#16213a;--egdem-surface2:#1c2a49;--egdem-ink:#eef2fa;--egdem-muted:#9fb0cc;--egdem-line:#2a3a5e;--egdem-navy:#0e1c38;--egdem-accent:#fbbf24;--egdem-shadow:0 2px 10px rgba(0,0,0,.45)}
+#tab-list.eg-dem button{font:inherit;cursor:pointer}
+#tab-list.eg-dem button:focus-visible,#tab-list.eg-dem input:focus-visible{outline:3px solid var(--egdem-accent);outline-offset:2px}
+.eg-dem-topo{position:sticky;top:64px;z-index:30;background:var(--egdem-navy);color:#fff;padding:10px 14px;box-shadow:var(--egdem-shadow)}
+@media (max-width:1024px){#tab-list.eg-dem{margin-left:-1rem;margin-right:-1rem}.eg-dem-ordenar{padding-left:14px;padding-right:14px}.eg-dem-lista,.eg-dem-cards{margin-left:12px;margin-right:12px}#paginationContainer{margin-left:12px;margin-right:12px}#activeFiltersBar{margin-left:12px;margin-right:12px}}
+@media (min-width:1025px){.eg-dem-topo{top:0;border-radius:18px}}
+.eg-dem-topo-l1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.eg-dem-topo h2{font-size:26px;line-height:1;margin:0;font-weight:800;letter-spacing:.2px;color:#fff}
+.eg-dem-contagem{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-weight:800;font-size:16px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.eg-dem-topo-l2{display:flex;gap:10px;margin-top:10px}
+.eg-dem-busca{flex:1 1 auto;min-width:0;position:relative}
+.eg-dem-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:#7d8fb3;pointer-events:none}
+.eg-dem-busca input{width:100%;height:52px;border-radius:14px;border:2px solid transparent;padding:0 14px 0 44px;font-size:18px;background:#fff;color:#14213a}
+.eg-dem-busca input::placeholder{color:#7d8fb3}
+#egDemBtnFiltros{flex:0 1 auto;min-height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.45);background:var(--egdem-navy2);color:#fff;font-weight:800;font-size:17px;padding:6px 16px;display:flex;align-items:center;gap:9px;max-width:56%}
+#egDemBtnFiltros .eg-dem-resumo{font-weight:600;font-size:15px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#egDemBtnFiltros.ativo{border-color:var(--egdem-accent);background:#274a8f}
+#egDemBtnFiltros svg{width:22px;height:22px;flex:none}
+.eg-dem-badge-n{background:var(--egdem-accent);color:#1a1205;font-weight:900;font-size:14px;min-width:26px;height:26px;border-radius:999px;display:none;align-items:center;justify-content:center;padding:0 7px}
+#egDemBtnFiltros.ativo .eg-dem-badge-n{display:inline-flex}
+#activeFiltersBar:not(.hidden){display:flex}
+.eg-dem-ordenar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2px 4px}
+.eg-dem-ordenar .eg-dem-rotulo{font-weight:800;font-size:16px;color:var(--egdem-muted)}
+.eg-dem-chip-ord{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--egdem-line);background:var(--egdem-surface);font-weight:700;font-size:16px;color:var(--egdem-ink);display:inline-flex;align-items:center;gap:6px}
+.eg-dem-chip-ord.sel{background:var(--egdem-navy);border-color:var(--egdem-navy);color:#fff}
+.dark .eg-dem-chip-ord.sel{background:#274a8f;border-color:#274a8f}
+.eg-dem-chip-ord .seta{font-size:14px;font-weight:900}
+.eg-dem-chip-ord.destaque{border-color:var(--egdem-alta)}
+.eg-dem-chip-ord.destaque.sel{background:var(--egdem-alta);border-color:var(--egdem-alta)}
+.eg-dem-lista{display:flex;flex-direction:column;gap:8px;padding:8px 0 4px}
+.eg-dem-ordem{display:flex;align-items:stretch;background:var(--egdem-surface);border-radius:16px;box-shadow:var(--egdem-shadow);overflow:hidden;text-align:left;width:100%;border:1px solid var(--egdem-line);padding:0;min-height:76px;color:var(--egdem-ink)}
+.eg-dem-barra{flex:0 0 8px}
+.eg-dem-ordem-corpo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px}
+.eg-dem-icone-cat{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.eg-dem-icone-cat svg{width:32px;height:32px}
+.eg-dem-ordem-meio{flex:1;min-width:0}
+.eg-dem-ordem-num{font-size:21px;font-weight:900;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--egdem-ink)}
+.eg-dem-selo-reinc{font-size:13px;font-weight:800;color:#7c3aed;background:rgba(124,58,237,.13);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.dark .eg-dem-selo-reinc{color:#c4b5fd}
+.eg-dem-selo-extra{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.dark .eg-dem-selo-extra{background:#451a03;color:#fcd34d;border-color:#92400e}
+.eg-dem-selo-extra.emerg{background:#dc2626;color:#fff;border-color:#dc2626}
+.eg-dem-ordem-sub{margin-top:3px;font-size:16px;color:var(--egdem-muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.eg-dem-alim{font-weight:900;color:var(--egdem-ink);background:var(--egdem-surface2);border:1px solid var(--egdem-line);padding:1px 9px;border-radius:8px}
+.eg-dem-ordem-dir{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.eg-dem-etapa{font-size:14px;font-weight:800;padding:4px 11px;border-radius:999px;color:#fff;white-space:nowrap}
+.eg-dem-dias{font-size:15px;color:var(--egdem-muted);font-weight:700;white-space:nowrap}
+.eg-dem-dias b{font-size:20px;color:var(--egdem-ink)}
+.eg-dem-dias.alerta b{color:#d97706}.eg-dem-dias.critico b{color:var(--egdem-alta)}
+.eg-dem-acao-destino{min-height:40px;padding:6px 12px;border-radius:10px;border:none;font-weight:800;font-size:14px;background:#15803d;color:#fff}
+.eg-dem-acao-destino.reabrir{background:var(--egdem-accent);color:#1a1205}
+.eg-dem-cards{display:grid;grid-template-columns:1fr;gap:12px;padding:8px 0 4px}
+@media (min-width:641px){.eg-dem-cards{grid-template-columns:1fr 1fr}}
+@media (min-width:1025px){.eg-dem-cards{grid-template-columns:1fr 1fr 1fr}}
+.eg-dem-card{background:var(--egdem-surface);border:1px solid var(--egdem-line);border-radius:18px;box-shadow:var(--egdem-shadow);overflow:hidden;text-align:left;padding:0;width:100%;color:var(--egdem-ink)}
+.eg-dem-card-topo{display:flex;gap:12px;align-items:center;padding:14px 14px 8px}
+.eg-dem-card .eg-dem-desc{padding:0 14px;font-size:16px;color:var(--egdem-muted);margin:0;line-height:1.4;display:block}
+.eg-dem-card-rodape{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px 14px}
+.eg-dem-progresso{display:flex;gap:3px;padding:10px 14px 0}
+.eg-dem-progresso span{flex:1;height:7px;border-radius:4px;background:var(--egdem-line)}
+.eg-dem-crit-txt{font-weight:900;font-size:15px;white-space:nowrap}
+.eg-dem-vazio{background:var(--egdem-surface);border:2px dashed var(--egdem-line);border-radius:18px;padding:34px 20px;text-align:center;margin-top:8px}
+.eg-dem-vazio p{font-size:19px;font-weight:700;margin:0 0 16px;color:var(--egdem-ink)}
+.eg-dem-btn-grande{min-height:52px;padding:12px 22px;border-radius:14px;border:none;background:var(--egdem-navy);color:#fff;font-weight:800;font-size:17px}
+.dark .eg-dem-btn-grande{background:#274a8f}
+.eg-dem-veu{position:fixed;inset:0;background:rgba(6,12,26,.55);z-index:110;opacity:0;pointer-events:none;transition:opacity .2s}
+.eg-dem-veu.aberto{opacity:1;pointer-events:auto}
+.eg-dem-painel{position:fixed;z-index:111;left:0;right:0;bottom:0;top:6vh;background:var(--egdem-bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -8px 40px rgba(0,0,0,.35);color:var(--egdem-ink)}
+.eg-dem-painel.aberto{transform:translateY(0)}
+@media (min-width:641px){.eg-dem-painel{left:auto;width:min(560px,92vw);top:0;border-radius:22px 0 0 22px;transform:translateX(105%)}.eg-dem-painel.aberto{transform:translateX(0)}}
+.eg-dem-painel.hidden:not(.eg-dem-fechando){display:none}
+.eg-dem-painel-topo{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;background:var(--egdem-navy);color:#fff;border-radius:inherit}
+.eg-dem-painel-topo h2{margin:0;font-size:25px;font-weight:800;flex:1;color:#fff}
+.eg-dem-btn-topo-painel{min-height:48px;padding:8px 16px;border-radius:12px;font-weight:800;font-size:16px;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff}
+.eg-dem-btn-fechar{background:#fff;color:var(--egdem-navy);border-color:#fff;min-width:52px;font-size:20px}
+.eg-dem-painel-corpo{overflow-y:auto;padding:12px;flex:1;-webkit-overflow-scrolling:touch}
+.eg-dem-secao{background:var(--egdem-surface);border:1px solid var(--egdem-line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.eg-dem-secao-cab-linha{display:flex;align-items:center;padding-right:10px}
+.eg-dem-secao-cab{flex:1;width:100%;display:flex;align-items:center;gap:10px;padding:14px 16px;min-height:64px;background:none;border:none;text-align:left;color:var(--egdem-ink)}
+.eg-dem-secao-cab .titulo{font-size:20px;font-weight:800}
+.eg-dem-secao-cab .resumo{margin-left:auto;font-size:16px;font-weight:700;color:var(--egdem-muted);text-align:right}
+.eg-dem-secao-cab .chev{flex:none;width:26px;height:26px;color:var(--egdem-muted);transition:transform .2s}
+.eg-dem-secao.aberta .chev{transform:rotate(180deg)}
+.eg-dem-btn-info{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--egdem-line);background:var(--egdem-surface2);color:var(--egdem-muted);font-weight:900;font-size:19px;font-style:italic;display:flex;align-items:center;justify-content:center}
+.eg-dem-secao-corpo{display:none;padding:2px 16px 16px}
+.eg-dem-secao.aberta .eg-dem-secao-corpo{display:block}
+.eg-dem-ajuda{display:none;background:var(--egdem-surface2);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.45;margin:0 0 12px;color:var(--egdem-ink)}
+.eg-dem-ajuda.mostra{display:block}
+.eg-dem-chips{display:flex;flex-wrap:wrap;gap:9px}
+.eg-dem-chip{min-height:50px;padding:9px 16px;border-radius:14px;border:2px solid var(--egdem-line);background:var(--egdem-surface);font-weight:700;font-size:17px;display:inline-flex;align-items:center;gap:9px;color:var(--egdem-ink)}
+.eg-dem-chip.sel{background:var(--egdem-navy);border-color:var(--egdem-navy);color:#fff}
+.dark .eg-dem-chip.sel{background:#274a8f;border-color:#274a8f}
+.eg-dem-chip .ponto{width:16px;height:16px;border-radius:50%;flex:none}
+.eg-dem-chip .mini-icone{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex:none}
+.eg-dem-chip .mini-icone svg{width:19px;height:19px}
+.eg-dem-chip.crit-alta.sel{background:#dc2626;border-color:#dc2626}
+.eg-dem-chip.crit-media.sel{background:#d97706;border-color:#d97706}
+.eg-dem-chip.crit-baixa.sel{background:#16a34a;border-color:#16a34a}
+.eg-dem-segmento{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.eg-dem-segmento .eg-dem-chip{justify-content:center}
+.eg-dem-segmento.dois{grid-template-columns:1fr 1fr}
+.eg-dem-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eg-dem-btn-acao{min-height:60px;border-radius:14px;border:none;font-weight:800;font-size:17px;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px}
+.eg-dem-btn-acao svg{width:24px;height:24px;flex:none}
+.eg-dem-btn-rota{background:#15803d}.eg-dem-btn-excel{background:#1d6f42}
+.eg-dem-painel-rodape{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--egdem-surface);border-top:1px solid var(--egdem-line)}
+.eg-dem-painel-rodape .eg-dem-btn-grande{width:100%;min-height:58px;font-size:19px}
+@media (max-width:640px){
+  .eg-dem-topo{padding:8px 12px}
+  .eg-dem-topo-l1{flex-wrap:nowrap;gap:7px}
+  .eg-dem-topo h2{font-size:22px}
+  .eg-dem-contagem{font-size:14px;padding:3px 9px}
+  .eg-dem-topo-l2{margin-top:8px;gap:8px}
+  .eg-dem-busca input{height:48px;font-size:17px;padding-left:40px}
+  #egDemBtnFiltros{min-height:48px;font-size:16px;padding:6px 12px;gap:6px}
+  #egDemBtnFiltros .eg-dem-resumo{font-size:14px}
+  .eg-dem-ordenar{padding:8px 2px 2px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .eg-dem-ordenar .eg-dem-rotulo{display:none}
+  .eg-dem-chip-ord{min-height:42px;padding:6px 4px;font-size:15px;justify-content:center;white-space:nowrap}
+  .eg-dem-lista{gap:7px}
+  .eg-dem-ordem{min-height:68px;border-radius:14px}
+  .eg-dem-ordem-corpo{gap:8px;padding:8px 10px}
+  .eg-dem-icone-cat{width:42px;height:42px;border-radius:12px}
+  .eg-dem-icone-cat svg{width:27px;height:27px}
+  .eg-dem-ordem-num{font-size:17px;flex-wrap:nowrap;gap:6px;overflow:hidden}
+  .eg-dem-selo-reinc{font-size:12px;padding:2px 7px}
+  .eg-dem-ordem-sub{font-size:13px;flex-wrap:nowrap;gap:6px;margin-top:2px;letter-spacing:-.2px}
+  .eg-dem-ordem-sub .cat-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eg-dem-ordem-sub .eg-dem-crit-txt{display:none}
+  .eg-dem-alim{padding:0 7px}
+  .eg-dem-etapa{font-size:13px;padding:3px 9px}
+  .eg-dem-dias{font-size:13px}
+  .eg-dem-dias b{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){.eg-dem-painel,.eg-dem-veu{transition:none!important}}
 </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
@@ -1441,116 +1579,61 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 </div>
 </div>
 
-<!-- TAB 2: DEMANDAS -->
-<div id="tab-list" class="tab-content hidden space-y-4">
-<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-sm space-y-4 transition-colors">
-
-<!-- Active Filters Chips Bar -->
-<div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 text-sm" role="status">
-<span class="font-black text-amber-800 dark:text-amber-200">⚠️ Filtro ativo — ordens fora dele não aparecem:</span>
-<div id="activeFiltersChips" class="flex flex-wrap gap-1.5 items-center"></div>
-<button type="button" onclick="window.clearDashboardFilters()" class="ml-auto px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-sm shadow-sm">Limpar e mostrar ativas</button>
+<!-- TAB 2: DEMANDAS (2.3 — igual ao protótipo aprovado em 23/12/2026) -->
+<div id="tab-list" class="tab-content hidden eg-dem">
+<header class="eg-dem-topo">
+<div class="eg-dem-topo-l1">
+<h2>Demandas</h2>
+<span class="eg-dem-contagem" id="egDemContagem">–</span>
 </div>
-
-
-<div class="eg-quickbar" aria-label="Filtros rápidos">
-<button type="button" class="eg-chip" data-quick="all" aria-pressed="true" onclick="window.setQuickFilter('all')">Todos</button>
-<button type="button" class="eg-chip" data-quick="pending" aria-pressed="false" onclick="window.setQuickFilter('pending')">Pendentes</button>
-<button type="button" class="eg-chip" data-quick="programmed" aria-pressed="false" onclick="window.setQuickFilter('programmed')">Programadas</button>
-<button type="button" class="eg-chip" data-quick="critical" aria-pressed="false" onclick="window.setQuickFilter('critical')">Críticas</button>
-<button type="button" class="eg-chip" data-quick="no_gps" aria-pressed="false" onclick="window.setQuickFilter('no_gps')">Sem GPS</button>
-<button type="button" class="eg-chip" data-quick="no_photo" aria-pressed="false" onclick="window.setQuickFilter('no_photo')">Sem foto</button>
-<button type="button" class="eg-chip" data-quick="executed" aria-pressed="false" onclick="window.setQuickFilter('executed')">🔍 Executadas · fiscalizar (<span id="quickExecutedCount">0</span>)</button>
-<button type="button" class="eg-chip" data-quick="concluded" aria-pressed="false" onclick="window.setQuickFilter('concluded')">✅ Concluídas (<span id="quickConcludedCount">0</span>)</button>
+<div class="eg-dem-topo-l2">
+<div class="eg-dem-busca">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+<input id="searchInput" type="search" placeholder="Pesquisar…" aria-label="Pesquisar demandas" oninput="window.onSearchInput()">
 </div>
-<div class="eg-filters">
-
-<div class="relative eg-search">
-<label for="searchInput" class="sr-only">Buscar por OS</label>
-<input type="text" id="searchInput" oninput="window.onSearchInput()" placeholder="Pesquisar OS, Ponto (inclui concluídas)..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs rounded-xl pl-9 pr-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
-</div>
-
-<div class="eg-selects">
-<select id="listFilterCategory" aria-label="Filtrar por Categoria" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<option value="">Categorias</option>
-<option value="POSTE">POSTE</option>
-<option value="PODA">PODA</option>
-<option value="CABO">CABO</option>
-<option value="ESTRUTURA">ESTRUTURA</option>
-<option value="TRANSFORMADOR">TRANSFORMADOR</option>
-<option value="BYPASS">BYPASS</option>
-<option value="CONEXÕES">CONEXÕES</option>
-<option value="EQUIPAMENTOS">EQUIPAMENTOS</option>
-<option value="OUTROS">OUTROS</option>
-</select>
-
-<select id="listFilterStatus" aria-label="Filtrar por Status" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<option value="">Status (Ativas)</option>
-<option value="PENDENTE">PENDENTE</option>
-<option value="PROGRAMADO">PROGRAMADO</option>
-<option value="PARCIAL">PARCIAL</option>
-<option value="CONCLUÍDO">CONCLUÍDO</option>
-</select>
-
-<select id="listFilterFeeder" aria-label="Filtrar por Alimentador" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<option value="">Alimentadores</option>
-</select>
-
-<select id="listFilterStage" aria-label="Filtrar por Etapa da esteira" onchange="window.onManualFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<option value="">Etapas</option>
-<option value="origem">Origem</option>
-<option value="validada">Validada</option>
-<option value="projeto">Projeto feito</option>
-<option value="enviada">Enviada à programação</option>
-<option value="programada">Programada</option>
-<option value="executada">Executada</option>
-<option value="fiscalizada">Fiscalizada</option>
-<option value="concluida">Concluída</option>
-</select>
-
-<select id="listSortOrder" aria-label="Ordenar ordens" onchange="window.onFilterChange()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-amber-500">
-<option value="recent">Mais Recentes</option>
-<option value="oldest">Mais Antigos (Aging)</option>
-</select>
-
-<div class="eg-viewtoggle flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-300 dark:border-slate-800">
-<button type="button" onclick="window.setListViewMode('rowlist')" id="viewModeRowListBtn" aria-label="Visualização em Lista" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center">
-Lista
-</button>
-<button type="button" onclick="window.setListViewMode('cards')" id="viewModeCardsBtn" aria-label="Visualização em Cards" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center">
-Cards
+<button type="button" id="egDemBtnFiltros" aria-haspopup="dialog" onclick="window.egDemOpenFilters()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+<span>Filtros</span>
+<span class="eg-dem-resumo" id="egDemFiltrosResumo">· Todas</span>
+<span class="eg-dem-badge-n" id="egDemFiltrosBadge">0</span>
 </button>
 </div>
+</header>
+
+<div id="activeFiltersBar" class="hidden" role="status" style="margin-top:10px;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.15);border:2px solid rgba(245,158,11,.5);font-size:14px">
+<span style="font-weight:900">Filtro ativo — ordens fora dele não aparecem:</span>
+<span id="activeFiltersChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></span>
+<button type="button" onclick="window.clearDashboardFilters()" style="margin-left:auto;padding:8px 14px;border-radius:10px;background:#f59e0b;color:#1a1205;font-weight:900;border:none">Limpar e mostrar ativas</button>
 </div>
 
-<div class="eg-actions">
-<button type="button" onclick="window.openArchivedModal()" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">
-📂 Arquivo Concluídas (<span id="archivedCountBadge">0</span>)
-</button>
-<button type="button" onclick="window.openArchivedModal('trash')" class="px-3 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">🗑️ Lixeira (<span id="trashCountBadge">0</span>)</button>
-<button type="button" onclick="window.downloadExcel()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 justify-center">
-📊 Excel
-</button>
-<button type="button" id="routeBtn" disabled onclick="window.generateRoute()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-slate-950 font-black rounded-xl text-xs shadow-sm transition-all flex items-center gap-1.5 justify-center">
-Traçar Rota (<span id="selectedCountBadge">0</span>)
-</button>
+<div class="eg-dem-ordenar" role="group" aria-label="Ordenar lista">
+<span class="eg-dem-rotulo">Ordenar:</span>
+<span id="egDemChipsOrdem" style="display:contents"></span>
 </div>
 
+<div id="ordersListCards" class="eg-dem-cards hidden"></div>
+<div id="ordersListRowContainer" class="eg-dem-lista"></div>
+
+<div id="paginationContainer" style="display:flex;align-items:center;justify-content:space-between;padding:14px 2px 8px;font-size:13px">
+<span id="paginationInfo" style="color:var(--egdem-muted);font-weight:700">Mostrando 0 de 0</span>
+<div style="display:flex;gap:8px">
+<button type="button" id="prevPageBtn" onclick="window.changePage(-1)" style="padding:8px 14px;border-radius:10px;border:2px solid var(--egdem-line);background:var(--egdem-surface);color:var(--egdem-ink);font-weight:800">Anterior</button>
+<button type="button" id="nextPageBtn" onclick="window.changePage(1)" style="padding:8px 14px;border-radius:10px;border:2px solid var(--egdem-line);background:var(--egdem-surface);color:var(--egdem-ink);font-weight:800">Próxima</button>
 </div>
 </div>
 
-<div id="ordersListCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden"></div>
-<div id="ordersListRowContainer" class="eg-list-wrap"></div>
-
-<!-- Pagination Container -->
-<div id="paginationContainer" class="flex items-center justify-between pt-4 pb-2 px-2 text-xs">
-<span id="paginationInfo" class="text-slate-500">Mostrando 0 de 0</span>
-<div class="flex gap-2">
-<button type="button" id="prevPageBtn" onclick="window.changePage(-1)" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 rounded-xl font-bold disabled:opacity-40">Anterior</button>
-<button type="button" id="nextPageBtn" onclick="window.changePage(1)" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 rounded-xl font-bold disabled:opacity-40">Próxima</button>
+<div class="eg-dem-veu" id="egDemVeu" onclick="window.egDemCloseFilters()"></div>
+<section class="eg-dem-painel hidden" id="egDemPainel" role="dialog" aria-modal="true" aria-label="Filtros das demandas">
+<div class="eg-dem-painel-topo">
+<h2>Filtros</h2>
+<button type="button" class="eg-dem-btn-topo-painel" id="egDemBtnLimpar" onclick="window.egDemLimparFiltros()">Limpar</button>
+<button type="button" class="eg-dem-btn-topo-painel eg-dem-btn-fechar" aria-label="Fechar filtros" onclick="window.egDemCloseFilters()">✕</button>
 </div>
+<div class="eg-dem-painel-corpo" id="egDemPainelCorpo"></div>
+<div class="eg-dem-painel-rodape">
+<button type="button" class="eg-dem-btn-grande" id="egDemBtnVerResultado" onclick="window.egDemCloseFilters()">Ver demandas</button>
 </div>
+</section>
 </div>
 
 <!-- TAB 3: DASHBOARD OPERACIONAL DE ACOMPANHAMENTO -->
@@ -2270,7 +2353,8 @@ Clique fora da imagem ou em Fechar para voltar.
     archiveView: "concluded",
     pendingWrites: false,
     listViewMode: (() => { try { return localStorage.getItem("egListViewMode") === "cards" ? "cards" : "rowlist"; } catch (e) { return "rowlist"; } })(),
-    egListSort: { key: "dias", dir: -1 },
+    egListSort: { key: "criticidade", dir: -1 },
+    egDem: { crit: new Set(), cat: new Set(), status: new Set(), alim: new Set(), etapa: new Set(), soReinc: false, destino: "ativa", secoes: { criticidade: true }, ajuda: {} },
     currentPage: 1,
     pageSize: 12,
     dashFilter: null,
@@ -3798,58 +3882,341 @@ Clique fora da imagem ou em Fechar para voltar.
     document.getElementById("unmappedModal")?.classList.add("hidden");
   };
 
-  function getFilteredOrders() {
-    const search = (document.getElementById("searchInput")?.value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const cat = document.getElementById("listFilterCategory")?.value || "";
-    const status = document.getElementById("listFilterStatus")?.value || "";
-    const feeder = document.getElementById("listFilterFeeder")?.value || "";
-    const stageFilter = document.getElementById("listFilterStage")?.value || "";
-    const sort = document.getElementById("listSortOrder")?.value || "recent";
+  // ===== eg-demandas-2.3: filtros/ordenação iguais ao protótipo aprovado =====
+  const EG_DEM_CATS = {
+    "POSTE":        { cor: "#b45309", fundo: "rgba(180,83,9,.14)", icone: '<path d="M12 3v18"/><path d="M5 6h14"/><path d="M5 6c2 1.6 4.5 2.4 7 2.4S17 7.6 19 6"/><path d="M9 21h6"/>' },
+    "PODA":         { cor: "#15803d", fundo: "rgba(21,128,61,.14)", icone: '<path d="M12 21v-6"/><path d="M12 15c-3.5 0-6-2.4-6-5.5C6 6 8.7 3.5 12 3.5S18 6 18 9.5C18 12.6 15.5 15 12 15Z"/><path d="M12 10V6"/>' },
+    "CABO":         { cor: "#0369a1", fundo: "rgba(3,105,161,.14)", icone: '<path d="M2 8c3-3.5 6-3.5 10 0s7 3.5 10 0"/><path d="M2 15c3-3.5 6-3.5 10 0s7 3.5 10 0"/>' },
+    "ESTRUTURA":    { cor: "#7c3aed", fundo: "rgba(124,58,237,.14)", icone: '<path d="M12 9v12"/><path d="M3 9h18"/><circle cx="6" cy="5.5" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="18" cy="5.5" r="1.8"/><path d="M6 7.3V9M12 7.3V9M18 7.3V9"/>' },
+    "TRANSFORMADOR":{ cor: "#d97706", fundo: "rgba(217,119,6,.16)", icone: '<rect x="6" y="9" width="12" height="11" rx="2"/><path d="M9 9V5M12 9V4M15 9V5"/><path d="M9.5 14.5h5"/>' },
+    "BYPASS":       { cor: "#db2777", fundo: "rgba(219,39,119,.13)", icone: '<path d="M3 17h4l3-9h7"/><path d="m14.5 4.5 3 3.5-3 3.5"/><path d="M3 21h18" stroke-dasharray="3 3"/>' },
+    "CONEXÕES":     { cor: "#0d9488", fundo: "rgba(13,148,136,.14)", icone: '<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="9" r="2.6"/><circle cx="9" cy="18" r="2.6"/><path d="m8.3 7.2 7.2 1.2M7.3 8.4l1 7M16 11.3l-4.6 4.6"/>' },
+    "EQUIPAMENTOS": { cor: "#4f46e5", fundo: "rgba(79,70,229,.13)", icone: '<path d="M5 20 17 6"/><circle cx="5" cy="20" r="1.8"/><path d="M15 4h5v5"/><path d="M4 10h6"/>' },
+    "OUTROS":       { cor: "#64748b", fundo: "rgba(100,116,139,.16)", icone: '<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>' }
+  };
+  const EG_DEM_ETAPAS = [
+    { id: "origem", label: "Origem", curta: "Origem", cor: "#64748b" },
+    { id: "validada", label: "Validada", curta: "Validada", cor: "#0369a1" },
+    { id: "projeto", label: "Projeto feito", curta: "Projeto", cor: "#7c3aed" },
+    { id: "enviada", label: "Enviada", curta: "Enviada", cor: "#db2777" },
+    { id: "programada", label: "Programada", curta: "Programada", cor: "#d97706" },
+    { id: "executada", label: "Executada", curta: "Executada", cor: "#0d9488" },
+    { id: "fiscalizada", label: "Fiscalizada", curta: "Fiscalizada", cor: "#4f46e5" },
+    { id: "concluida", label: "Concluída", curta: "Concluída", cor: "#16a34a" }
+  ];
+  const EG_DEM_STATUS = [
+    { valor: "PENDENTE", label: "Pendente" },
+    { valor: "PROGRAMADO", label: "Programada" },
+    { valor: "PARCIAL", label: "Parcial" },
+    { valor: "CONCLUÍDO", label: "Concluída" }
+  ];
+  const EG_DEM_CRITS = ["Alta", "Média", "Baixa"];
+  function egDemSvg(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+  function egDemCatIcon(cat) {
+    const c = EG_DEM_CATS[cat] || EG_DEM_CATS.OUTROS;
+    return '<span class="eg-dem-icone-cat" style="background:' + c.fundo + ';color:' + c.cor + '">' + egDemSvg(c.icone) + '</span>';
+  }
+  function egDemEtapaMeta(o) {
+    const id = egOrderStage(o);
+    return EG_DEM_ETAPAS.find((e) => e.id === id) || EG_DEM_ETAPAS[0];
+  }
+  function egDemCritRank(o) {
+    const u = (o && o.urgencia) || "Não Avaliada";
+    return u === "Emergência" ? 5 : u === "Alta" ? 4 : u === "Média" ? 3 : u === "Baixa" ? 2 : 1;
+  }
+  function egDemCritMatch(o, crit) {
+    const u = (o && o.urgencia) || "Não Avaliada";
+    // "Alta" do protótipo cobre Alta e Emergência do app real (a emergência
+    // nunca pode sumir ao filtrar pelas mais críticas).
+    if (crit === "Alta") return u === "Alta" || u === "Emergência";
+    return u === crit;
+  }
+  function egDemReincCount(o) {
+    try {
+      const ponto = String((o && o.pontoEletrico) || "").trim().toUpperCase();
+      let n = 0;
+      if (ponto && typeof egReinc !== "undefined" && Array.isArray(egReinc.items)) {
+        egReinc.items.forEach((it) => {
+          if (String(it.ponto || "").trim().toUpperCase() === ponto) n += Number(it.quantidade) || 1;
+        });
+      }
+      if (n > 0) return n;
+      if (o && (o.reincidenciaMotivo || o.reincidenciaAcao || o.reincidenciaPrazo)) return -1; // reincidente sem nº conhecido
+      return 0;
+    } catch (e) { return 0; }
+  }
+  function egDemDestinoBase() {
+    const d = state.egDem.destino;
+    if (d === "lixeira") return state.orders.filter((o) => isTrashed(o));
+    if (d === "arquivada") return state.orders.filter((o) => !isTrashed(o) && (o.status === "CONCLUÍDO" || egOrderStage(o) === "concluida"));
+    return state.orders.filter((o) => !isTrashed(o));
+  }
+  function egDemFeeders() {
+    const feeders = Array.from(new Set(state.orders.map((o) => o.alimentador || "Sem alimentador")))
+      .sort((a, b) => String(a).localeCompare(String(b), "pt-BR", { numeric: true }));
+    return feeders.length ? feeders : ["PIN01","PIN02","PIN03","PIN04","PIN05","PIN06","PIN07","PIN08","PIN09","PIN10","PIN11"];
+  }
+  function egDemQtdFiltros() {
+    const d = state.egDem;
+    return d.crit.size + d.cat.size + d.status.size + d.alim.size + d.etapa.size +
+      (d.soReinc ? 1 : 0) + (d.destino !== "ativa" ? 1 : 0) + (state.dashFilter ? 1 : 0);
+  }
+  function egDemResumoPartes() {
+    const d = state.egDem;
+    const partes = [];
+    partes.push(d.crit.size ? EG_DEM_CRITS.filter((c) => d.crit.has(c)).join("/") : "Todas");
+    if (d.alim.size) partes.push(Array.from(d.alim).join("/"));
+    if (d.cat.size) partes.push(Array.from(d.cat).join("/"));
+    if (d.etapa.size) partes.push(EG_DEM_ETAPAS.filter((e) => d.etapa.has(e.id)).map((e) => e.label).join("/"));
+    if (d.status.size) partes.push(EG_DEM_STATUS.filter((s) => d.status.has(s.valor)).map((s) => s.label).join("/"));
+    if (d.soReinc) partes.push("Reincidentes");
+    if (d.destino !== "ativa") partes.push(d.destino === "arquivada" ? "Arquivadas" : "Lixeira");
+    if (state.dashFilter) partes.push(state.dashFilter.label || state.dashFilter.type);
+    return partes;
+  }
+  const EG_DEM_ORDENACOES = [
+    { id: "numero", rotulo: "Ordem" },
+    { id: "alimentador", rotulo: "Alimentador", curto: "Alim." },
+    { id: "tipo", rotulo: "Tipo" },
+    { id: "etapa", rotulo: "Etapa" },
+    { id: "dias", rotulo: "Dias" },
+    { id: "criticidade", rotulo: "Criticidade" }
+  ];
+  function egDemRenderOrdenar() {
+    const caixa = document.getElementById("egDemChipsOrdem");
+    if (!caixa) return;
+    const sort = state.egListSort || { key: "criticidade", dir: -1 };
+    caixa.innerHTML = EG_DEM_ORDENACOES.map((o) => {
+      const sel = sort.key === o.id;
+      const seta = sel ? '<span class="seta">' + (sort.dir === -1 ? "▼" : "▲") + '</span>' : "";
+      const rot = (window.innerWidth <= 640 && o.curto) ? o.curto : o.rotulo;
+      return '<button type="button" class="eg-dem-chip-ord' + (sel ? " sel" : "") + (o.id === "criticidade" ? " destaque" : "") +
+        '" data-egdem-ordem="' + o.id + '" aria-pressed="' + sel + '" onclick="window.egSortList(' + jsString(o.id) + ')">' + rot + seta + '</button>';
+    }).join("");
+  }
+  function egDemSecao(id, titulo, resumo, ajuda, corpo) {
+    const aberta = !!state.egDem.secoes[id];
+    const ajudaMostra = !!state.egDem.ajuda[id];
+    return '<div class="eg-dem-secao' + (aberta ? " aberta" : "") + '" data-egdem-secao="' + id + '">' +
+      '<div class="eg-dem-secao-cab-linha">' +
+      '<button type="button" class="eg-dem-secao-cab" aria-expanded="' + aberta + '" onclick="window.egDemToggleSecao(' + jsString(id) + ')">' +
+      '<span class="titulo">' + titulo + '</span><span class="resumo">' + escapeHtml(resumo) + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>' +
+      '</button>' +
+      '<button type="button" class="eg-dem-btn-info" aria-label="Explicação: ' + titulo + '" onclick="window.egDemInfo(' + jsString(id) + ')">i</button>' +
+      '</div>' +
+      '<div class="eg-dem-secao-corpo"><p class="eg-dem-ajuda' + (ajudaMostra ? " mostra" : "") + '">' + ajuda + '</p>' + corpo + '</div></div>';
+  }
+  function egDemChip(grupo, valor, rotulo, extra) {
+    const sel = state.egDem[grupo].has(valor);
+    return '<button type="button" class="eg-dem-chip' + (sel ? " sel" : "") + (extra && extra.classe ? " " + extra.classe : "") +
+      '" aria-pressed="' + sel + '" onclick="window.egDemToggleChip(' + jsString(grupo) + ',' + jsString(valor) + ')">' +
+      (extra && extra.prefixo ? extra.prefixo : "") + escapeHtml(rotulo) + '</button>';
+  }
+  function egDemResumoSet(set, vazio, labels) {
+    if (!set.size) return vazio;
+    return Array.from(set).map((v) => (labels && labels[v]) || v).join(", ");
+  }
+  function egDemRenderPainel(filteredCount) {
+    const corpo = document.getElementById("egDemPainelCorpo");
+    if (!corpo) return;
+    const d = state.egDem;
+    const feeders = egDemFeeders();
+    const soPin = feeders.every((f) => /^PIN(0[1-9]|1[01])$/.test(f));
+    const etapaLabels = {}; EG_DEM_ETAPAS.forEach((e) => { etapaLabels[e.id] = e.label; });
+    const statusLabels = {}; EG_DEM_STATUS.forEach((s) => { statusLabels[s.valor] = s.label; });
+    let html = "";
+    html += egDemSecao("criticidade", "Criticidade", egDemResumoSet(d.crit, "Todas"),
+      "Novo: filtre só as ordens de criticidade Alta, Média ou Baixa — a mesma cor da barrinha na frente de cada ordem. Toque em mais de uma para combinar.",
+      '<div class="eg-dem-chips">' + EG_DEM_CRITS.map((c) => {
+        const cor = c === "Alta" ? "#dc2626" : c === "Média" ? "#f59e0b" : "#16a34a";
+        const classe = c === "Alta" ? "crit-alta" : c === "Média" ? "crit-media" : "crit-baixa";
+        return egDemChip("crit", c, c, { classe, prefixo: '<span class="ponto" style="background:' + cor + '"></span>' });
+      }).join("") + '</div>');
+    html += egDemSecao("categoria", "Categoria", egDemResumoSet(d.cat, "Todas"),
+      "O mesmo ícone colorido que aparece no cadastro e na lista. Toque para filtrar por tipo de serviço.",
+      '<div class="eg-dem-chips">' + Object.keys(EG_DEM_CATS).map((cat) => {
+        const c = EG_DEM_CATS[cat];
+        return egDemChip("cat", cat, cat, { prefixo: '<span class="mini-icone" style="background:' + c.fundo + ';color:' + c.cor + '">' + egDemSvg(c.icone) + '</span>' });
+      }).join("") + '</div>');
+    html += egDemSecao("status", "Status", egDemResumoSet(d.status, "Todos", statusLabels),
+      "Situação da ordem: pendente, programada, parcial ou concluída.",
+      '<div class="eg-dem-chips">' + EG_DEM_STATUS.map((s) => egDemChip("status", s.valor, s.label)).join("") + '</div>');
+    html += egDemSecao("alimentador", "Alimentador", egDemResumoSet(d.alim, "Todos"),
+      soPin ? "Alimentadores de Piratininga. Toque em um ou mais para ver só as demandas deles."
+            : "Alimentadores das suas ordens. Toque em um ou mais para ver só as demandas deles.",
+      '<div class="eg-dem-chips">' + feeders.map((f) => egDemChip("alim", f, f)).join("") + '</div>');
+    html += egDemSecao("etapa", "Etapa", egDemResumoSet(d.etapa, "Todas", etapaLabels),
+      "Onde a ordem está na esteira: Origem → Validada → Projeto feito → Enviada → Programada → Executada → Fiscalizada → Concluída.",
+      '<div class="eg-dem-chips">' + EG_DEM_ETAPAS.map((e) =>
+        egDemChip("etapa", e.id, e.label, { prefixo: '<span class="ponto" style="background:' + e.cor + '"></span>' })).join("") + '</div>');
+    html += egDemSecao("reincidente", "Reincidente", d.soReinc ? "Só reincidentes" : "Todas",
+      "Mostra só as ordens de pontos que já desarmaram várias vezes (selo roxo ↻ na lista).",
+      '<div class="eg-dem-segmento dois">' +
+      '<button type="button" class="eg-dem-chip' + (!d.soReinc ? " sel" : "") + '" aria-pressed="' + (!d.soReinc) + '" onclick="window.egDemSetReinc(false)">Todas</button>' +
+      '<button type="button" class="eg-dem-chip' + (d.soReinc ? " sel" : "") + '" aria-pressed="' + d.soReinc + '" onclick="window.egDemSetReinc(true)">↻ Só reincidentes</button></div>');
+    html += egDemSecao("exibicao", "Exibição", state.listViewMode === "cards" ? "Cards" : "Lista",
+      "Lista: uma ordem por linha, para bater o olho. Cards: maior, com descrição e progresso da esteira.",
+      '<div class="eg-dem-segmento dois">' +
+      '<button type="button" class="eg-dem-chip' + (state.listViewMode !== "cards" ? " sel" : "") + '" aria-pressed="' + (state.listViewMode !== "cards") + '" onclick="window.setListViewMode(\'rowlist\')">☰ Lista</button>' +
+      '<button type="button" class="eg-dem-chip' + (state.listViewMode === "cards" ? " sel" : "") + '" aria-pressed="' + (state.listViewMode === "cards") + '" onclick="window.setListViewMode(\'cards\')">▦ Cards</button></div>');
+    html += egDemSecao("arquivo", "Arquivados e lixeira",
+      d.destino === "ativa" ? "Ativas" : d.destino === "arquivada" ? "Arquivadas" : "Lixeira",
+      "Por padrão você vê as demandas ativas. Arquivadas e lixeira ficam guardadas aqui, fora da lista do dia a dia.",
+      '<div class="eg-dem-segmento">' +
+      '<button type="button" class="eg-dem-chip' + (d.destino === "ativa" ? " sel" : "") + '" aria-pressed="' + (d.destino === "ativa") + '" onclick="window.egDemSetDestino(\'ativa\')">Ativas</button>' +
+      '<button type="button" class="eg-dem-chip' + (d.destino === "arquivada" ? " sel" : "") + '" aria-pressed="' + (d.destino === "arquivada") + '" onclick="window.egDemSetDestino(\'arquivada\')">Arquivadas</button>' +
+      '<button type="button" class="eg-dem-chip' + (d.destino === "lixeira" ? " sel" : "") + '" aria-pressed="' + (d.destino === "lixeira") + '" onclick="window.egDemSetDestino(\'lixeira\')">Lixeira</button></div>');
+    html += egDemSecao("acoes", "Rota e Excel", filteredCount + " na lista",
+      "Traça a rota das demandas que estão na lista agora (já filtradas) ou exporta essa mesma lista para Excel.",
+      '<div class="eg-dem-acoes">' +
+      '<button type="button" class="eg-dem-btn-acao eg-dem-btn-rota" onclick="window.egDemRoute()">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.6 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h.4" stroke-dasharray="3.5 3"/></svg>Traçar rota</button>' +
+      '<button type="button" class="eg-dem-btn-acao eg-dem-btn-excel" onclick="window.downloadExcel()">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>Exportar Excel</button></div>');
+    const rolagem = corpo.scrollTop;
+    corpo.innerHTML = html;
+    corpo.scrollTop = rolagem;
+  }
+  function egDemSyncUI(filteredCount) {
+    const d = state.egDem;
+    const total = egDemDestinoBase().length;
+    const cont = document.getElementById("egDemContagem");
+    if (cont) cont.textContent = filteredCount + " de " + total +
+      (d.destino === "arquivada" ? " arq." : d.destino === "lixeira" ? " lixeira" : "");
+    const resumo = document.getElementById("egDemFiltrosResumo");
+    if (resumo) resumo.textContent = "· " + egDemResumoPartes().join(" · ");
+    const n = egDemQtdFiltros();
+    const badge = document.getElementById("egDemFiltrosBadge");
+    if (badge) badge.textContent = n;
+    const btn = document.getElementById("egDemBtnFiltros");
+    if (btn) btn.classList.toggle("ativo", n > 0);
+    const ver = document.getElementById("egDemBtnVerResultado");
+    if (ver) ver.textContent = "Ver " + filteredCount + (filteredCount === 1 ? " demanda" : " demandas");
+    egDemRenderOrdenar();
+    egDemRenderPainel(filteredCount);
+  }
+  let egDemLarguraAnterior = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if ((egDemLarguraAnterior <= 640) !== (window.innerWidth <= 640)) egDemRenderOrdenar();
+    egDemLarguraAnterior = window.innerWidth;
+  });
+  window.egDemToggleSecao = function (id) {
+    state.egDem.secoes[id] = !state.egDem.secoes[id];
+    egDemRenderPainel(getFilteredOrders().length);
+  };
+  window.egDemInfo = function (id) {
+    state.egDem.secoes[id] = true;
+    state.egDem.ajuda[id] = true;
+    egDemRenderPainel(getFilteredOrders().length);
+  };
+  window.egDemToggleChip = function (grupo, valor) {
+    const set = state.egDem[grupo];
+    if (!set) return;
+    if (set.has(valor)) set.delete(valor); else set.add(valor);
+    state.dashFilter = null;
+    state.quickFilter = "";
+    state.currentPage = 1;
+    renderOrdersList();
+  };
+  window.egDemSetReinc = function (so) {
+    state.egDem.soReinc = Boolean(so);
+    state.currentPage = 1;
+    renderOrdersList();
+  };
+  window.egDemSetDestino = function (destino) {
+    state.egDem.destino = ["ativa", "arquivada", "lixeira"].includes(destino) ? destino : "ativa";
+    state.currentPage = 1;
+    renderOrdersList();
+  };
+  window.egDemLimparFiltros = function () {
+    const d = state.egDem;
+    d.crit.clear(); d.cat.clear(); d.status.clear(); d.alim.clear(); d.etapa.clear();
+    d.soReinc = false; d.destino = "ativa";
+    state.dashFilter = null;
+    state.quickFilter = "all";
+    const busca = document.getElementById("searchInput");
+    if (busca) busca.value = "";
+    state.currentPage = 1;
+    renderOrdersList();
+  };
+  window.egDemOpenFilters = function () {
+    const painel = document.getElementById("egDemPainel");
+    const veu = document.getElementById("egDemVeu");
+    if (!painel) return;
+    egDemRenderPainel(getFilteredOrders().length);
+    painel.classList.remove("hidden", "eg-dem-fechando");
+    requestAnimationFrame(() => { painel.classList.add("aberto"); if (veu) veu.classList.add("aberto"); });
+  };
+  window.egDemCloseFilters = function () {
+    const painel = document.getElementById("egDemPainel");
+    const veu = document.getElementById("egDemVeu");
+    if (!painel || painel.classList.contains("hidden")) return;
+    painel.classList.remove("aberto");
+    painel.classList.add("hidden", "eg-dem-fechando");
+    if (veu) veu.classList.remove("aberto");
+    setTimeout(() => painel.classList.remove("eg-dem-fechando"), 280);
+  };
+  window.egDemRoute = function () {
+    const comGps = getFilteredOrders().filter((o) => hasValidCoords(o));
+    if (!comGps.length) {
+      showToast("Nenhuma demanda da lista atual tem coordenadas GPS para traçar rota.", "warn");
+      return;
+    }
+    const usados = comGps.slice(0, 10);
+    const points = usados.map((o) => Number(o.lat) + "," + Number(o.lng));
+    let url;
+    if (points.length === 1) {
+      url = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(points[0]) + "&travelmode=driving";
+    } else {
+      url = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(points[points.length - 1]) +
+        "&waypoints=" + encodeURIComponent(points.slice(0, -1).join("|")) + "&travelmode=driving";
+    }
+    if (comGps.length > usados.length) {
+      showToast("Rota com as " + usados.length + " primeiras demandas da lista (limite do Google Maps). Filtre para refinar.", "info");
+    }
+    window.egDemCloseFilters();
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+  function egDemClearManual() {
+    const d = state.egDem;
+    d.crit.clear(); d.cat.clear(); d.status.clear(); d.alim.clear(); d.etapa.clear();
+    d.soReinc = false; d.destino = "ativa";
+  }
 
-    const includeConcluded = Boolean(search) || status === "CONCLUÍDO" || stageFilter === "concluida" || state.dashFilter?.value === "CONCLUÍDO" || state.dashFilter?.type === "stage";
-    const visibleOrders = state.orders.filter((o) => !isTrashed(o));
-    // Visão padrão = ativas pela ETAPA da esteira (não pelo status legado):
-    // Executada/Fiscalizada continuam ativas até Concluída, mesmo se o status
-    // antigo estiver dessincronizado.
-    let list = includeConcluded
-      ? [...visibleOrders]
-      : visibleOrders.filter((o) => egOrderStage(o) !== "concluida");
+  function getFilteredOrders() {
+    const d = state.egDem;
+    const search = (document.getElementById("searchInput")?.value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // Destino (Ativas/Arquivadas/Lixeira) manda na base da lista.
+    // Nas ativas, a visão padrão exclui a etapa Concluída; busca, status
+    // Concluída ou etapa Concluída explícitos incluem as concluídas
+    // (comportamento real anterior, para achar ordem pelo número).
+    const includeConcluded = Boolean(search) || d.status.has("CONCLUÍDO") || d.etapa.has("concluida") ||
+      state.dashFilter?.value === "CONCLUÍDO" || state.dashFilter?.type === "stage";
+    let list = egDemDestinoBase();
+    if (d.destino === "ativa" && !includeConcluded) {
+      list = list.filter((o) => egOrderStage(o) !== "concluida");
+    }
 
     if (search) {
       list = list.filter((o) => {
         const hay = [
-          o.id,
-          o.osProject,
-          o.pontoEletrico,
-          o.alimentador,
-          o.category,
-          o.origem,
-          o.description,
-          o.fiscalizarObs,
-          o.projectProtocol
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          o.id, o.osProject, o.pontoEletrico, o.alimentador, o.category, o.origem,
+          o.description, o.fiscalizarObs, o.projectProtocol, o.urgencia, o.status,
+          egDemEtapaMeta(o).label
+        ].filter(Boolean).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         return hay.includes(search);
       });
     }
-
-    if (cat) {
-      list = list.filter((o) => o.category === cat);
-    }
-
-    if (status) {
-      list = list.filter((o) => o.status === status);
-    }
-
-    if (feeder) {
-      list = list.filter((o) => (o.alimentador || "Sem alimentador") === feeder);
-    }
-
-    if (stageFilter) {
-      list = list.filter((o) => egOrderStage(o) === stageFilter);
-    }
+    if (d.crit.size) list = list.filter((o) => Array.from(d.crit).some((c) => egDemCritMatch(o, c)));
+    if (d.cat.size) list = list.filter((o) => d.cat.has((o.category || "OUTROS").toUpperCase()));
+    if (d.status.size) list = list.filter((o) => d.status.has(o.status));
+    if (d.alim.size) list = list.filter((o) => d.alim.has(o.alimentador || "Sem alimentador"));
+    if (d.etapa.size) list = list.filter((o) => d.etapa.has(egOrderStage(o)));
+    if (d.soReinc) list = list.filter((o) => egDemReincCount(o) !== 0);
 
     if (state.dashFilter) {
       const { type, value } = state.dashFilter;
@@ -3857,9 +4224,7 @@ Clique fora da imagem ou em Fechar para voltar.
         list = list.filter((o) => o.status === "PENDENTE");
       } else if (type === "fiscalizadas") {
         list = list.filter((o) => Boolean(o.fiscalizadaAt || (o.urgencia && o.urgencia !== "Não Avaliada") || o.fiscalizarObs));
-      } else if (type === "critical") {
-        list = list.filter((o) => egOrderStage(o) !== "concluida" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
-      } else if (type === "emergencias") {
+      } else if (type === "critical" || type === "emergencias") {
         list = list.filter((o) => egOrderStage(o) !== "concluida" && (o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA"));
       } else if (type === "no_gps") {
         list = list.filter((o) => egOrderStage(o) !== "concluida" && !hasValidCoords(o));
@@ -3880,25 +4245,26 @@ Clique fora da imagem ou em Fechar para voltar.
       }
     }
 
-    if (state.listViewMode === "rowlist" && state.egListSort && state.egListSort.key) {
-      const { key, dir } = state.egListSort;
-      list.sort((a, b) => {
-        const va = egListSortValue(a, key);
-        const vb = egListSortValue(b, key);
-        let cmp = 0;
-        if (typeof va === "number" && typeof vb === "number") cmp = va - vb;
-        else cmp = String(va).localeCompare(String(vb), "pt-BR", { numeric: true, sensitivity: "base" });
-        if (cmp === 0) cmp = egStageDays(b) - egStageDays(a);
-        return cmp * dir;
-      });
-    } else {
-      list.sort((a, b) => {
-        const dateA = (parseDateValue(a.orderDate) || parseDateValue(a.createdAt) || new Date(0)).getTime();
-        const dateB = (parseDateValue(b.orderDate) || parseDateValue(b.createdAt) || new Date(0)).getTime();
-        return sort === "oldest" ? dateA - dateB : dateB - dateA;
-      });
-    }
-
+    // Ordenação dos chips (protótipo): padrão Criticidade ▼.
+    const sort = state.egListSort || { key: "criticidade", dir: -1 };
+    const dir = sort.dir === 1 ? 1 : -1;
+    list.sort((a, b) => {
+      let cmp = 0;
+      if (sort.key === "numero") {
+        cmp = String(a.osProject || a.id || "").localeCompare(String(b.osProject || b.id || ""), "pt-BR", { numeric: true });
+      } else if (sort.key === "alimentador") {
+        cmp = String(a.alimentador || "Sem alimentador").localeCompare(String(b.alimentador || "Sem alimentador"), "pt-BR", { numeric: true }) || (egStageDays(b) - egStageDays(a));
+      } else if (sort.key === "tipo") {
+        cmp = String((a.category || "OUTROS").toUpperCase()).localeCompare(String((b.category || "OUTROS").toUpperCase()), "pt-BR") || (egStageDays(b) - egStageDays(a));
+      } else if (sort.key === "etapa") {
+        cmp = (egStageIndex(egOrderStage(a)) - egStageIndex(egOrderStage(b))) || (egStageDays(b) - egStageDays(a));
+      } else if (sort.key === "dias") {
+        cmp = egStageDays(a) - egStageDays(b);
+      } else { // criticidade
+        cmp = (egDemCritRank(a) - egDemCritRank(b)) || (egStageDays(a) - egStageDays(b));
+      }
+      return cmp * dir;
+    });
     return list;
   }
 
@@ -3906,35 +4272,18 @@ Clique fora da imagem ou em Fechar para voltar.
     const bar = document.getElementById("activeFiltersBar");
     const chipsEl = document.getElementById("activeFiltersChips");
     if (!bar || !chipsEl) return;
-
-    // Qualquer filtro que esconda ordens fica óbvio: rápido, etapa/status/
-    // categoria/alimentador manuais e busca. Sem filtro, sem barra.
-    const labels = [];
-    if (state.dashFilter) labels.push(state.dashFilter.label || `${state.dashFilter.type}: ${state.dashFilter.value || ""}`);
-    const selLabel = (id, prefix) => {
-      const el = document.getElementById(id);
-      if (el && el.value) labels.push(`${prefix}: ${el.options[el.selectedIndex]?.textContent || el.value}`);
-    };
+    // Filtros do painel aparecem no resumo do botão Filtros. A barra âmbar
+    // só entra para filtro vindo de fora (Início/Dashboard: sem GPS, sem
+    // foto, críticas, equipe...), que não tem seção no painel.
     if (!state.dashFilter) {
-      selLabel("listFilterStage", "Etapa");
-      selLabel("listFilterStatus", "Status");
-      selLabel("listFilterCategory", "Categoria");
-      selLabel("listFilterFeeder", "Alimentador");
-    }
-    const search = (document.getElementById("searchInput")?.value || "").trim();
-    if (search) labels.push(`Busca: “${search}”`);
-
-    if (!labels.length) {
       bar.classList.add("hidden");
       chipsEl.innerHTML = "";
       return;
     }
-
     bar.classList.remove("hidden");
-    chipsEl.innerHTML = labels.map((label) => `
-      <span class="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-950/60 text-amber-900 dark:text-amber-100 border border-amber-500/50 font-black">
-        ${escapeHtml(label)}
-      </span>`).join("");
+    const label = state.dashFilter.label || (state.dashFilter.type + ": " + (state.dashFilter.value || ""));
+    chipsEl.innerHTML = '<span style="padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.85);color:#78350f;border:1px solid rgba(245,158,11,.5);font-weight:900">' +
+      escapeHtml(label) + '</span>';
   }
 
   window.onSearchInput = function () {
@@ -3943,8 +4292,6 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
   window.onManualFilterChange = function () {
-    state.dashFilter = null;
-    state.quickFilter = ""; // nenhum chip rápido aceso: quem manda é o filtro manual
     state.currentPage = 1;
     renderOrdersList();
   };
@@ -3955,71 +4302,54 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
   window.clearDashboardFilters = function () {
-    state.dashFilter = null;
-    state.quickFilter = "all";
-    const statusSel = document.getElementById("listFilterStatus");
-    const catSel = document.getElementById("listFilterCategory");
-    const feederSel = document.getElementById("listFilterFeeder");
-    const stageSel = document.getElementById("listFilterStage");
-    const searchEl = document.getElementById("searchInput");
-    if (statusSel) statusSel.value = "";
-    if (catSel) catSel.value = "";
-    if (feederSel) feederSel.value = "";
-    if (stageSel) stageSel.value = "";
-    if (searchEl) searchEl.value = "";
-    state.currentPage = 1;
-    updateQuickChips();
-    renderOrdersList();
+    window.egDemLimparFiltros();
   };
 
   window.filterByDashboard = function (filterKey, value = null, label = null) {
-    const statusSel = document.getElementById("listFilterStatus");
-    const catSel = document.getElementById("listFilterCategory");
-    const sortSel = document.getElementById("listSortOrder");
+    const d = state.egDem;
+    egDemClearManual();
+    state.dashFilter = null;
+    state.quickFilter = "";
+    state.currentPage = 1;
 
     if (filterKey === "total") {
-      state.dashFilter = null;
-      if (statusSel) statusSel.value = "";
-      if (catSel) catSel.value = "";
+      state.quickFilter = "all";
       window.switchTab("list");
       return;
     }
-
     if (filterKey === "concluidas") {
-      window.openArchivedModal();
-      return;
-    }
-
-    if (filterKey === "oldest_risk") {
-      state.dashFilter = null;
-      if (statusSel) statusSel.value = "";
-      if (catSel) catSel.value = "";
-      if (sortSel) sortSel.value = "oldest";
-      state.currentPage = 1;
+      d.destino = "arquivada";
       window.switchTab("list");
       return;
     }
-
-    if (filterKey === "pendentes" && statusSel) {
-      statusSel.value = "PENDENTE";
-    } else if (filterKey === "status" && statusSel && value) {
-      statusSel.value = ["PENDENTE", "PROGRAMADO", "PARCIAL", "CONCLUÍDO"].includes(value) ? value : "";
+    if (filterKey === "oldest_risk") {
+      state.egListSort = { key: "dias", dir: -1 };
+      window.switchTab("list");
+      return;
     }
-
-    const labels = {
-      pendentes: "Status: PENDENTE",
-      fiscalizadas: "Ordens Fiscalizadas",
-      emergencias: "Críticas & Emergências",
-      no_gps: "Sem coordenadas GPS",
-      no_photo: "Sem foto de vistoria"
-    };
-
-    state.dashFilter = {
-      type: filterKey,
-      value,
-      label: label || labels[filterKey] || `${filterKey}: ${value}`
-    };
-    state.currentPage = 1;
+    // Filtros que têm seção no painel entram como chip marcado (visível no
+    // resumo do botão Filtros); os demais seguem como filtro externo.
+    if (filterKey === "pendentes") d.status.add("PENDENTE");
+    else if (filterKey === "status" && value) d.status.add(value);
+    else if (filterKey === "category" && value) d.cat.add(String(value).toUpperCase());
+    else if (filterKey === "alimentador" && value) d.alim.add(value);
+    else if (filterKey === "stage" && value) d.etapa.add(value);
+    else if (filterKey === "urgencia" && value && EG_DEM_CRITS.includes(value)) d.crit.add(value);
+    else if (filterKey === "urgencia" && value === "Emergência") d.crit.add("Alta");
+    else {
+      const labels = {
+        fiscalizadas: "Ordens Fiscalizadas",
+        emergencias: "Críticas & Emergências",
+        critical: "Críticas",
+        no_gps: "Sem coordenadas GPS",
+        no_photo: "Sem foto de vistoria"
+      };
+      state.dashFilter = {
+        type: filterKey,
+        value,
+        label: label || labels[filterKey] || (filterKey + ": " + value)
+      };
+    }
     window.switchTab("list");
   };
 
@@ -4027,24 +4357,6 @@ Clique fora da imagem ou em Fechar para voltar.
     state.listViewMode = mode === "cards" ? "cards" : "rowlist";
     try { localStorage.setItem("egListViewMode", state.listViewMode); } catch (e) {}
     state.currentPage = 1;
-    const cardsBtn = document.getElementById("viewModeCardsBtn");
-    const rowBtn = document.getElementById("viewModeRowListBtn");
-    if (!cardsBtn || !rowBtn) { renderOrdersList(); return; }
-
-    cardsBtn.setAttribute("aria-pressed", String(mode === "cards"));
-    rowBtn.setAttribute("aria-pressed", String(mode !== "cards"));
-    if (mode === "cards") {
-      cardsBtn.className =
-        "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center";
-      rowBtn.className =
-        "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
-    } else {
-      rowBtn.className =
-        "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center";
-      cardsBtn.className =
-        "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
-    }
-
     renderOrdersList();
   };
 
@@ -4064,14 +4376,7 @@ Clique fora da imagem ou em Fechar para voltar.
   }
 
   function egPopulateFeederFilter() {
-    const sel = document.getElementById("listFilterFeeder");
-    if (!sel) return;
-    const current = sel.value;
-    const feeders = Array.from(new Set(state.orders.filter((o) => !isTrashed(o)).map((o) => o.alimentador || "Sem alimentador")))
-      .sort((a, b) => String(a).localeCompare(String(b), "pt-BR", { numeric: true }));
-    const html = `<option value="">Alimentadores</option>` + feeders.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
-    if (sel.innerHTML !== html) sel.innerHTML = html;
-    sel.value = feeders.includes(current) ? current : "";
+    // Alimentadores agora são chips no painel de filtros (egDemRenderPainel).
   }
 
   window.changePage = function (delta) {
@@ -4083,150 +4388,123 @@ Clique fora da imagem ou em Fechar para voltar.
 
   function renderOrdersList() {
     if (!state.user) return;
-    const cardsBtn = document.getElementById("viewModeCardsBtn");
-    const rowBtn = document.getElementById("viewModeRowListBtn");
-    if (cardsBtn && rowBtn && cardsBtn.getAttribute("aria-pressed") !== String(state.listViewMode === "cards")) {
-      const activeCls = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all shadow-sm flex items-center justify-center";
-      const idleCls = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
-      cardsBtn.setAttribute("aria-pressed", String(state.listViewMode === "cards"));
-      rowBtn.setAttribute("aria-pressed", String(state.listViewMode !== "cards"));
-      cardsBtn.className = state.listViewMode === "cards" ? activeCls : idleCls;
-      rowBtn.className = state.listViewMode !== "cards" ? activeCls : idleCls;
-    }
     renderActiveFilterChips();
     updateQuickChips();
-
-    egPopulateFeederFilter();
     const filtered = getFilteredOrders();
     const totalItems = filtered.length;
+    egDemSyncUI(totalItems);
     const pageSize = egEffectivePageSize();
     const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
     if (state.currentPage > totalPages) state.currentPage = totalPages;
-
     const startIdx = (state.currentPage - 1) * pageSize;
     const pageItems = filtered.slice(startIdx, startIdx + pageSize);
-
     const cardsEl = document.getElementById("ordersListCards");
     const rowsEl = document.getElementById("ordersListRowContainer");
 
     if (!pageItems.length) {
-      const emptyHtml = `
-        <div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-2">
-          <div class="text-2xl">📭</div>
-          <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Nenhuma ordem encontrada com os filtros atuais. A ordem pode estar fora do filtro ativo — ela não foi apagada.</p>
-          <button type="button" onclick="window.clearDashboardFilters()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">Limpar filtros e mostrar ativas</button>
-        </div>`;
-      if (cardsEl) {
-        cardsEl.classList.add("hidden");
-        cardsEl.innerHTML = "";
-      }
-      if (rowsEl) {
-        rowsEl.classList.remove("hidden");
-        rowsEl.innerHTML = emptyHtml;
-      }
+      const emptyHtml = '<div class="eg-dem-vazio" style="grid-column:1/-1"><p>Nenhuma demanda com esses filtros.</p>' +
+        '<button type="button" class="eg-dem-btn-grande" onclick="window.egDemLimparFiltros()">Limpar filtros</button></div>';
+      if (cardsEl) { cardsEl.classList.add("hidden"); cardsEl.innerHTML = ""; }
+      if (rowsEl) { rowsEl.classList.remove("hidden"); rowsEl.innerHTML = emptyHtml; }
     } else if (state.listViewMode === "cards") {
-      if (rowsEl) {
-        rowsEl.classList.add("hidden");
-        rowsEl.innerHTML = "";
-      }
+      if (rowsEl) { rowsEl.classList.add("hidden"); rowsEl.innerHTML = ""; }
       if (cardsEl) {
         cardsEl.classList.remove("hidden");
         cardsEl.innerHTML = pageItems.map(buildOrderCardHtml).join("");
       }
     } else {
-      if (cardsEl) {
-        cardsEl.classList.add("hidden");
-        cardsEl.innerHTML = "";
-      }
+      if (cardsEl) { cardsEl.classList.add("hidden"); cardsEl.innerHTML = ""; }
       if (rowsEl) {
         rowsEl.classList.remove("hidden");
-        rowsEl.innerHTML = egListHeaderHtml() + pageItems.map(buildOrderRowHtml).join("");
+        rowsEl.innerHTML = pageItems.map(buildOrderRowHtml).join("");
       }
     }
 
     const infoEl = document.getElementById("paginationInfo");
     const prevBtn = document.getElementById("prevPageBtn");
     const nextBtn = document.getElementById("nextPageBtn");
-
     if (infoEl) {
       const showStart = totalItems === 0 ? 0 : startIdx + 1;
       const showEnd = Math.min(totalItems, startIdx + pageItems.length);
-      infoEl.textContent = `Mostrando ${showStart}–${showEnd} de ${totalItems} (Pág. ${state.currentPage}/${totalPages})`;
+      infoEl.textContent = "Mostrando " + showStart + "–" + showEnd + " de " + totalItems + " (Pág. " + state.currentPage + "/" + totalPages + ")";
     }
     if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
     if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
   }
 
-  function renderGpsBadge(order) {
-    const gpsOk = hasValidCoords(order);
-    if (gpsOk) {
-      return `<button type="button" onclick='event.stopPropagation(); window.focusOrderOnMap(${jsString(order.id)})' class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 cursor-pointer transition-all" title="Mostrar esta ordem destacada no mapa">📍 GPS</button>`;
-    }
-    return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">⚠️ Sem GPS</span>`;
+  function egDemDiasClasse(days) { return days >= 15 ? "critico" : days >= 7 ? "alerta" : ""; }
+  function egDemSelosHtml(o) {
+    const reinc = egDemReincCount(o);
+    const returns = egProgrammingReturns(o);
+    let html = "";
+    if (reinc > 0) html += '<span class="eg-dem-selo-reinc">↻ reinc. ' + reinc + 'x</span>';
+    else if (reinc < 0) html += '<span class="eg-dem-selo-reinc">↻ reinc.</span>';
+    if (o.emergencyExecution) html += '<span class="eg-dem-selo-extra emerg">emergencial</span>';
+    if (returns > 0) html += '<span class="eg-dem-selo-extra" title="Voltou ' + returns + (returns === 1 ? " vez" : " vezes") + ' na esteira">↩ ' + (returns + 1) + 'ª programação</span>';
+    return html;
   }
-
-  function buildOrderCardHtml(o) { return buildRichOrderCard(o, { select: true, trash: true }); }
-
-  // ===== eg-lista-v31: linha resumida + ordenação por coluna =====
-  const EG_STAGE_SHORT = { origem: "Origem", validada: "Validada", projeto: "Projeto", enviada: "Enviada", programada: "Programada", executada: "Executada", fiscalizada: "Fiscalizada", concluida: "Concluída" };
-  const EG_LIST_COLUMNS = [
-    { key: "numero", label: "Ordem", cls: "eg-col-numero" },
-    { key: "alimentador", label: "Alimentador", short: "Alim.", cls: "eg-col-alimentador" },
-    { key: "tipo", label: "Tipo", cls: "eg-col-tipo" },
-    { key: "origem", label: "Origem", cls: "eg-col-origem" },
-    { key: "etapa", label: "Etapa", cls: "eg-col-etapa" },
-    { key: "dias", label: "Dias", cls: "eg-col-dias" }
-  ];
-
-  function egListSortValue(o, key) {
-    if (key === "numero") return String(o.osProject || o.id || "");
-    if (key === "alimentador") return String(o.alimentador || "Sem alimentador");
-    if (key === "tipo") return String((o.category || "OUTROS").toUpperCase());
-    if (key === "origem") return egDemandOriginLabel(o);
-    if (key === "etapa") return egStageIndex(egOrderStage(o));
-    return egStageDays(o);
+  function egDemDestinoAcaoHtml(o) {
+    if (state.egDem.destino === "lixeira") {
+      return '<button type="button" class="eg-dem-acao-destino" onclick="event.stopPropagation();window.restoreOrder(' + jsString(o.id) + ')">Restaurar</button>';
+    }
+    if (state.egDem.destino === "arquivada") {
+      return '<button type="button" class="eg-dem-acao-destino reabrir" onclick="event.stopPropagation();window.reopenOrder(' + jsString(o.id) + ')">Reabrir</button>';
+    }
+    return "";
+  }
+  function buildOrderRowHtml(o) {
+    const cat = (o.category || "OUTROS").toUpperCase();
+    const meta = egDemEtapaMeta(o);
+    const days = egStageDays(o);
+    const number = o.osProject || o.id || "Sem OS";
+    const urgencia = o.urgencia || "Não Avaliada";
+    return '<div class="eg-dem-ordem" role="button" tabindex="0" data-egdem-num="' + escapeHtml(number) + '" aria-label="Ordem ' + escapeHtml(number) + ", " + escapeHtml(cat) + ", " + escapeHtml(o.alimentador || "sem alimentador") + ", criticidade " + escapeHtml(urgencia) + '" onclick="window.openOrderDetailModal(' + jsString(o.id) + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.openOrderDetailModal(' + jsString(o.id) + ')}">' +
+      '<span class="eg-dem-barra" style="background:' + urgencyStripeColor(o.urgencia) + '"></span>' +
+      '<span class="eg-dem-ordem-corpo">' + egDemCatIcon(cat) +
+      '<span class="eg-dem-ordem-meio">' +
+      '<span class="eg-dem-ordem-num">' + escapeHtml(number) + egDemSelosHtml(o) + '</span>' +
+      '<span class="eg-dem-ordem-sub"><span class="eg-dem-alim">' + escapeHtml(o.alimentador || "—") + '</span>' +
+      '<span class="cat-nome">' + escapeHtml(cat) + '</span>' +
+      '<span class="eg-dem-crit-txt" style="color:' + urgencyStripeColor(o.urgencia) + '">● ' + escapeHtml(urgencia) + '</span></span>' +
+      '</span>' +
+      '<span class="eg-dem-ordem-dir">' +
+      '<span class="eg-dem-etapa" style="background:' + meta.cor + '">' + escapeHtml(meta.curta) + '</span>' +
+      '<span class="eg-dem-dias ' + egDemDiasClasse(days) + '"><b>' + days + 'd</b> parado</span>' +
+      egDemDestinoAcaoHtml(o) +
+      '</span></span></div>';
+  }
+  function buildOrderCardHtml(o) {
+    const cat = (o.category || "OUTROS").toUpperCase();
+    const meta = egDemEtapaMeta(o);
+    const idx = egStageIndex(egOrderStage(o));
+    const days = egStageDays(o);
+    const number = o.osProject || o.id || "Sem OS";
+    const urgencia = o.urgencia || "Não Avaliada";
+    let seg = "";
+    for (let i = 0; i < 8; i++) seg += '<span style="' + (i <= idx ? "background:" + meta.cor : "") + '"></span>';
+    return '<div class="eg-dem-card" role="button" tabindex="0" data-egdem-num="' + escapeHtml(number) + '" aria-label="Ordem ' + escapeHtml(number) + ", " + escapeHtml(cat) + ", " + escapeHtml(o.alimentador || "sem alimentador") + ", criticidade " + escapeHtml(urgencia) + '" onclick="window.openOrderDetailModal(' + jsString(o.id) + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.openOrderDetailModal(' + jsString(o.id) + ')}">' +
+      '<span class="eg-dem-card-topo">' + egDemCatIcon(cat) +
+      '<span class="eg-dem-ordem-meio"><span class="eg-dem-ordem-num">' + escapeHtml(number) + egDemSelosHtml(o) + '</span>' +
+      '<span class="eg-dem-ordem-sub"><span class="eg-dem-alim">' + escapeHtml(o.alimentador || "—") + '</span><span class="cat-nome">' + escapeHtml(cat) + '</span></span></span>' +
+      '<span class="eg-dem-crit-txt" style="color:' + urgencyStripeColor(o.urgencia) + '">● ' + escapeHtml(urgencia) + '</span></span>' +
+      '<span class="eg-dem-desc">' + escapeHtml(o.description || "Sem descrição") + '</span>' +
+      '<span class="eg-dem-progresso">' + seg + '</span>' +
+      '<span class="eg-dem-card-rodape">' +
+      '<span class="eg-dem-etapa" style="background:' + meta.cor + '">' + escapeHtml(meta.curta) + '</span>' +
+      '<span class="eg-dem-dias ' + egDemDiasClasse(days) + '"><b>' + days + 'd</b> parado nesta etapa</span>' +
+      egDemDestinoAcaoHtml(o) +
+      '</span></div>';
   }
 
   window.egSortList = function (key) {
     if (state.egListSort && state.egListSort.key === key) {
       state.egListSort.dir = state.egListSort.dir === 1 ? -1 : 1;
     } else {
-      state.egListSort = { key, dir: key === "dias" ? -1 : 1 };
+      state.egListSort = { key, dir: (key === "dias" || key === "criticidade") ? -1 : 1 };
     }
     state.currentPage = 1;
     renderOrdersList();
   };
-
-  function egListHeaderHtml() {
-    const sort = state.egListSort || { key: "dias", dir: -1 };
-    const cells = EG_LIST_COLUMNS.map((col) => {
-      const active = sort.key === col.key;
-      const arrow = active ? (sort.dir === 1 ? "▲" : "▼") : "";
-      const ariaSort = active ? (sort.dir === 1 ? "ascending" : "descending") : "none";
-      return `<button type="button" class="${col.cls}" aria-sort="${ariaSort}" title="Classificar por ${escapeHtml(col.label.toLowerCase())}" onclick="window.egSortList('${col.key}')"><span class="eg-label-full">${escapeHtml(col.label)}</span><span class="eg-label-short">${escapeHtml(col.short || col.label)}</span>${arrow ? `<span class="arr">${arrow}</span>` : ""}</button>`;
-    }).join("");
-    return `<div class="eg-list-grid eg-list-head" role="row"><span aria-hidden="true"></span>${cells}</div>`;
-  }
-
-  function buildOrderRowHtml(o) {
-    const cat = (o.category || "OUTROS").toUpperCase();
-    const meta = egStageMeta(egOrderStage(o));
-    const days = egStageDays(o);
-    const returns = egProgrammingReturns(o);
-    const isConcluded = o.status === "CONCLUÍDO";
-    const isSelected = !isConcluded && state.selectedIds.has(o.id);
-    const daysCls = days >= 30 ? "eg-days-risk" : days >= 14 ? "eg-days-warn" : "eg-days-ok";
-    const number = o.osProject || o.id || "Sem OS";
-    return `<div class="eg-list-grid eg-list-row${isSelected ? " is-selected" : ""}" role="button" tabindex="0" style="--eg2-stripe:${urgencyStripeColor(o.urgencia)}" title="Abrir o dossiê da ordem ${escapeHtml(number)}" onclick='window.openOrderDetailModal(${jsString(o.id)})' onkeydown='if(event.key==="Enter"||event.key===" "){event.preventDefault();window.openOrderDetailModal(${jsString(o.id)});}'>
-      <span>${isConcluded ? "" : `<input type="checkbox" class="eg-list-check" ${isSelected ? "checked" : ""} onclick="event.stopPropagation()" onchange='window.toggleSelectOrder(${jsString(o.id)})' aria-label="Selecionar ordem ${escapeHtml(number)} para rota">`}</span>
-      <span class="eg-list-cell eg-list-num">${escapeHtml(number)}</span>
-      <span class="eg-list-cell eg-list-feeder">${escapeHtml(o.alimentador || "—")}</span>
-      <span class="eg-list-cell eg-list-type" title="${escapeHtml(cat)}">${egIcon(cat)}<span class="eg-type-label">${escapeHtml(cat)}</span></span>
-      <span class="eg-list-cell eg-col-origem">${escapeHtml(egDemandOriginLabel(o))}</span>
-      <span class="eg-list-cell eg-list-stage"><span class="eg-stage-pill" title="${escapeHtml(meta.label)}" style="background:${meta.color}1f;color:${meta.color};border:1px solid ${meta.color}55"><i style="background:${meta.color}"></i>${escapeHtml(EG_STAGE_SHORT[meta.id] || meta.label)}</span>${o.emergencyExecution ? `<span class="eg-return-badge" style="background:#dc2626;color:#fff" title="Executada emergencialmente${o.emergencyExecutionDate ? " em " + escapeHtml(formatDateBR(o.emergencyExecutionDate)) : ""}">🚨<span class="eg-return-word"> emergencial</span></span>` : ""}${returns > 0 ? `<span class="eg-return-badge" title="Voltou ${returns} ${returns === 1 ? "vez" : "vezes"} na esteira">↩ ${returns + 1}ª<span class="eg-return-word"> programação</span></span>` : ""}</span>
-      <span class="eg-list-cell eg-list-days ${daysCls}" title="${days} ${days === 1 ? "dia" : "dias"} nesta etapa">${days}d</span>
-    </div>`;
-  }
 
   window.deleteOrder = function (orderId) {
     window.requestPermanentDelete(orderId);
@@ -4308,7 +4586,7 @@ Clique fora da imagem ou em Fechar para voltar.
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       showToast("Ordem restaurada.", "success");
-      setTimeout(() => window.openArchivedModal("trash"), 350);
+      if (state.activeTab === "list") renderOrdersList();
     } catch (err) {
       showToast("Erro ao restaurar ordem: " + err.message, "error");
     }
@@ -4338,10 +4616,7 @@ Clique fora da imagem ou em Fechar para voltar.
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       showToast("Ordem reaberta como PENDENTE.", "success");
-      const archivedModal = document.getElementById("archivedModal");
-      if (archivedModal && !archivedModal.classList.contains("hidden")) {
-        window.openArchivedModal(state.archiveView);
-      }
+if (state.activeTab === "list") renderOrdersList();
     } catch (err) {
       showToast("Erro ao reabrir ordem: " + err.message, "error");
     }
@@ -5424,7 +5699,7 @@ Clique fora da imagem ou em Fechar para voltar.
     box.id = "egConcludedNotice";
     box.setAttribute("role", "status");
     box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;background:#14532d;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px;align-items:center";
-    box.innerHTML = `<span style="flex:1 1 220px;font-weight:800">✅ Ordem concluída. Ela fica em Demandas &gt; Concluídas.</span>
+    box.innerHTML = `<span style="flex:1 1 220px;font-weight:800">✅ Ordem concluída. Ela fica em Demandas &gt; Filtros &gt; Arquivadas.</span>
       <button type="button" id="egConcludedViewBtn" style="background:#fff;color:#14532d;font-weight:900;border-radius:10px;padding:9px 14px">Ver</button>
       <button type="button" id="egConcludedUndoBtn" style="background:rgba(255,255,255,.18);color:#fff;font-weight:900;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:9px 14px">Desfazer</button>
       <button type="button" id="egConcludedCloseBtn" aria-label="Fechar aviso" style="color:#fff;font-weight:900;padding:9px 6px">✕</button>`;
@@ -5453,7 +5728,7 @@ Clique fora da imagem ou em Fechar para voltar.
     box.id = "egExecutedNotice";
     box.setAttribute("role", "status");
     box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;background:#0f766e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px;align-items:center";
-    box.innerHTML = `<span style="flex:1 1 240px;font-weight:800">🔍 Ordem executada, falta fiscalizar.${wasFiltered ? " Ela saiu do filtro que estava ativo, mas não sumiu:" : ""} continua nas ativas (Demandas &gt; Todos) e em Início &gt; Cobrar hoje &gt; Executada, falta fiscalizar.</span>
+    box.innerHTML = `<span style="flex:1 1 240px;font-weight:800">🔍 Ordem executada, falta fiscalizar.${wasFiltered ? " Ela saiu do filtro que estava ativo, mas não sumiu:" : ""} continua nas ativas (Demandas &gt; Filtros &gt; Etapa Executada) e em Início &gt; Cobrar hoje &gt; Executada, falta fiscalizar.</span>
       <button type="button" id="egExecutedViewBtn" style="background:#fff;color:#0f766e;font-weight:900;border-radius:10px;padding:9px 14px">Ver executadas</button>
       <button type="button" id="egExecutedCloseBtn" aria-label="Fechar aviso" style="color:#fff;font-weight:900;padding:9px 6px">✕</button>`;
     document.body.appendChild(box);
@@ -5475,7 +5750,7 @@ Clique fora da imagem ou em Fechar para voltar.
     box.id = "egReprogrammedNotice";
     box.setAttribute("role", "status");
     box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;background:#92400e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px;align-items:center";
-    box.innerHTML = `<span style="flex:1 1 240px;font-weight:800">↩ Ordem reprogramada (${progNumber}ª programação). Ela fica em Demandas &gt; ${destStage === "programada" ? "Programadas" : "Todos"}, etapa ${escapeHtml(egStageMeta(destStage).label)}. Histórico preservado.</span>
+    box.innerHTML = `<span style="flex:1 1 240px;font-weight:800">↩ Ordem reprogramada (${progNumber}ª programação). Ela fica em Demandas, etapa ${escapeHtml(egStageMeta(destStage).label)}. Histórico preservado.</span>
       <button type="button" id="egReprogrammedViewBtn" style="background:#fff;color:#92400e;font-weight:900;border-radius:10px;padding:9px 14px">Ver</button>
       <button type="button" id="egReprogrammedCloseBtn" aria-label="Fechar aviso" style="color:#fff;font-weight:900;padding:9px 6px">✕</button>`;
     document.body.appendChild(box);
@@ -6399,11 +6674,15 @@ Clique fora da imagem ou em Fechar para voltar.
 
   // --- Funil + Cobrar hoje ---
   window.egFilterStage = function (stageId) {
-    if (state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === stageId) {
-      state.dashFilter = null;
+    const d = state.egDem;
+    if (d.etapa.has(stageId) && d.etapa.size === 1 && !state.dashFilter) {
+      egDemClearManual();
       state.quickFilter = "all";
     } else {
-      state.dashFilter = { type: "stage", value: stageId, label: `Mostrando só: ${egStageMeta(stageId).label}` };
+      egDemClearManual();
+      state.dashFilter = null;
+      if (stageId === "concluida") d.destino = "arquivada";
+      else d.etapa.add(stageId);
       state.quickFilter = stageId === "executada" ? "executed" : stageId === "concluida" ? "concluded" : "";
     }
     state.currentPage = 1;
@@ -6454,7 +6733,7 @@ Clique fora da imagem ou em Fechar para voltar.
       });
       const max = Math.max(1, ...counts.map((c) => c.count));
       funnel.innerHTML = counts.map((c) => `
-        <button type="button" class="eg-funnel-cell ${state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === c.id ? "sel" : ""}" style="--eg-cell:${c.color}" aria-pressed="${String(Boolean(state.dashFilter && state.dashFilter.type === "stage" && state.dashFilter.value === c.id))}" onclick="window.egFilterStage('${c.id}')" aria-label="Ver ordens em ${escapeHtml(c.label)}">
+        <button type="button" class="eg-funnel-cell ${(state.egDem.etapa.has(c.id) || (c.id === "concluida" && state.egDem.destino === "arquivada")) ? "sel" : ""}" style="--eg-cell:${c.color}" aria-pressed="${String(Boolean(state.egDem.etapa.has(c.id) || (c.id === "concluida" && state.egDem.destino === "arquivada")))}" onclick="window.egFilterStage('${c.id}')" aria-label="Ver ordens em ${escapeHtml(c.label)}">
           <span class="eg-funnel-step">ETAPA ${c.n} DE 8</span>
           <span class="eg-funnel-label"><i style="background:${c.color}"></i>${escapeHtml(c.label)}</span>
           <strong>${c.count}</strong>
@@ -6596,17 +6875,16 @@ Clique fora da imagem ou em Fechar para voltar.
   }
   window.setQuickFilter = function (kind) {
     state.quickFilter = kind;
-    const statusSel = document.getElementById("listFilterStatus");
-    const stageSel = document.getElementById("listFilterStage");
-    if (stageSel && kind !== "concluded" && kind !== "executed") stageSel.value = "";
-    if (kind === "all") { state.dashFilter = null; if (statusSel) statusSel.value = ""; if (stageSel) stageSel.value = ""; }
-    else if (kind === "executed") { state.dashFilter = { type: "stage", value: "executada", label: "Executadas · falta fiscalizar" }; if (statusSel) statusSel.value = ""; if (stageSel) stageSel.value = "executada"; }
-    else if (kind === "concluded") { state.dashFilter = { type: "stage", value: "concluida", label: "Concluídas" }; if (statusSel) statusSel.value = "CONCLUÍDO"; if (stageSel) stageSel.value = "concluida"; }
-    else if (kind === "pending") { state.dashFilter = { type: "pendentes", label: "Pendentes" }; if (statusSel) statusSel.value = "PENDENTE"; }
-    else if (kind === "programmed") { state.dashFilter = { type: "status", value: "PROGRAMADO", label: "Programadas" }; if (statusSel) statusSel.value = "PROGRAMADO"; }
-    else if (kind === "critical") { state.dashFilter = { type: "critical", label: "Críticas" }; if (statusSel) statusSel.value = ""; }
-    else if (kind === "no_gps") { state.dashFilter = { type: "no_gps", label: "Sem GPS" }; if (statusSel) statusSel.value = ""; }
-    else if (kind === "no_photo") { state.dashFilter = { type: "no_photo", label: "Sem foto" }; if (statusSel) statusSel.value = ""; }
+    const d = state.egDem;
+    egDemClearManual();
+    state.dashFilter = null;
+    if (kind === "executed") d.etapa.add("executada");
+    else if (kind === "concluded") d.destino = "arquivada";
+    else if (kind === "pending") d.status.add("PENDENTE");
+    else if (kind === "programmed") d.status.add("PROGRAMADO");
+    else if (kind === "critical") state.dashFilter = { type: "critical", label: "Críticas" };
+    else if (kind === "no_gps") state.dashFilter = { type: "no_gps", label: "Sem GPS" };
+    else if (kind === "no_photo") state.dashFilter = { type: "no_photo", label: "Sem foto" };
     state.currentPage = 1;
     updateQuickChips();
     if (state.activeTab === "list") renderOrdersList();
@@ -6670,7 +6948,8 @@ Clique fora da imagem ou em Fechar para voltar.
     ["confirmDeleteModal", "requestPermanentDelete", "closeConfirmDeleteModal"],
     ["photoLightboxModal", "openPhotoLightbox", "closePhotoLightbox"],
     ["egStageModal", "egOpenStageModal", "egCloseStageModal"],
-    ["egPdfModal", "egViewAttachment", "egClosePdfModal"]
+    ["egPdfModal", "egViewAttachment", "egClosePdfModal"],
+    ["egDemPainel", "egDemOpenFilters", "egDemCloseFilters"]
   ];
   const egOriginalClosers = {};
   function egScheduleBacks() {
@@ -8170,7 +8449,7 @@ Clique fora da imagem ou em Fechar para voltar.
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.2</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.3</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
@@ -8633,6 +8912,7 @@ Clique fora da imagem ou em Fechar para voltar.
     egReinc.unsub = col.onSnapshot((snap) => {
       egReinc.items = snap.docs.map((d) => Object.assign({ id: d.id }, d.data() || {}));
       if (state.activeTab === "reincidencia") window.egRenderReincidencia();
+      if (state.activeTab === "list") renderOrdersList();
     }, (err) => console.warn("Reincidência:", err && err.message));
     const rcol = egReincRespCol();
     if (rcol) egReinc.unsubResp = rcol.onSnapshot((snap) => {
