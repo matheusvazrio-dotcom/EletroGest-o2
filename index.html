@@ -1196,6 +1196,9 @@ main{justify-content:flex-start!important}
 /* 6. Marcador da ordem: pin na cor da urgência + ícone da categoria em branco */
 .eg2-pin-cat{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:58%;height:58%;color:#fff;pointer-events:none}
 .eg2-pin-cat svg{width:100%;height:100%;display:block}
+/* 2.10: ordem concluída no mapa = pin verde com check branco em destaque */
+.eg2-pin-check{width:64%;height:64%;top:5%}
+.eg2-legend .eg-legend-check{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.72rem;font-weight:900;line-height:1}
 .eg-legend-note{font-size:.72rem;font-weight:700;color:#64748b;margin-top:.15rem}
 .dark .eg-legend-note{color:#94a3b8}
 
@@ -1692,11 +1695,12 @@ Para visualizar o mapa interativo, gerenciar demandas, acessar o dashboard e cri
 <option value="EQUIPAMENTOS">EQUIPAMENTOS</option>
 <option value="OUTROS">OUTROS</option>
 </select>
-<select id="mapFilterStatus" aria-label="Filtrar status no mapa" onchange="window.renderMap()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-amber-500">
+<select id="mapFilterStatus" aria-label="Filtrar status no mapa" onchange="window.egMapStatusChanged()" class="bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-amber-500">
 <option value="">Todos Status (Ativos)</option>
 <option value="PENDENTE">PENDENTE</option>
 <option value="PROGRAMADO">PROGRAMADO</option>
 <option value="PARCIAL">PARCIAL</option>
+<option value="CONCLUÍDO">CONCLUÍDO ✓</option>
 </select>
 <button type="button" onclick="window.toggleLiveLocation()" id="liveLocationBtn" aria-pressed="false" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition-all flex items-center gap-1.5 justify-center" title="Ativar ou desativar localização ao vivo">
 <span>📍</span> <span id="liveLocationBtnText">Minha Localização</span>
@@ -1770,6 +1774,7 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <button type="button" class="eg2-mapchip" data-mapquick="all" aria-pressed="true" onclick="window.setMapQuickFilter('all')">Todos <b id="mapChipAll">0</b></button>
 <button type="button" class="eg2-mapchip" data-mapquick="critical" aria-pressed="false" onclick="window.setMapQuickFilter('critical')">Críticas <b id="mapChipCritical">0</b></button>
 <button type="button" class="eg2-mapchip" data-mapquick="today" aria-pressed="false" onclick="window.setMapQuickFilter('today')">De hoje <b id="mapChipToday">0</b></button>
+<button type="button" class="eg2-mapchip" data-mapquick="concluded" aria-pressed="false" onclick="window.setMapQuickFilter('concluded')">✓ Concluídas <b id="mapChipConcluded">0</b></button>
 </div>
 <div class="eg-map-tools">
 <button type="button" id="egMobileControlsBtn" class="eg-map-toolbtn eg-mobile-only" aria-expanded="false" aria-label="Abrir controles do mapa: filtros, busca, camadas e alimentadores" title="Controles do mapa" onclick="window.egToggleMobileControls()">⚙</button>
@@ -1784,8 +1789,9 @@ Exibindo <span id="mapCounter" class="text-amber-600 dark:text-amber-400 font-bo
 <span><i style="background:#f59e0b"></i>Média</span>
 <span><i style="background:#64748b"></i>Baixa</span>
 <span><i style="background:#94a3b8"></i>Não avaliada</span>
+<span><i class="eg-legend-check" style="background:#16a34a">✓</i>Concluída</span>
 </div>
-<div class="eg-legend-note">Cor do marcador = urgência · ícone = categoria da ordem</div>
+<div class="eg-legend-note">Cor do marcador = urgência · ícone = categoria da ordem · verde ✓ = concluída (chip Concluídas)</div>
 <div id="egLinesLegend" class="hidden" aria-label="Legenda de cores dos alimentadores"></div>
 <div id="egSymbolsLegend" class="hidden" aria-label="Legenda de símbolos dos dispositivos"><span data-eg-type="fusivel"><i class="eg-sym eg-sym-dot" style="background:#2563eb"></i>Chave fusível</span><span data-eg-type="faca"><i class="eg-sym eg-sym-dot" style="background:#f97316"></i>Chave faca</span><span data-eg-type="ctl"><i class="eg-sym eg-sym-dia"></i>CTL</span><span data-eg-type="religador"><i class="eg-sym eg-sym-sq"></i>Religador</span><span data-eg-type="transformador"><i class="eg-sym eg-sym-tri"></i>Transformador</span><span data-eg-type="generico"><i class="eg-sym eg-sym-dot" style="background:#64748b"></i>Outro dispositivo</span></div>
 </div>
@@ -4024,6 +4030,46 @@ Clique fora da imagem ou em Fechar para voltar.
     }
   }
 
+  // 2.10: concluídas no mapa a pedido dele — chip "✓ Concluídas" ou status
+  // CONCLUÍDO no select. Critério igual ao arquivada da Demandas: status
+  // CONCLUÍDO ou etapa concluida, sem lixeira. Padrão segue só ativas.
+  function egMapIsConcluded(o) {
+    return Boolean(o) && !isTrashed(o) && (o.status === "CONCLUÍDO" || egOrderStage(o) === "concluida");
+  }
+  function egMapShowConcluded(mapQuick, statusFilter) {
+    return mapQuick === "concluded" || statusFilter === "CONCLUÍDO";
+  }
+  function egMapVisibleOrders(orders, opts) {
+    const showConcluded = egMapShowConcluded(opts.mapQuick, opts.statusFilter);
+    const isCritical = (o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA";
+    return (orders || []).filter((o) => {
+      if (isTrashed(o)) return false;
+      if (opts.highlightedOrderId && o.id === opts.highlightedOrderId) return true;
+      if (showConcluded ? !egMapIsConcluded(o) : egMapIsConcluded(o)) return false;
+      if (opts.catFilter && o.category !== opts.catFilter) return false;
+      if (!showConcluded && opts.statusFilter && o.status !== opts.statusFilter) return false;
+      if (!showConcluded && opts.mapQuick === "critical" && !isCritical(o)) return false;
+      if (!showConcluded && opts.mapQuick === "today" && !egIsToday(o)) return false;
+      return true;
+    });
+  }
+  function egMapPinHtml(order, isHighlighted) {
+    const concluded = egMapIsConcluded(order);
+    const isCriticalPin = !concluded && (order.urgencia === "Emergência" || order.urgencia === "Alta" || order.origem === "EMERGÊNCIA");
+    const pinColor = concluded ? "#16a34a" : order.urgencia === "Emergência" ? "#dc2626" : order.urgencia === "Alta" ? "#f97316" : order.urgencia === "Média" ? "#f59e0b" : order.urgencia === "Baixa" ? "#64748b" : "#94a3b8";
+    const pinSize = concluded ? 42 : isCriticalPin ? 48 : 38;
+    const pinCat = String(order.category || "OUTROS").toUpperCase();
+    // Concluída: check branco em destaque no pin verde (pedido dele);
+    // ativa: ícone da categoria, cor = urgência.
+    const pinInner = concluded
+      ? `<span class="eg2-pin-cat eg2-pin-check" data-eg-pin-concluded="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>`
+      : `<span class="eg2-pin-cat" data-eg-pin-cat="${escapeHtml(pinCat)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EG_ICONS[pinCat] || EG_ICONS.OUTROS}</svg></span>`;
+    return {
+      concluded, isCriticalPin, pinSize,
+      html: `<div class="eg2-pin ${isCriticalPin ? "eg2-pin-critical" : ""}" style="width:${pinSize}px;height:${pinSize}px;${isHighlighted ? "transform:scale(1.2)" : ""}"><svg viewBox="0 0 40 40" style="width:${pinSize}px;height:${pinSize}px"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/></svg>${pinInner}</div>`
+    };
+  }
+
   window.renderMap = function (forceFit = false) {
     if (!state.user) return;
     initMapIfNeeded();
@@ -4032,21 +4078,20 @@ Clique fora da imagem ou em Fechar para voltar.
     const catFilter = document.getElementById("mapFilterCategory")?.value || "";
     const statusFilter = document.getElementById("mapFilterStatus")?.value || "";
 
-    const activeOrders = state.orders.filter((o) => !isTrashed(o) && o.status !== "CONCLUÍDO");
+    const activeOrders = state.orders.filter((o) => !isTrashed(o) && !egMapIsConcluded(o));
+    const concludedOrders = state.orders.filter((o) => egMapIsConcluded(o));
     const mapQuick = state.mapQuick || "all";
+    const showConcluded = egMapShowConcluded(mapQuick, statusFilter);
+    const effectiveQuick = showConcluded ? "concluded" : mapQuick;
     const isCritical = (o) => o.urgencia === "Emergência" || o.urgencia === "Alta" || o.origem === "EMERGÊNCIA";
     const setChip = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
     setChip("mapChipAll", activeOrders.filter(hasValidCoords).length);
     setChip("mapChipCritical", activeOrders.filter((o) => hasValidCoords(o) && isCritical(o)).length);
     setChip("mapChipToday", activeOrders.filter((o) => hasValidCoords(o) && egIsToday(o)).length);
-    document.querySelectorAll("[data-mapquick]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mapquick === mapQuick)));
-    const filteredActive = activeOrders.filter((o) => {
-      if (state.highlightedOrderId && o.id === state.highlightedOrderId) return true;
-      if (catFilter && o.category !== catFilter) return false;
-      if (statusFilter && o.status !== statusFilter) return false;
-      if (mapQuick === "critical" && !isCritical(o)) return false;
-      if (mapQuick === "today" && !egIsToday(o)) return false;
-      return true;
+    setChip("mapChipConcluded", concludedOrders.filter(hasValidCoords).length);
+    document.querySelectorAll("[data-mapquick]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mapquick === effectiveQuick)));
+    const filteredActive = egMapVisibleOrders(state.orders, {
+      catFilter, statusFilter, mapQuick, highlightedOrderId: state.highlightedOrderId
     });
 
     const mappedOrders = filteredActive.filter(hasValidCoords);
@@ -4081,29 +4126,15 @@ Clique fora da imagem ou em Fechar para voltar.
 
       const isHighlighted = state.highlightedOrderId === order.id;
 
-      const markerColor =
-        order.urgencia === "Emergência"
-          ? "#ef4444"
-          : order.urgencia === "Alta"
-          ? "#f97316"
-          : order.status === "PROGRAMADO"
-          ? "#6366f1"
-          : "#f59e0b";
-
-      const pinColor = order.urgencia === "Emergência" ? "#dc2626" : order.urgencia === "Alta" ? "#f97316" : order.urgencia === "Média" ? "#f59e0b" : order.urgencia === "Baixa" ? "#64748b" : "#94a3b8";
-      const isCriticalPin = order.urgencia === "Emergência" || order.urgencia === "Alta" || order.origem === "EMERGÊNCIA";
-      const pinSize = isCriticalPin ? 48 : 38;
-      // 2.2: ícone da categoria dentro do pin (mesmos desenhos do cadastro); cor = urgência.
-      const pinCat = String(order.category || "OUTROS").toUpperCase();
-      const pinCatIcon = `<span class="eg2-pin-cat" data-eg-pin-cat="${escapeHtml(pinCat)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EG_ICONS[pinCat] || EG_ICONS.OUTROS}</svg></span>`;
+      const pin = egMapPinHtml(order, isHighlighted);
       const marker = L.marker([lat, lng], {
         orderId: order.id,
-        zIndexOffset: isHighlighted ? 1000 : isCriticalPin ? 600 : 0,
+        zIndexOffset: isHighlighted ? 1000 : pin.isCriticalPin ? 600 : 0,
         icon: L.divIcon({
           className: "",
-          html: `<div class="eg2-pin ${isCriticalPin ? "eg2-pin-critical" : ""}" style="width:${pinSize}px;height:${pinSize}px;${isHighlighted ? "transform:scale(1.2)" : ""}"><svg viewBox="0 0 40 40" style="width:${pinSize}px;height:${pinSize}px"><path d="M20 38S5 25.5 5 15a15 15 0 1 1 30 0c0 10.5-15 23-15 23Z" fill="${pinColor}" stroke="${isHighlighted ? "#111827" : "#ffffff"}" stroke-width="${isHighlighted ? 3.5 : 2.5}"/></svg>${pinCatIcon}</div>`,
-          iconSize: [pinSize, pinSize],
-          iconAnchor: [pinSize / 2, pinSize - 2]
+          html: pin.html,
+          iconSize: [pin.pinSize, pin.pinSize],
+          iconAnchor: [pin.pinSize / 2, pin.pinSize - 2]
         })
       });
       marker.on("click", () => window.showMapOrderCard(order.id));
@@ -4120,6 +4151,20 @@ Clique fora da imagem ou em Fechar para voltar.
 
   window.setMapQuickFilter = function (kind) {
     state.mapQuick = kind;
+    // Chip e select de status contam a mesma história: Concluídas liga o
+    // status CONCLUÍDO; qualquer outro chip desliga (volta pras ativas).
+    const st = document.getElementById("mapFilterStatus");
+    if (st) {
+      if (kind === "concluded") st.value = "CONCLUÍDO";
+      else if (st.value === "CONCLUÍDO") st.value = "";
+    }
+    window.renderMap();
+  };
+
+  window.egMapStatusChanged = function () {
+    const st = document.getElementById("mapFilterStatus");
+    if (st && st.value === "CONCLUÍDO") state.mapQuick = "concluded";
+    else if (state.mapQuick === "concluded") state.mapQuick = "all";
     window.renderMap();
   };
 
@@ -4127,12 +4172,9 @@ Clique fora da imagem ou em Fechar para voltar.
     const catFilter = document.getElementById("mapFilterCategory")?.value || "";
     const statusFilter = document.getElementById("mapFilterStatus")?.value || "";
 
-    const unmapped = state.orders.filter((o) => {
-      if (isTrashed(o) || o.status === "CONCLUÍDO") return false;
-      if (catFilter && o.category !== catFilter) return false;
-      if (statusFilter && o.status !== statusFilter) return false;
-      return !hasValidCoords(o);
-    });
+    const unmapped = egMapVisibleOrders(state.orders, {
+      catFilter, statusFilter, mapQuick: state.mapQuick || "all", highlightedOrderId: null
+    }).filter((o) => !hasValidCoords(o));
 
     const listEl = document.getElementById("unmappedModalList");
     if (listEl) {
@@ -9100,10 +9142,11 @@ if (state.activeTab === "list") renderOrdersList();
     const st = document.getElementById("mapFilterStatus");
     const counter = document.getElementById("mapCounter");
     const quick = state.mapQuick || "all";
+    const showConcluded = egMapShowConcluded(quick, st ? st.value : "");
     set("filtros", [
       cat && cat.value ? cat.value : "Todas",
-      st && st.value ? st.value : null,
-      quick === "critical" ? "críticas" : quick === "today" ? "de hoje" : null,
+      showConcluded ? "✓ concluídas" : st && st.value ? st.value : null,
+      !showConcluded && quick === "critical" ? "críticas" : !showConcluded && quick === "today" ? "de hoje" : null,
       counter ? counter.textContent + " no mapa" : null
     ].filter(Boolean).join(" · "));
     const tab = document.getElementById("tab-map");
@@ -9140,7 +9183,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.9</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.10</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
