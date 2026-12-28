@@ -1531,6 +1531,20 @@ main{justify-content:flex-start!important}
 #egSearchSheet .eg-point-ac{z-index:80;max-height:min(38dvh,320px);overflow-y:auto}
 #egSearchSheet .eg-point-hint{font-size:.84rem}
 @media (max-width:640px){#egSearchSheet{top:4.1rem;left:.5rem;right:.5rem}}
+
+/* ===== 2.6: controles do mapa contidos abaixo dos modais =====
+   Os balões/botões do mapa usam z-index 650–790 (acima dos panes do
+   Leaflet), mas .eg2-mapwrap/#tab-map não criavam stacking context:
+   os filhos competiam globalmente e ficavam por cima da ficha/modal
+   da ordem (z-index 120–140). isolation contém tudo que é do mapa
+   (chips, fabs, card, folha de busca, explorar, drawer, editor de
+   ponto, legendas, botão de localização) num contexto só: dentro do
+   mapa a ordem 650–790 continua valendo; fora, o mapa inteiro fica
+   abaixo de modal/ficha/fiscalizar/etapa/PDF/foto/toast e da barra
+   inferior (z-90). Tela cheia (fallback .eg-map-fullscreen, z-100)
+   continua acima da barra inferior e abaixo dos modais. */
+#tab-map{isolation:isolate}
+#tab-map>.eg2-mapwrap{isolation:isolate;z-index:0}
 </style>
 
 </head>
@@ -7587,11 +7601,17 @@ if (state.activeTab === "list") renderOrdersList();
     ["egSearchSheet", "egOpenSearchSheet", "egCloseSearchSheet"]
   ];
   const egOriginalClosers = {};
+  let egBacksInFlight = 0; // history.back() já disparados, popstate ainda não chegou
   function egScheduleBacks() {
     if (egPendingBackTimer) clearTimeout(egPendingBackTimer);
     egPendingBackTimer = setTimeout(() => {
       egPendingBackTimer = null;
-      if (egExpectedPops > 0) { egExpectedPops -= 1; history.back(); }
+      // 2.6: o timer NÃO decrementa egExpectedPops. Quem consome o crédito
+      // é o popstate. Antes o timer decrementava e disparava o back; o
+      // popstate via crédito zero, pilha vazia e aba != Início e voltava
+      // para a página de início (ex.: buscar ponto e clicar na sugestão
+      // fechava a folha e caía no Início em vez de ficar no Mapa).
+      if (egExpectedPops > egBacksInFlight) { egBacksInFlight += 1; history.back(); }
     }, 90);
   }
   function egModalOpened(id) {
@@ -7647,9 +7667,22 @@ if (state.activeTab === "list") renderOrdersList();
   };
   try { history.replaceState({ egTab: "home" }, ""); } catch (e) {}
   window.addEventListener("popstate", () => {
+    if (egBacksInFlight > 0) {
+      // Popstate do nosso próprio history.back() (modal fechado pela UI):
+      // consome o crédito aqui, sem fechar nada nem trocar de aba. Se um
+      // card novo reaproveitou a entrada enquanto o back estava em voo,
+      // egExpectedPops já foi decrementado na abertura: não vai a negativo
+      // e o card novo continua aberto.
+      egBacksInFlight -= 1;
+      if (egExpectedPops > 0) egExpectedPops -= 1;
+      if (egExpectedPops > egBacksInFlight) egScheduleBacks();
+      return;
+    }
     if (egExpectedPops > 0) {
+      // Voltar do Android dentro dos 90ms, antes do timer disparar: este
+      // popstate já consumiu a entrada do modal fechado pela UI; o timer,
+      // quando disparar, vê crédito zerado e não dá outro back.
       egExpectedPops -= 1;
-      if (egExpectedPops > 0) egScheduleBacks();
       return;
     }
     if (egModalStack.length) {
@@ -9086,7 +9119,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.5</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.6</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
