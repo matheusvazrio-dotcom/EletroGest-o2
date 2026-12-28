@@ -4222,8 +4222,10 @@ Clique fora da imagem ou em Fechar para voltar.
           if (String(it.ponto || "").trim().toUpperCase() === ponto) n += Number(it.quantidade) || 1;
         });
       }
-      if (n > 0) return n;
-      if (o && (o.reincidenciaMotivo || o.reincidenciaAcao || o.reincidenciaPrazo)) return -1; // reincidente sem nº conhecido
+      // Reincidência é a partir do 2º desarme no ponto (decisão dele em
+      // 28/12/2026): 1 desarme só não ganha selo nem entra no filtro.
+      if (n >= 2) return n;
+      if (o && (o.reincidenciaMotivo || o.reincidenciaAcao || o.reincidenciaPrazo)) return -1; // marcação manual na ordem, sem nº conhecido
       return 0;
     } catch (e) { return 0; }
   }
@@ -9138,7 +9140,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.8</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.9</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
