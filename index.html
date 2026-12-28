@@ -4162,16 +4162,18 @@ Clique fora da imagem ou em Fechar para voltar.
   };
 
   // ===== eg-demandas-2.3: filtros/ordenação iguais ao protótipo aprovado =====
+  // 2.7: ícones de categoria são os PADRÃO do app (EG_ICONS/egIcon, eg-icones-v25),
+  // os mesmos do cadastro, Início e mapa. Aqui ficam só cor/fundo do quadradinho.
   const EG_DEM_CATS = {
-    "POSTE":        { cor: "#b45309", fundo: "rgba(180,83,9,.14)", icone: '<path d="M12 3v18"/><path d="M5 6h14"/><path d="M5 6c2 1.6 4.5 2.4 7 2.4S17 7.6 19 6"/><path d="M9 21h6"/>' },
-    "PODA":         { cor: "#15803d", fundo: "rgba(21,128,61,.14)", icone: '<path d="M12 21v-6"/><path d="M12 15c-3.5 0-6-2.4-6-5.5C6 6 8.7 3.5 12 3.5S18 6 18 9.5C18 12.6 15.5 15 12 15Z"/><path d="M12 10V6"/>' },
-    "CABO":         { cor: "#0369a1", fundo: "rgba(3,105,161,.14)", icone: '<path d="M2 8c3-3.5 6-3.5 10 0s7 3.5 10 0"/><path d="M2 15c3-3.5 6-3.5 10 0s7 3.5 10 0"/>' },
-    "ESTRUTURA":    { cor: "#7c3aed", fundo: "rgba(124,58,237,.14)", icone: '<path d="M12 9v12"/><path d="M3 9h18"/><circle cx="6" cy="5.5" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="18" cy="5.5" r="1.8"/><path d="M6 7.3V9M12 7.3V9M18 7.3V9"/>' },
-    "TRANSFORMADOR":{ cor: "#d97706", fundo: "rgba(217,119,6,.16)", icone: '<rect x="6" y="9" width="12" height="11" rx="2"/><path d="M9 9V5M12 9V4M15 9V5"/><path d="M9.5 14.5h5"/>' },
-    "BYPASS":       { cor: "#db2777", fundo: "rgba(219,39,119,.13)", icone: '<path d="M3 17h4l3-9h7"/><path d="m14.5 4.5 3 3.5-3 3.5"/><path d="M3 21h18" stroke-dasharray="3 3"/>' },
-    "CONEXÕES":     { cor: "#0d9488", fundo: "rgba(13,148,136,.14)", icone: '<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="9" r="2.6"/><circle cx="9" cy="18" r="2.6"/><path d="m8.3 7.2 7.2 1.2M7.3 8.4l1 7M16 11.3l-4.6 4.6"/>' },
-    "EQUIPAMENTOS": { cor: "#4f46e5", fundo: "rgba(79,70,229,.13)", icone: '<path d="M5 20 17 6"/><circle cx="5" cy="20" r="1.8"/><path d="M15 4h5v5"/><path d="M4 10h6"/>' },
-    "OUTROS":       { cor: "#64748b", fundo: "rgba(100,116,139,.16)", icone: '<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>' }
+    "POSTE":        { cor: "#b45309", fundo: "rgba(180,83,9,.14)" },
+    "PODA":         { cor: "#15803d", fundo: "rgba(21,128,61,.14)" },
+    "CABO":         { cor: "#0369a1", fundo: "rgba(3,105,161,.14)" },
+    "ESTRUTURA":    { cor: "#7c3aed", fundo: "rgba(124,58,237,.14)" },
+    "TRANSFORMADOR":{ cor: "#d97706", fundo: "rgba(217,119,6,.16)" },
+    "BYPASS":       { cor: "#db2777", fundo: "rgba(219,39,119,.13)" },
+    "CONEXÕES":     { cor: "#0d9488", fundo: "rgba(13,148,136,.14)" },
+    "EQUIPAMENTOS": { cor: "#4f46e5", fundo: "rgba(79,70,229,.13)" },
+    "OUTROS":       { cor: "#64748b", fundo: "rgba(100,116,139,.16)" }
   };
   const EG_DEM_ETAPAS = [
     { id: "origem", label: "Origem", curta: "Origem", cor: "#64748b" },
@@ -4190,12 +4192,11 @@ Clique fora da imagem ou em Fechar para voltar.
     { valor: "CONCLUÍDO", label: "Concluída" }
   ];
   const EG_DEM_CRITS = ["Alta", "Média", "Baixa"];
-  function egDemSvg(inner) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
-  }
   function egDemCatIcon(cat) {
     const c = EG_DEM_CATS[cat] || EG_DEM_CATS.OUTROS;
-    return '<span class="eg-dem-icone-cat" style="background:' + c.fundo + ';color:' + c.cor + '">' + egDemSvg(c.icone) + '</span>';
+    // egIcon/EG_ICONS são definidos mais abaixo no arquivo, mas isto só roda
+    // em render (lista/cards/painel), depois da carga completa do script.
+    return '<span class="eg-dem-icone-cat" style="background:' + c.fundo + ';color:' + c.cor + '">' + egIcon(cat) + '</span>';
   }
   function egDemEtapaMeta(o) {
     const id = egOrderStage(o);
@@ -4318,7 +4319,7 @@ Clique fora da imagem ou em Fechar para voltar.
       "O mesmo ícone colorido que aparece no cadastro e na lista. Toque para filtrar por tipo de serviço.",
       '<div class="eg-dem-chips">' + Object.keys(EG_DEM_CATS).map((cat) => {
         const c = EG_DEM_CATS[cat];
-        return egDemChip("cat", cat, cat, { prefixo: '<span class="mini-icone" style="background:' + c.fundo + ';color:' + c.cor + '">' + egDemSvg(c.icone) + '</span>' });
+        return egDemChip("cat", cat, cat, { prefixo: '<span class="mini-icone" style="background:' + c.fundo + ';color:' + c.cor + '">' + egIcon(cat) + '</span>' });
       }).join("") + '</div>');
     html += egDemSecao("status", "Status", egDemResumoSet(d.status, "Todos", statusLabels),
       "Situação da ordem: pendente, programada, parcial ou concluída.",
@@ -5754,14 +5755,16 @@ if (state.activeTab === "list") renderOrdersList();
 
     try {
       const _stage = egLegacyStage({ status });
+      // Ordem retroativa nasce na etapa na data da ordem, não no cadastro.
+      const _stageDate = egInitialStageDate(orderDate);
       await state.activeCollectionRef.add({
         osProject,
         origem,
         demandOrigin,
         projectProtocol,
         stage: _stage,
-        stageSince: new Date().toISOString(),
-        stageHistory: [{ from: "", to: _stage, date: new Date().toISOString(), reason: "Ordem registrada", done: "", missing: "", author: state.user.email || state.user.uid || "" }],
+        stageSince: _stageDate,
+        stageHistory: [{ from: "", to: _stage, date: _stageDate, reason: "Ordem registrada", done: "", missing: "", author: state.user.email || state.user.uid || "" }],
         attachments: [],
         category,
         equipeSugerida,
@@ -6007,8 +6010,24 @@ if (state.activeTab === "list") renderOrdersList();
     const f = EG_DEMAND_ORIGINS.find((x) => x.id === egDemandOriginOf(o));
     return f ? f.label : "—";
   }
+  // Data inicial da etapa no cadastro: orderDate retroativa manda (meia-noite
+  // local, mesmo parse de parseDateValue p/ não errar 1 dia); hoje/futura = agora.
+  function egInitialStageDate(orderDate) {
+    const d = parseDateValue(orderDate);
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    return (d && d < hoje) ? d.toISOString() : new Date().toISOString();
+  }
   function egStageDays(o) {
-    const base = parseDateValue(o && o.stageSince) || parseDateValue(o && o.orderDate) || parseDateValue(o && o.createdAt);
+    const since = parseDateValue(o && o.stageSince);
+    const order = parseDateValue(o && o.orderDate);
+    const hist = Array.isArray(o && o.stageHistory) ? o.stageHistory : [];
+    // Nunca saiu da etapa inicial (sem histórico ou só o registro inicial):
+    // retroativa cadastrada depois conta da data da ordem, não do cadastro.
+    // Já movimentou (histórico com transição): stageSince manda.
+    const nuncaMovimentou = hist.length === 0 || (hist.length === 1 && !(hist[0] && hist[0].from));
+    const base = (nuncaMovimentou && order && (!since || order < since))
+      ? order
+      : (since || order || parseDateValue(o && o.createdAt));
     if (!base) return 0;
     return Math.max(0, Math.floor((Date.now() - base.getTime()) / 86400000));
   }
@@ -9119,7 +9138,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.6</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.7</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;

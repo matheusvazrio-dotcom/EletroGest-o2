@@ -1,5 +1,5 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v58"; // 2.6: controles do mapa abaixo dos modais + busca de ponto não volta ao Início
+const CACHE = "eletrogestao-v59"; // 2.7: ícones padrão na Demandas + dias de ordem retroativa
 const BASE_CACHE = "eletrogestao-base-v1"; // alimentadores já usados, p/ offline
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./pontos-pin.js", "./linhas-pin.js"];
 
