@@ -1,6 +1,6 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v62"; // 2.10: concluídas no mapa (chip/select, pin verde com check)
-const BASE_CACHE = "eletrogestao-base-v1"; // alimentadores já usados, p/ offline
+const CACHE = "eletrogestao-v63"; // 2.11: +1.673 pontos do KMZ (só acréscimo, sem duplicar)
+const BASE_CACHE = "eletrogestao-base-v2"; // alimentadores já usados, p/ offline
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./pontos-pin.js", "./linhas-pin.js"];
 
 self.addEventListener("install", (event) => {
