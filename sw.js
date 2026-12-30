@@ -1,5 +1,5 @@
 /* EletroGestão — cache do app para uso em campo sem sinal. */
-const CACHE = "eletrogestao-v64"; // 2.12: botões flutuantes do mapa sem esticar no celular
+const CACHE = "eletrogestao-v65"; // 2.13: GPS acima da lupa, fora da folha de busca
 const BASE_CACHE = "eletrogestao-base-v2"; // alimentadores já usados, p/ offline
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./pontos-pin.js", "./linhas-pin.js"];
 

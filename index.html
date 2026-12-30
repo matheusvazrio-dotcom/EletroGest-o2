@@ -1566,6 +1566,14 @@ main{justify-content:flex-start!important}
   #tab-map #egMapLocationBtn{width:50px!important;height:50px}
   #tab-map #egSearchFab{width:54px!important;height:54px}
 }
+
+/* ===== 2.13: GPS sai da esquerda e vai pra cima da lupa =====
+   Na esquerda ele caía por cima da folha de busca. Agora fica na coluna
+   da direita, acima da lupa (lupa acima do Explorar), alinhado pelo centro. */
+#tab-map #egMapLocationBtn{left:auto!important;right:calc(.6rem + 2px);top:auto;bottom:calc(1.7rem + 56px + .6rem + 56px + .6rem)}
+@media (max-width:640px){
+  #tab-map #egMapLocationBtn{right:calc(.5rem + 2px);bottom:calc(1.55rem + 54px + .55rem + 54px + .55rem)}
+}
 </style>
 
 </head>
@@ -9201,7 +9209,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.12</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.13</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
