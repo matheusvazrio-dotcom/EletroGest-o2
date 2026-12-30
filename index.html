@@ -1548,6 +1548,24 @@ main{justify-content:flex-start!important}
    continua acima da barra inferior e abaixo dos modais. */
 #tab-map{isolation:isolate}
 #tab-map>.eg2-mapwrap{isolation:isolate;z-index:0}
+
+/* ===== 2.12: botões flutuantes do mapa não esticam no celular =====
+   A regra responsiva "#tab-map button{width:100%}" (especificidade maior
+   que o ID sozinho) esticava menu, GPS, lupa e Explorar pela largura
+   toda no A54. Aqui os controles flutuantes voltam ao tamanho próprio;
+   botões de formulário/drawer/folha seguem largura total. */
+#tab-map #egMapMenuBtn{width:52px!important;height:52px;padding:0!important}
+#tab-map #egMapLocationBtn{width:52px!important;height:52px;padding:0!important}
+#tab-map .eg-map-fabs .eg-map-fab{width:auto!important}
+#tab-map #egSearchFab{width:56px!important;height:56px;padding:0!important}
+#tab-map .eg-search-sheet-head button{width:44px!important;height:44px;flex:0 0 auto;padding:0!important}
+#tab-map .eg-explore-title button{width:auto!important}
+#tab-map .leaflet-control-zoom a{width:34px;height:34px;line-height:34px}
+@media (max-width:640px){
+  #tab-map #egMapMenuBtn{width:50px!important;height:50px}
+  #tab-map #egMapLocationBtn{width:50px!important;height:50px}
+  #tab-map #egSearchFab{width:54px!important;height:54px}
+}
 </style>
 
 </head>
@@ -9183,7 +9201,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.11</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.12</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
