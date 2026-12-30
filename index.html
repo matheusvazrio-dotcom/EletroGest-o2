@@ -1574,6 +1574,58 @@ main{justify-content:flex-start!important}
 @media (max-width:640px){
   #tab-map #egMapLocationBtn{right:calc(.5rem + 2px);bottom:calc(1.55rem + 54px + .55rem + 54px + .55rem)}
 }
+
+/* ===== 2.14: revisão geral smartphone (<=640px), tablet intacto =====
+   Causa-mãe dos bugs do A54: "#tab-map button{width:100%}" e flex sem
+   min-width:0 espremiam textos (drawer letra a letra, fechar esticado).
+   Tudo aqui dentro de max-width:640px — acima disso, nada muda. */
+@media (max-width:640px){
+  /* Drawer/menu do Mapa */
+  #egMapDrawer{width:min(360px,94vw)}
+  #tab-map .eg-drawer-head{align-items:center}
+  #tab-map .eg-drawer-head-titles{flex:1 1 auto;min-width:0}
+  #tab-map .eg-drawer-head>button{width:44px!important;height:44px;flex:0 0 auto;padding:0!important}
+  #tab-map .eg-sec-headwrap{align-items:center}
+  #tab-map .eg-sec-head{width:auto!important;flex:1 1 auto;min-width:0;padding:.55rem .1rem!important;font-size:inherit!important}
+  #tab-map .eg-sec-info{width:40px!important;height:44px;flex:0 0 auto;padding:0!important}
+  #tab-map .eg-sec-titles{flex:1 1 auto;min-width:0}
+  #tab-map .eg-sec-title,#tab-map .eg-sec-sum{overflow-wrap:normal;word-break:normal}
+  #tab-map .eg-sec-icon{flex:0 0 auto}
+  #tab-map .eg-sec-chev{flex:0 0 auto}
+  /* Ficha da Demandas: mesmo espremimento no cabeçalho das seções */
+  .eg-dem-secao-cab{width:auto;flex:1 1 auto;min-width:0}
+  .eg-dem-secao-cab .titulo{min-width:0}
+  .eg-dem-secao-cab .resumo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eg-dem-painel-topo h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eg-dem-btn-topo-painel{flex:0 0 auto}
+  .eg-dem-ordem-num{min-width:0}
+  .eg-dem-ordem-num .num-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Cabeçalho */
+  #syncStatusBadge{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header h1{min-width:0}
+  /* Início */
+  .eg-home-kpi{padding:1rem!important;min-width:0}
+  .eg-summary>*,.eg-funnel>*{min-width:0}
+  /* Nova */
+  .eg2-catbtn{min-width:0}
+  .eg2-catbtn span{white-space:normal;overflow-wrap:anywhere}
+  /* Mapa: folha de busca, explorar, legenda, card, editor */
+  #egSearchSheet .eg-search-sheet-head b{min-width:0}
+  .eg-explore-item{min-width:0}
+  .eg-explore-item>span{min-width:0}
+  #egLegendPanel{max-width:calc(100vw - 1rem)}
+  #mapOrderCard .eg2-head>div{min-width:0}
+  .eg-editor-actions button{min-width:0}
+  /* Dashboard / Apresentar / Reincidência */
+  .eg-mini-row{grid-template-columns:92px minmax(0,1fr) 34px}
+  .eg-f-row{grid-template-columns:96px minmax(0,1fr) 42px}
+  .eg-deck-top{min-width:0}
+  .eg-close-btn{flex:0 0 auto}
+  .eg-reinc-row>*{min-width:0}
+  /* Modais e toast */
+  [role="dialog"] h2,[role="dialog"] h3{min-width:0;overflow-wrap:anywhere}
+  #toastContainer{max-width:calc(100vw - 2rem)}
+}
 </style>
 
 </head>
@@ -9209,7 +9261,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.13</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.14</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
