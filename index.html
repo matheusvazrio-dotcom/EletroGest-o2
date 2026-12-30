@@ -8065,8 +8065,12 @@ if (state.activeTab === "list") renderOrdersList();
     const found = [...new Set(variants)].filter((v) => db[v]);
     if (found.length === 1) return egDecodePoint(found[0], db[found[0]]);
     if (found.length > 1) {
-      const coords = new Set(found.map((v) => db[v][0] + "," + db[v][1]));
-      if (coords.size === 1) return egDecodePoint(found[0], db[found[0]]);
+      // 2.15: nome exato digitado vence (801755 ≠ ambíguo com NI801755);
+      // variantes no mesmo poste (até ~50 m) são o mesmo lugar.
+      if (db[q]) return egDecodePoint(q, db[q]);
+      const pts = found.map((v) => egDecodePoint(v, db[v]));
+      const perto = pts.every((pt) => Math.hypot((pt.lat - pts[0].lat) * 111000, (pt.lng - pts[0].lng) * 102000) <= 50);
+      if (perto) return pts[0];
       return { ambiguous: found };
     }
     return null;
@@ -8165,8 +8169,14 @@ if (state.activeTab === "list") renderOrdersList();
       if (pt) found.push(pt);
     }
     if (!found.length) return null;
-    const coords = new Set(found.map((pt) => pt.lat + "," + pt.lng));
-    if (found.length > 1 && coords.size > 1) return { ambiguous: found.map((pt) => pt.name + " (" + pt.alim + ")") };
+    // 2.15: nome exato digitado vence; variantes no mesmo poste (até
+    // ~50 m, ex.: 801755 e NI801755) localizam direto, sem travar.
+    const exato = found.find((pt) => pt.name.toUpperCase() === variants[0]);
+    if (exato) return exato;
+    if (found.length > 1) {
+      const perto = found.every((pt) => Math.hypot((pt.lat - found[0].lat) * 111000, (pt.lng - found[0].lng) * 102000) <= 50);
+      if (!perto) return { ambiguous: found.map((pt) => pt.name + " (" + pt.alim + ")") };
+    }
     return found[0];
   }
   async function egGlobalPointSuggestions(raw) {
@@ -9261,7 +9271,7 @@ if (state.activeTab === "list") renderOrdersList();
     const drawer = document.createElement("aside");
     drawer.id = "egMapDrawer";
     drawer.setAttribute("aria-label", "Menu do mapa");
-    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.14</span></b>
+    drawer.innerHTML = `<div class="eg-drawer-head"><div class="eg-drawer-head-titles"><b>Mapa<span class="eg-drawer-ver">2.15</span></b>
       <span class="eg-drawer-head-sum" id="egDrawerHeadSum"></span></div>
       <button type="button" aria-label="Fechar menu" onclick="window.egToggleMapDrawer(false)">✕</button></div>
       <div class="eg-drawer-body"></div>`;
